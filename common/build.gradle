@@ -14,6 +14,21 @@ dependencies {
     compileOnly("net.fabricmc:fabric-loader:${project.loader_version}")
 
     annotationProcessor("org.spongepowered:mixin:0.8.7:processor")
+
+    // 资源契约测试（不加载 Minecraft，只校验 JSON/语言/素材/版本）
+    testImplementation platform("org.junit:junit-bom:5.10.2")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testImplementation "com.google.code.gson:gson:2.10.1"
+}
+
+tasks.named("test", Test) {
+    useJUnitPlatform()
+    // 相对路径以 common 模块为根（与 ResourceContractTest 的约定一致）
+    workingDir = projectDir
+    testLogging {
+        events "passed", "failed", "skipped"
+        exceptionFormat "full"
+    }
 }
  
 sourceSets {

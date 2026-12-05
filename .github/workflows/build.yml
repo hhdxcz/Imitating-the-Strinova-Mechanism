@@ -22,5 +22,11 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Validate resources (wiki/lang/assets/version)
+        run: python3 tools/validate_resources.py
+
+      - name: Test (common resource contract tests)
+        run: ./gradlew test --no-daemon --console=plain
+
       - name: Build (Fabric + Forge)
-        run: ./gradlew build -x test --no-daemon --console=plain
+        run: ./gradlew build --no-daemon --console=plain

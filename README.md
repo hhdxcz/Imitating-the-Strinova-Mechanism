@@ -2,78 +2,94 @@
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-brightgreen)](https://www.minecraft.net)
 [![Loader](https://img.shields.io/badge/Loader-Fabric%20%7C%20Forge-orange)](https://architectury.dev)
-[![Version](https://img.shields.io/badge/Version-1.2.2-blue)](https://github.com/hhdxcz/Imitating-the-Strinova-Mechanism)
+[![Version](https://img.shields.io/badge/Version-2.0.0-blue)](https://github.com/hhdxcz/Imitating-the-Strinova-Mechanism)
 [![Java](https://img.shields.io/badge/Java-17-red)](https://adoptium.net/)
 [![License](https://img.shields.io/github/license/hhdxcz/Imitating-the-Strinova-Mechanism)](LICENSE)
-> 在 Minecraft 里还原《卡拉彼丘》的弦化机制喵~
+
+> 在 Minecraft 里还原《卡拉彼丘》的弦化与对局机制喵~
 
 ---
 
 ## 目录
 
-- [功能特性](#功能特性)
+- [核心玩法](#核心玩法)
+- [既有机制](#既有机制)
 - [操作说明](#操作说明)
 - [命令一览](#命令一览)
 - [安装](#安装)
-- [从源码构建](#从源码构建)
+- [从源码构建与测试](#从源码构建与测试)
 - [技术架构](#技术架构)
+- [已知近似与约定](#已知近似与约定)
 - [致谢](#致谢)
 
 ---
 
-## 功能特性
+## 核心玩法
+
+### 对局与爆破
+
+- `/strinova match start` 开始一局：选角 → 预备 → 战斗 → 休整的完整阶段循环，支持半场换边与先到 N 分获胜（默认 9 分、半场 8 回合，可在服务端配置调整）；
+- 进攻方携带 C4，到包点按右键下包（默认 3 秒），防守方按右键拆包（默认 5 秒）；C4 默认 40 秒爆炸；
+- 下包/拆包/爆炸/拆包成功都会结算回合胜负，顶部比分面板与 TAB 计分板同步；
+- 单条命模式（默认开启）：阵亡后进入观战，下一回合复活；中途加入的玩家会进入观战并在下一回合加入；
+- `/strinova match spawn ...` 设置双方/攻防出生点，`/strinova match site ...` 设置包点；对局阶段会按攻防自动选择出生点。
+
+### 技能与绝招
+
+- 对局内按 **Q / X / C** 释放战术 / 绝招 / 主动技能（可在按键设置改键）；
+- 24 名角色按 wiki 数据读取技能名与描述；官方没有公开精确数值，技能效果/冷却/范围按描述关键词与角色定位做可玩近似；
+- 绝招点通过造成伤害累积（满 7 点释放），HUD 技能栏实时显示冷却、就绪与绝招点；
+- 服务端权威校验释放请求（阶段/角色/冷却/绝招点/是否阵亡）。
+
+### 弦能增幅网络与觉醒
+
+- `/strinova_client growth` 或 **B** 键打开增幅网络；三色点数、8 个分支、3 个觉醒与 wiki 数据一致；
+- 购买选择会压缩成位掩码上报，服务端重新计算点数/成长等级/觉醒，客户端改包无法伪造；
+- 实际生效：武器伤害/爆头/弦化伤害、技能强度与冷却、护甲上限/回甲、弦化减伤/弦化移速；枪械射速/弹匣类因 TACZ 无公开 API 按等效伤害近似。
+
+### 角色、素材与外观
+
+- 24 名角色全部可选，含 7 名新角色（忧雾/蕾欧娜/千代/玛拉/诺诺/加拉蒂亚/汐）的头像、选角、增幅立绘、移动端头像；
+- 选角界面右侧「外观选择」提供 5 种配色（默认/赤红/霜蓝/鎏金/翠绿），按角色持久化，选角立绘/头像/队友头像/增幅立绘/HUD 顶部与 TAB 头像同步染色；
+- 官方皮肤贴图体积大且不在仓库内，当前外观用染色近似。
+
+### 本地化
+
+- 中文/英文语言文件 key 完全对齐；UI、命令反馈、五个可视化编辑器、选角/成长/计分板文案均已 lang 化；
+- 英文 wiki 补全 24 角色属性与缺失的战术技能描述；英文升级明细缺失处回退中文并在数据源注明；
+- 网络协议版本 **5**，客户端与服务端需一起更新。
+
+---
+
+## 既有机制
 
 ### 弦化
 
-按一下 `Ctrl` 切换弦化状态（再按一下解除），将玩家碰撞箱压缩为薄片，降低受击面积。
-
-- **伤害减免**：可配置 0.0~1.0 的减伤倍率，默认减免 40%
+按一下 `Ctrl` 切换弦化状态，将玩家碰撞箱压缩为薄片，降低受击面积；受击伤害按可配置倍率减免（默认减免 40%）。
 
 ### 贴墙
 
-按 `R` 贴附到面前的实体墙上（不要求先弦化），贴墙后可沿墙面自由移动，再按 `R` 解除。
-
-- **贴墙黑名单**：可配置禁止贴附的方块列表
+按 `R` 贴附到面前实体墙，沿墙面移动；再按 `R` 解除。支持黑名单与分享码。
 
 ### 飘飞
 
-在空中按一下 `Ctrl` 触发飘飞，朝视线方向滑翔；再按一下 `Ctrl` 可主动取消。
-
-- 落地、入水、撞墙时自动取消
-- 每次离地仅可飘飞一次
+空中按 `Ctrl` 朝视线方向滑翔；再按 `Ctrl` 主动取消，落地/入水/撞墙自动结束。
 
 ### 多段跳
 
-在空中按空格实现多段跳跃，默认<u>额外</u> 1 段（共 2 段）。
-
-- 每人可单独配置跳跃次数（1~N 段，或无限）
-- 落地自动重置次数
+空中按空格触发额外跳跃，默认额外 1 段；支持每名玩家单独设置。
 
 ### 自定义碰撞箱
 
-可视化编辑弦化和飘飞状态下的碰撞箱。
+图形化编辑弦化/飘飞碰撞箱：整体偏移、尺寸增量、分体模式、3D 实时预览。
 
-- **通用模式**：整体偏移 + 尺寸微调
-- **分体模式**：头/身体/四肢独立配置碰撞箱
-- **3D 实时预览**：拖拽旋转、滚轮缩放
+### 战斗 HUD / 计分板
 
-### 贴墙黑名单
+护甲、KDA、输出分/技能分、绝招点、真实 PING、伤害数字、击杀播报、TAB 计分板、HUD 布局编辑器、选角/成长/计分板可视化编辑器。
 
-管理不允许贴附的方块，图形化界面操作。
+### TACZ 兼容
 
-- 搜索方块（支持中文名 / 命名空间 ID）
-- 左键点击切换禁用状态
-- **分享/导入**：一键生成压缩分享码，跨存档还原黑名单
-
-### 战斗数据与同步
-
-- 护甲吸收对所有伤害生效（含 TACZ 子弹）；TACZ 爆头通过反射探测（KillEvent.headshot、伤害数字爆头样式）；
-- 真实伤害数字、输出分（累计伤害）、技能分（非枪械伤害）、真实 PING 随 s2c_match_state 同步；
-- 选角锁定与成长等级通过 c2s_profile 上报服务端（服务端校验并缓存），TAB 计分板显示角色名与真实成长等级。
-
-### 玩家描边
-
-给指定玩家添加发光描边，方便在人群中定位。支持 16 种颜色。
+读取手持 TACZ 枪械的枪名/弹匣/备弹；子弹击杀归属反射到开枪玩家；持枪时贴墙键让位。TACZ 第三人称无法开火属于 TACZ 原版限制。
 
 ---
 
@@ -81,119 +97,71 @@
 
 | 按键 | 功能 | 说明 |
 |------|------|------|
-| `Ctrl`（按一下） | 弦化 | 变身纸片人，碰撞箱缩小；再按一下解除 |
-| `Ctrl`（空中按一下） | 飘飞 | 空中触发飘飞，朝视线方向滑翔；再按一下主动取消 |
-| `R` | 贴墙 | 面前有实体墙时贴附到墙上（不要求先弦化），可自定义按键 |
-| `空格` | 多段跳 | 在空中按跳跃触发多段跳 |
+| `Ctrl`（按一下） | 弦化 | 变身纸片人；再按解除 |
+| `Ctrl`（空中） | 飘飞 | 滑翔/取消 |
+| `R` | 贴墙 | 贴附/解除，可改键 |
+| `空格` | 多段跳 | 空中额外跳跃 |
+| `Q` | 战术技能 | 对局中释放；与原版丢弃冲突时可改键 |
+| `X` | 绝招 | 消耗满绝招点 |
+| `C` | 主动技能 | 对局中释放 |
+| `H` | 更换角色 | 对局中挂起，下一回合生效 |
+| `B` | 增幅网络 | 手持 TACZ 时 B 让位给开火模式，可用 `J` |
+| `J` | 增幅网络备用键 | 不受 TACZ 让位影响 |
 
-> 按键绑定可在游戏设置中修改。
+> 所有按键均可在原版「按键设置」中修改。
 
 ---
 
 ## 命令一览
 
-> [!IMPORTANT]
-> **以下大部分命令都集成在 `/strinova_client edit_collision` 图形化菜单中（以下只解释说明）；`/strinova enable`、`/strinova disable` 为服务端 OP 命令，不在图形菜单内。**
+> `/strinova_client` 的大部分功能也集成在 `/strinova_client edit_collision` 图形菜单中。
 
 ### 模组开关
 
 | 命令 | 权限 | 说明 |
 |------|:---:|------|
-| `/strinova enable` | OP | 启用模组玩法（默认启用） |
-| `/strinova disable` | OP | 停用模组玩法（弦化、贴墙、飘飞、多段跳等机制全部失效） |
+| `/strinova enable` / `disable` | OP | 启用/停用模组玩法 |
 
-### 描边
-
-| 命令 | 权限 | 说明 |
-|------|:---:|------|
-| `/strinova outline <颜色>` | 玩家 | 设置自己的描边颜色 |
-| `/strinova outline clear` | 玩家 | 清除自己的描边 |
-| `/strinova outline set <玩家> <颜色>` | OP | 设置他人描边颜色 |
-
-> 颜色支持：dark_red（深红）<img src="docs/colors/dark_red.png" width="18" height="18" align="middle">、
-red（红色）<img src="docs/colors/red.png" width="18" height="18" align="middle">、
-gold（金色）<img src="docs/colors/gold.png" width="18" height="18" align="middle">、
-yellow（黄色）<img src="docs/colors/yellow.png" width="18" height="18" align="middle">、
-dark_green（深绿）<img src="docs/colors/dark_green.png" width="18" height="18" align="middle">、
-green（绿色）<img src="docs/colors/green.png" width="18" height="18" align="middle">、
-dark_aqua（深青）<img src="docs/colors/dark_aqua.png" width="18" height="18" align="middle">、
-aqua（青色）<img src="docs/colors/aqua.png" width="18" height="18" align="middle">、
-dark_blue（深蓝）<img src="docs/colors/dark_blue.png" width="18" height="18" align="middle">、
-blue（蓝色）<img src="docs/colors/blue.png" width="18" height="18" align="middle">、
-dark_purple（深紫）<img src="docs/colors/dark_purple.png" width="18" height="18" align="middle">、
-light_purple（浅紫）<img src="docs/colors/light_purple.png" width="18" height="18" align="middle">、
-black（黑色）<img src="docs/colors/black.png" width="18" height="18" align="middle">、
-dark_gray（深灰）<img src="docs/colors/dark_gray.png" width="18" height="18" align="middle">、
-gray（灰色）<img src="docs/colors/gray.png" width="18" height="18" align="middle">、
-white（白色）<img src="docs/colors/white.png" width="18" height="18" align="middle">
-### 贴墙黑名单
+### 对局与爆破
 
 | 命令 | 权限 | 说明 |
 |------|:---:|------|
-| `/strinova wall blacklist add <方块>` | OP | 添加禁止贴墙的方块 |
-| `/strinova wall blacklist remove <方块>` | OP | 移除 |
-| `/strinova wall blacklist clear` | OP | 清空黑名单 |
-| `/strinova wall blacklist list` | OP | 查看黑名单 |
-| `/strinova wall blacklist import <分享码>` | OP | 导入黑名单分享码 |
+| `/strinova match start` | OP | 开始对局 |
+| `/strinova match stop` | OP | 结束对局 |
+| `/strinova match status` | OP | 查看阶段/比分/剩余时间 |
+| `/strinova match skip` | OP | 跳过当前阶段 |
+| `/strinova match spawn ally\|enemy\|attack\|defend` | OP | 设置双方/攻防出生点 |
+| `/strinova match spawn clear` | OP | 清除出生点 |
+| `/strinova match site add <名称> [半径]` | OP | 添加包点 |
+| `/strinova match site remove <名称>` / `list` / `clear` | OP | 管理包点 |
 
-### 弦化
-
-| 命令 | 权限 | 说明 |
-|------|:---:|------|
-| `/strinova paper damage_reduction get` | OP | 查看当前减伤倍率 |
-| `/strinova paper damage_reduction <0~1>` | OP | 设置减伤倍率 |
-
-### 跳跃
+### 玩家功能
 
 | 命令 | 权限 | 说明 |
 |------|:---:|------|
-| `/strinova jump get` | 玩家 | 查看自己的段跳次数 |
-| `/strinova jump set <段数>` | 玩家 | 设置自己的段跳次数 |
-| `/strinova jump set <玩家> <段数>` | OP | 设置他人段跳次数 |
-| `/strinova jump set <玩家> ALL` | OP | 设置他人无限跳跃 |
+| `/strinova outline <颜色>` / `clear` | 玩家 | 设置/清除描边 |
+| `/strinova outline set <玩家> <颜色>` | OP | 设置他人描边 |
+| `/strinova wall blacklist add\|remove\|clear\|list\|import` | OP | 贴墙黑名单管理 |
+| `/strinova paper damage_reduction get\|<0~1>` | OP | 弦化减伤倍率 |
+| `/strinova jump get\|set ...` | 玩家/OP | 多段跳设置 |
+| `/strinova boxpos ...` / `/strinova boxlen ...` | 玩家 | 碰撞箱偏移/尺寸微调 |
 
-### 碰撞箱微调
+### 客户端界面
 
-| 命令 | 权限 | 说明 |
-|------|:---:|------|
-| `/strinova boxpos sync <x> <y> <z>` | 玩家 | 设置弦化碰撞箱偏移 |
-| `/strinova boxpos fly <x> <y> <z>` | 玩家 | 设置飘飞碰撞箱偏移 |
-| `/strinova boxlen sync <x> <y> <z>` | 玩家 | 设置弦化碰撞箱尺寸增量 |
-| `/strinova boxlen fly <x> <y> <z>` | 玩家 | 设置飘飞碰撞箱尺寸增量 |
-| `/strinova boxpos reset` | 玩家 | 恢复默认碰撞箱位置 |
+| 命令 | 说明 |
+|------|------|
+| `/strinova_client agent` | 选角界面（含外观选择页签） |
+| `/strinova_client agent edit` | 选角界面可视化编辑器 |
+| `/strinova_client growth` | 增幅网络（B/J 键） |
+| `/strinova_client growth edit` | 增幅网络界面编辑器 |
+| `/strinova_client growth points <数值>` / `reset` | 能量点设置/重置购买 |
+| `/strinova_client hud` / `hud editor` / `hud mock` | HUD 设置/布局编辑器/模拟数据 |
+| `/strinova_client scoreboard` / `scoreboard style` | 计分板布局/样式编辑器 |
+| `/strinova_client scoreboard export\|import\|values` | 计分板配置导入导出 |
+| `/strinova_client feedback` | 打开游戏内反馈界面 |
+| `/strinova_client status` | 自查状态（enabled/握手/TACZ/状态） |
 
-### 对局（M1 数据层）
-
-| 命令 | 权限 | 说明 |
-|------|:---:|------|
-| `/strinova match start` | OP | 开始演示对局：在线玩家交替分到我方/敌方，比分 0:0、回合 1、90 秒倒计时；顶部比分面板与 TAB 计分板切换为真实数据 |
-| `/strinova match stop` | OP | 结束对局，HUD 恢复普通状态 |
-| `/strinova match status` | OP | 查看对局是否进行中、比分、回合与剩余时间 |
-
-> 对局中：护甲 80（远程伤害先扣护甲，脱战 3 秒后每秒回 1 点）、击杀/死亡计入 KDA 与击杀播报、TAB 显示双方 KDA/绝招/分数。
-
-### 战斗 HUD 与客户端界面
-
-| 命令 | 权限 | 说明 |
-|------|:---:|------|
-| `/strinova_client hud` | 玩家 | 战斗 HUD 设置（元素开关 / 准星参数） |
-| `/strinova_client hud editor` | 玩家 | HUD 布局编辑器（拖拽/重置/保存） |
-| `/strinova_client hud mock` | 玩家 | 开/关模拟对局数据（无对局时预览完整 HUD） |
-| `/strinova_client scoreboard` | 玩家 | 计分板可视化编辑器（拖动移动、调宽度/高度/字体/行高，保存到客户端配置） |
-| `/strinova_client scoreboard style` | 玩家 | 计分板部件样式编辑（选中部件：可见性/单独字号/文字色/背景色） |
-| `/strinova_client scoreboard values` | 玩家 | 打印并复制当前计分板数值（便于反馈/写默认值） |
-| `/strinova_client scoreboard export` | 玩家 | 导出计分板全部自定义配置（JSON，写入 `config/strinova-scoreboard.json` 并复制到剪贴板） |
-| `/strinova_client scoreboard import` | 玩家 | 从剪贴板导入计分板配置并保存（用于换设备/分享） |
-| `/strinova_client hud test` | 玩家 | 触发演示命中/击杀反馈 |
-| `/strinova_client agent` | 玩家 | 超弦体选角界面 |
-| `/strinova_client agent edit` | 玩家 | **选角界面可视化自定义**（拖拽队友列/右侧面板/锁定条，逐区显隐与配色；保存到客户端配置） |
-| `/strinova_client agent export` / `import` / `values` | 玩家 | 导出 / 从剪贴板导入 / 查看选角界面自定义 JSON |
-| `/strinova_client growth` 或 `B` 键 | 玩家 | 弦能增幅网络（成长/加点；**每个分支只能选一项**，右上角刷新图标可返还点数重选；手持 TACZ 枪械时 B 让给 TACZ 开火模式，可在配置关闭让位） |
-| `/strinova_client growth edit` | 玩家 | **增幅网络界面可视化自定义**（拖拽立绘/武器栏/觉醒区，逐区显隐与配色，含能量点 +/-） |
-| `/strinova_client growth export` / `import` / `values` | 玩家 | 导出 / 从剪贴板导入 / 查看增幅网络界面自定义 JSON |
-| `/strinova_client growth points` | 玩家 | 查看当前能量点与「重置恢复值」 |
-| `/strinova_client growth points <数值>` | 玩家 | **设置初始能量点**（0~9999，保存到 `config/strinova-client.json`，立即生效） |
-| `/strinova_client growth reset` | 玩家 | 重置本局购买记录，能量点恢复为设置值 |
+> 描边颜色支持 16 种 ChatFormatting 颜色名；游戏内反馈通过 Formspree 提交并保存在本地历史，邮件主题为 `【Strinova模组反馈】`。
 
 ---
 
@@ -201,97 +169,108 @@ white（白色）<img src="docs/colors/white.png" width="18" height="18" align="
 
 ### 前置依赖
 
-| 模组 | 说明 |
-|------|------|
-| [Fabric API](https://modrinth.com/mod/fabric-api) | Fabric 端必需（Forge 端无需安装） |
-| [Cloth Config API](https://modrinth.com/mod/cloth-config) | 配置界面 |
+| 模组 | 端 | 说明 |
+|------|:---:|------|
+| [Fabric API](https://modrinth.com/mod/fabric-api) | Fabric | Fabric 端必需 |
+| [Mod Menu](https://modrinth.com/mod/modmenu) | Fabric | 可选，提供模组设置入口 |
+| Architectury API | 双端 | **已内嵌**，无需单独安装 |
 
-> Architectury API 已由模组内嵌（Jar-in-Jar），无需玩家单独安装。
+- 本模组是**双端模组**：服务器端也必须安装（协议版本需一致，当前为 5）；
+- Forge 端无需 Fabric API / Mod Menu。
 
-### 常见问题排查
+### 常见问题
 
-**弦化 / 多段跳 / 飘飞突然都用不了？**
+**弦化/多段跳/飘飞无法使用？**
 
-1. 先执行 `/strinova_client status`，查看 `enabled=` 与 `serverHandshake=`：
-   - `enabled=false`：服务端关闭了机制 → 让 OP 执行 `/strinova enable`（旧版配置升级后会自动启用一次，重启服务器/游戏生效）；
-   - `serverHandshake=false`：没有收到服务端握手 → **服务器端也要安装本模组**，只装客户端时这些机制无法同步；
-2. 仍不行可删除 `config/strinova.json` 让配置重新生成（会重置贴墙黑名单等设置）。
-
-**TACZ 兼容**
-
-- 右下武器栏：5 格对应快捷栏 1~5 号位，手持 TACZ 枪械时自动读取**枪名 / 弹匣 / 备弹**（反射 TACZ API，失败则退回 NBT/0），选中槽向左展开武器卡（大剪影 + 名称 + 白色弹匣数 + 蓝色备弹）；
-- 击杀播报会通过子弹 owner/shooter 反射把击杀归给开枪玩家（KDA、绝招点也计入）；
-- 持枪时「贴墙」键暂不响应（避免与 TACZ 操作冲突），弦化 / 多段跳 / 飘飞不受影响；
-- **TACZ 在第三人称下无法开火/开镜**（TACZ 原版限制）：本模组**不会在你拿枪时自动切换视角**；需要射击时请自行按 `F5` 切第一人称，或安装 TACZ 第三人称兼容 mod。
-- 排查命令 `/strinova_client status` 会输出 `taczLoaded / held(手持物品 id) / cam(当前视角) / screen / wall,paper,fly`，反馈问题可直接复制这一行。
-- 弦能增幅网络 `B` 键：空手/拿非 TACZ 物品时按 B 打开；手持 TACZ 枪械时 B 让给 TACZ 的切换开火模式（配置「手持TACZ枪械时把B键让给切换开火模式」可关）。
+1. `/strinova_client status` 查看 `enabled=` 与 `serverHandshake=`；
+2. 服务端未装模组时相关机制无法同步；
+3. 删除 `config/strinova.json` 可重新生成服务端配置（会重置黑名单等设置）。
 
 ---
 
-## 从源码构建
+## 从源码构建与测试
 
 ### 环境要求
 
 - JDK 17
 - Git
+- Python 3（仅资源校验脚本需要）
 
-### 构建步骤
+### 构建
 
 ```bash
-# 克隆仓库
 git clone https://github.com/hhdxcz/Imitating-the-Strinova-Mechanism.git
+cd Imitating-the-Strinova-Mechanism
 
-# 构建 Fabric 版本
-./gradlew :fabric:build
-
-# 构建 Forge 版本
-./gradlew :forge:build
-
-# 构建产物位于 fabric/build/libs/ 和 forge/build/libs/
-
-# 在开发环境中运行
-./gradlew :fabric:runClient     # Fabric 客户端
-./gradlew :forge:runClient      # Forge 客户端
+./gradlew build          # 构建 Fabric + Forge
+./gradlew :fabric:build  # 只构建 Fabric
+./gradlew :forge:build   # 只构建 Forge
 ```
 
+产物位于 `fabric/build/libs/` 与 `forge/build/libs/`。
+
+### 测试与校验
+
+```bash
+./gradlew test                              # 资源契约测试（JUnit）
+python3 tools/validate_resources.py         # wiki/语言/素材/版本一致性校验
+```
+
+CI（`.github/workflows/build.yml`）会自动执行资源校验、测试与双端构建。
+
+### 开发环境运行
+
+```bash
+./gradlew :fabric:runClient
+./gradlew :forge:runClient
+```
 
 ---
 
 ## 技术架构
 
-本模组基于 [Architectury API](https://architectury.dev/) 实现跨平台（Fabric + Forge），核心代码在 `common` 模块中共享。
+基于 [Architectury API](https://architectury.dev/) 实现 Fabric + Forge 跨平台，核心代码在 `common` 模块共享：
 
 ```
 Imitating the Strinova Mechanism/
-├── common/          # 核心逻辑（共享代码）
-│   ├── gameplay/    # 游戏机制：弦化、贴墙、飘飞、多段跳
-│   ├── mixin/       # Mixin 注入（18 个注入点）
-│   ├── net/         # 网络通信（10 个通道）
-│   ├── config/      # 配置管理
-│   ├── command/     # 命令系统
-│   ├── client/      # 客户端 GUI / 3D 预览
-│   ├── collision/   # 碰撞箱系统
-│   ├── paper/       # 状态管理
-│   ├── outline/     # 描边系统
-│   └── render/      # 渲染辅助
-├── fabric/          # Fabric 平台适配
-└── forge/           # Forge 平台适配
+├── common/          # 共享逻辑
+│   ├── gameplay/    # 对局/爆破/技能/成长/战斗数据
+│   ├── net/         # 网络协议（当前 protocol 5）
+│   ├── command/     # /strinova 服务端命令
+│   ├── client/      # 选角/成长/HUD/编辑器/反馈
+│   ├── mixin/       # 状态与伤害等 Mixin
+│   ├── paper/       # 弦化/贴墙/飘飞状态
+│   ├── collision/   # 碰撞箱
+│   ├── outline/     # 描边
+│   └── config/      # 服务端配置
+├── fabric/          # Fabric 适配
+├── forge/           # Forge 适配
+├── common/src/test/ # 资源契约测试
+├── tools/           # wiki 同步、资源导入、校验脚本
+└── docs/            # 开发状态、素材索引、数据契约
 ```
 
-### 界面文本数据（wiki）
+### 数据与本地化
 
-选角界面与「弦能增幅网络」的角色档案、技能、觉醒、增幅网络分支与属性变化文案来自 wiki，随 jar 打包在
-`common/src/main/resources/assets/strinova/data/wiki_zh.json`（中文主数据）与 `wiki_en.json`（英文文本覆盖层）：
-
-- 中文来源：[biligame 卡拉彼丘 wiki](https://wiki.biligame.com/klbq)
-- 英文来源：[Strinova Wiki](https://strinova.org/wiki)
-- 生成脚本：`tools/wiki-sync.mjs`（中文全量抓取）、`tools/en-wiki-sync.mjs`（英文离线合并 + 校验）；
-- 字段契约、重新生成步骤与已知缺口见 [docs/wiki-research/README.md](docs/wiki-research/README.md)。
-
-运行时由 `StrinovaWikiData` 按游戏语言自动合并，wiki 数据缺失时回退内置占位文案，不影响启动。
+- 中文主数据：`common/src/main/resources/assets/strinova/data/wiki_zh.json`
+- 英文覆盖层：`wiki_en.json`
+- 语言文件：`assets/strinova/lang/zh_cn.json` / `en_us.json`
+- 素材索引：`docs/ui-assets/README.md`
+- 开发进度与详细说明：`docs/dev-status.md`
 
 ---
 
+## 已知近似与约定
+
+1. **技能数值**：官方未公开精确冷却/伤害，当前按技能描述关键词与定位做可玩近似；
+2. **爆破爆炸**：爆炸以粒子/音效/回合结算为主，不破坏地形；
+3. **枪械类成长**：TACZ 无公开射速/弹匣/换弹 API，部分升级按等效伤害近似；
+4. **外观**：官方皮肤贴图不在仓库内，当前使用 RGB 染色近似；
+5. **素材**：7 名新角色与 7 把武器图标由 biligame wiki 官方授权图按模组规范生成，非官方 `T_Dynamic_*` 原始切片；
+6. **英文升级明细**：英文 wiki 无批量 `change` 文案，英语界面回退中文；
+7. **协议**：客户端/服务端协议必须一致（当前 5），旧端会收到提示。
+
+---
 
 ## 致谢
 
@@ -299,4 +278,3 @@ Imitating the Strinova Mechanism/
 - 祝卡拉彼丘永远不似喵！
 - 作者：[hhdxcz](https://github.com/hhdxcz)
 - 特别感谢所有在开发过程中提供帮助的朋友们喵~
-

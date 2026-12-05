@@ -2,7 +2,7 @@
 
 > 目的：新会话只需读本文件即可恢复上下文，不必携带历史对话。
 > 仓库：`F:\xiangmu\2dai\Imitating-the-Strinova-Mechanism`
-> 当前版本：1.2.2（Minecraft 1.20.1 / Fabric + Forge / Architectury）
+> 当前版本：2.0.0（Minecraft 1.20.1 / Fabric + Forge / Architectury）
 
 ## 构建
 
@@ -10,7 +10,7 @@
 .\gradlew.bat --offline --console=plain build -x test
 ```
 
-产物：`fabric/build/libs/...-fabric-1.2.2.jar`、`forge/build/libs/...-forge-1.2.2.jar`。
+产物：`fabric/build/libs/...-fabric-2.0.0.jar`、`forge/build/libs/...-forge-2.0.0.jar`。
 提交前注意：仓库已配置 git 用户；推送 `git push origin main`。
 
 ## 已完成的模块
@@ -180,7 +180,12 @@
   中央立绘、底部选角头像、左侧队友头像、增幅网络左侧立绘、HUD 顶部头像与 TAB 计分板头像均按外观染色；
   **近似方案**：官方皮肤贴图不在仓库内（体积/版权原因），当前用 RGB 乘算染色近似，默认外观保持原图；
   后续若接入官方皮肤贴图，可在此系统上扩展贴图替换。
-- [ ] **M10 工程化**：自动化测试、wiki 数据校验 CI、Fabric/Forge 重复代码收敛、版本号与 README 统一；
+- [ ] **M10 工程化**（进行中）：
+  已完成：`common/src/test` JUnit 资源契约测试（wiki/语言/素材/版本/协议/Java lang key）、
+  `tools/validate_resources.py`（CI 可跑的独立校验）、CI 增加资源校验 + 测试 + 双端构建；
+  版本统一到 **2.0.0**（gradle.properties / README / docs / 水印 BUILD_TAG），README 全面重写；
+  清理误提交的构建日志并加入 .gitignore。
+  待办：Fabric/Forge 重复代码收敛（客户端命令树 / 键位 / 事件注册）。
 - [ ] **M11 P2 收尾**：UI 缩放尾巴、公告内容、反馈增强（日志附件/防刷）、TACZ 兼容健壮性、跨版本说明。
 
 ## 已知 TODO / 下一阶段
