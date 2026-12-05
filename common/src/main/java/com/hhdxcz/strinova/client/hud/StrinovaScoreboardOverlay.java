@@ -460,16 +460,17 @@ public final class StrinovaScoreboardOverlay {
                     avatarTexture = StrinovaHudTextures.SCOREBOARD_EMPTY;
                 }
                 if (avatarTexture != null) {
+                    int avatarTint = StrinovaAgentAppearance.tintArgbByName(entry.agentName());
                     if (mobileAvatar != null) {
                         // 移动端头像 100×100：等比缩放到方框（铺满）
                         painter.textureRegion(mobileAvatar, avatarX, avatarY, avatarSize, avatarSize,
-                                0.0F, 0.0F, 100, 100, 100, 100, 0xFFFFFFFF, 1.0F);
+                                0.0F, 0.0F, 100, 100, 100, 100, avatarTint, 1.0F);
                     } else {
                         // RoleScoreboard 56×32：按原比例缩到方框内（宽度占满、上下留暗底）
                         int fitHeight = Math.max(4, Math.round(avatarSize * 32.0F / 56.0F));
                         int fitY = avatarY + (avatarSize - fitHeight) / 2;
                         painter.textureRegion(avatarTexture, avatarX, fitY, avatarSize, fitHeight,
-                                0.0F, 0.0F, 56, 32, 56, 32, 0xFFFFFFFF, 1.0F);
+                                0.0F, 0.0F, 56, 32, 56, 32, avatarTint, 1.0F);
                     }
                 } else {
                     String initial = entry.agentName() == null || entry.agentName().isEmpty()

@@ -719,5 +719,11 @@
   "editor.strinova.190": "（也可在布局编辑器拖中间三条边界线）",
   "editor.strinova.191": "（也可在布局编辑器里拖列头边界）",
   "editor.strinova.192": "（点击切换）",
-  "editor.strinova.193": "（点击循环切换）"
+  "editor.strinova.193": "（点击循环切换）",
+  "appearance.strinova.default": "默认外观",
+  "appearance.strinova.crimson": "赤红",
+  "appearance.strinova.frost": "霜蓝",
+  "appearance.strinova.gold": "鎏金",
+  "appearance.strinova.verdant": "翠绿",
+  "config.strinova.agent.appearance_hint": "配色预览（官方皮肤素材不可用时用染色近似）"
 }

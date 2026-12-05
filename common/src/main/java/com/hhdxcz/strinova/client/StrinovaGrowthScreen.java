@@ -528,8 +528,13 @@ public class StrinovaGrowthScreen extends StrinovaScaledScreen {
         boolean hasPortrait = portraitTexture != null
                 && this.portraitWidth >= 24 && this.portraitHeight >= 24;
         if (hasPortrait) {
-            drawCoverPortrait(graphics, portraitTexture, this.portraitX, this.portraitY,
-                    this.portraitWidth, this.portraitHeight);
+            com.hhdxcz.strinova.client.hud.StrinovaAgentAppearance.pushTint(this.agent.id());
+            try {
+                drawCoverPortrait(graphics, portraitTexture, this.portraitX, this.portraitY,
+                        this.portraitWidth, this.portraitHeight);
+            } finally {
+                com.hhdxcz.strinova.client.hud.StrinovaAgentAppearance.popTint();
+            }
             // 底部压暗，保证名字/定位/数值在立绘上清晰可读
             int scrimTop = this.portraitY + Math.max(0, this.portraitHeight - 96);
             graphics.fillGradient(this.portraitX, scrimTop,

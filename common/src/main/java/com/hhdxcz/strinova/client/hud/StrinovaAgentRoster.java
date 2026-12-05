@@ -107,6 +107,19 @@ public final class StrinovaAgentRoster {
         return AGENTS;
     }
 
+    /** 按图鉴显示名查角色；找不到返回 null。 */
+    public static Agent byName(String name) {
+        if (name == null) {
+            return null;
+        }
+        for (Agent agent : AGENTS) {
+            if (name.equals(agent.name())) {
+                return agent;
+            }
+        }
+        return null;
+    }
+
     public static Agent byId(String id) {
         if (id == null || id.isEmpty()) {
             return null;

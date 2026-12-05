@@ -381,8 +381,10 @@ public final class StrinovaMatchHeaderWidget implements StrinovaHudWidget {
         int fitHeight = Math.max(6, Math.round(size * 32.0F / 56.0F));
         int fitY = y + (size - fitHeight) / 2;
         painter.rect(x, fitY, size, fitHeight, 0xB3101820);
+        int portraitTint = entry == null ? 0xFFFFFFFF
+                : StrinovaAgentAppearance.tintArgbByName(entry.agentName());
         painter.textureRegion(texture, x, fitY, size, fitHeight,
-                0.0F, 0.0F, 56, 32, 56, 32, 0xFFFFFFFF, 1.0F);
+                0.0F, 0.0F, 56, 32, 56, 32, portraitTint, 1.0F);
         int border;
         if (entry != null && entry.self()) {
             border = 0xFFFFD166;

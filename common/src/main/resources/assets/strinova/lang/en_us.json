@@ -719,5 +719,11 @@
   "editor.strinova.190": "(You can also drag the three middle boundaries in the layout editor.)",
   "editor.strinova.191": "(You can also drag column header boundaries in the layout editor.)",
   "editor.strinova.192": "(Click to toggle)",
-  "editor.strinova.193": "(Click to cycle)"
+  "editor.strinova.193": "(Click to cycle)",
+  "appearance.strinova.default": "Default Appearance",
+  "appearance.strinova.crimson": "Crimson",
+  "appearance.strinova.frost": "Frost",
+  "appearance.strinova.gold": "Gilded",
+  "appearance.strinova.verdant": "Verdant",
+  "config.strinova.agent.appearance_hint": "Color preview (tinting approximation when official skins are unavailable)"
 }

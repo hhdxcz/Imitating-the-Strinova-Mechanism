@@ -2,6 +2,7 @@ package com.hhdxcz.strinova.client;
 
 import com.hhdxcz.strinova.client.hud.StrinovaAgentRoster;
 import com.hhdxcz.strinova.client.hud.StrinovaAgentSelectUi;
+import com.hhdxcz.strinova.client.hud.StrinovaAgentAppearance;
 import com.hhdxcz.strinova.client.hud.StrinovaHudTextures;
 import com.hhdxcz.strinova.client.hud.StrinovaHudConfig;
 import com.hhdxcz.strinova.client.hud.StrinovaHudDigits;
@@ -199,6 +200,8 @@ public class StrinovaAgentSelectScreen extends StrinovaScaledScreen {
     private int identityY;
     /** 技能卡命中区域（renderRightPanel 时更新）。 */
     private final int[][] skillIconRects = new int[4][];
+    /** 外观页签预设卡命中区域（renderAppearancePlaceholder 时更新）。 */
+    private final int[][] appearanceCardRects = new int[StrinovaAgentAppearance.PRESETS.size()][];
     /** 主武器行命中区域（renderWeaponRows 时更新，用于悬停提示）。 */
     private int[] primaryWeaponRect;
     /** 本次打开是否由对局选角阶段自动弹出（阶段结束后由对局流程自动关闭）。 */
@@ -566,6 +569,23 @@ public class StrinovaAgentSelectScreen extends StrinovaScaledScreen {
                     this.appearanceTabX, this.tabY, this.tabW, this.tabH)) {
                 this.weaponTab = false;
                 return true;
+            }
+        }
+        // 外观页签：点击预设卡保存该角色外观（配色）
+        if (!this.weaponTab && this.showWeaponPanel && this.showRightPanel) {
+            StrinovaAgentRoster.Agent selected = this.selectedAgent();
+            if (selected != null) {
+                for (int i = 0; i < this.appearanceCardRects.length; i++) {
+                    int[] rect = this.appearanceCardRects[i];
+                    if (rect != null && this.isInside((int) mouseX, (int) mouseY,
+                            rect[0], rect[1], rect[2], rect[3])) {
+                        com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get()
+                                .setAgentAppearanceId(selected.id(),
+                                        StrinovaAgentAppearance.PRESETS.get(i).id());
+                        com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get().save();
+                        return true;
+                    }
+                }
             }
         }
         // 右侧技能卡：点选后展示对应技能名称与描述（技能卡隐藏时不响应）
@@ -1043,8 +1063,13 @@ public class StrinovaAgentSelectScreen extends StrinovaScaledScreen {
         ResourceLocation teamAvatar = entry == null ? null
                 : StrinovaHudTextures.roleHudByAgentName(entry.agentName());
         if (teamAvatar != null) {
-            graphics.blit(teamAvatar, avatarX, avatarY, avatar, avatar,
-                    0.0F, 0.0F, 256, 256, 256, 256);
+            StrinovaAgentAppearance.pushTintByName(entry == null ? null : entry.agentName());
+            try {
+                graphics.blit(teamAvatar, avatarX, avatarY, avatar, avatar,
+                        0.0F, 0.0F, 256, 256, 256, 256);
+            } finally {
+                StrinovaAgentAppearance.popTint();
+            }
         } else if (avatar >= 9) {
             String avatarText = entry == null ? "?" : firstChar(entry.agentName());
             this.drawCenteredText(graphics, avatarText, avatarX + avatar / 2,
@@ -1146,13 +1171,39 @@ public class StrinovaAgentSelectScreen extends StrinovaScaledScreen {
             graphics.fill(this.centerX + this.centerW / 4, charTop + 6,
                     this.centerX + this.centerW * 3 / 4, charTop + 7, withAlpha(accent, 0x99));
 
-            float scale = Math.min(Math.min(this.centerW * 0.50F,
-                    (charBottom - charTop) * 0.55F) / 9.0F, 12.0F);
-            scale = Math.max(1.0F, scale);
-            this.drawGiantChar(graphics, firstChar(name), charCx + Math.round(scale),
-                    charCy + Math.round(scale), scale, 0x55000000);
-            this.drawGiantChar(graphics, firstChar(name), charCx, charCy, scale,
-                    withAlpha(COLOR_TEXT, 0xE6));
+            // 中央立绘：优先用官方增幅立绘（按外观配色染色），没有素材时回退名字首字
+            net.minecraft.resources.ResourceLocation portraitTexture =
+                    StrinovaHudTextures.growthPortraitByAgentName(name);
+            int portraitAreaH = charBottom - charTop;
+            boolean hasPortrait = portraitTexture != null && this.centerW >= 20 && portraitAreaH >= 20;
+            if (hasPortrait) {
+                float fit = Math.min((float) this.centerW / StrinovaHudTextures.GROWTH_PORTRAIT_W,
+                        (float) portraitAreaH / StrinovaHudTextures.GROWTH_PORTRAIT_H);
+                int drawW = Math.max(1, Math.round(StrinovaHudTextures.GROWTH_PORTRAIT_W * fit));
+                int drawH = Math.max(1, Math.round(StrinovaHudTextures.GROWTH_PORTRAIT_H * fit));
+                int drawX = this.centerX + (this.centerW - drawW) / 2;
+                int drawY = charBottom - drawH;
+                StrinovaAgentAppearance.pushTint(agent.id());
+                try {
+                    graphics.blit(portraitTexture, drawX, drawY, drawW, drawH,
+                            0.0F, 0.0F, StrinovaHudTextures.GROWTH_PORTRAIT_W,
+                            StrinovaHudTextures.GROWTH_PORTRAIT_H,
+                            StrinovaHudTextures.GROWTH_PORTRAIT_W, StrinovaHudTextures.GROWTH_PORTRAIT_H);
+                } finally {
+                    StrinovaAgentAppearance.popTint();
+                }
+                // 下半部压暗，保证简介/语录文字清晰
+                graphics.fillGradient(this.centerX, Math.max(charTop, charBottom - portraitAreaH / 3),
+                        this.centerX + this.centerW, charBottom, 0x00000000, 0xCC05070C);
+            } else {
+                float scale = Math.min(Math.min(this.centerW * 0.50F,
+                        (charBottom - charTop) * 0.55F) / 9.0F, 12.0F);
+                scale = Math.max(1.0F, scale);
+                this.drawGiantChar(graphics, firstChar(name), charCx + Math.round(scale),
+                        charCy + Math.round(scale), scale, 0x55000000);
+                this.drawGiantChar(graphics, firstChar(name), charCx, charCy, scale,
+                        withAlpha(COLOR_TEXT, 0xE6));
+            }
 
             // 底部名字条：角色名（大号）+ 定位 · 阵营（小字）
             int nameTop = charBottom;
@@ -1418,25 +1469,64 @@ public class StrinovaAgentSelectScreen extends StrinovaScaledScreen {
                 graphics, index, x, y, boxW, boxH, color);
     }
 
-    /** 外观页签占位内容：菱形几何图形 + 标签（外观系统待接入）。 */
+    /** 外观页签：5 种配色预设卡片（当前角色按配色染色预览）。 */
     private void renderAppearancePlaceholder(GuiGraphics graphics, int contentX, int contentW, int accent) {
+        java.util.Arrays.fill(this.appearanceCardRects, null);
         int top = this.weaponTop;
         int panelBottom = this.rightY + this.rightH - this.rightPad;
         int bottom = Math.min(this.showTabs ? this.tabY - 4 : panelBottom, panelBottom);
-        if (bottom - top <= 12 || contentW < 10) {
+        if (bottom - top <= 22 || contentW < 20) {
             return;
         }
-        graphics.fill(contentX, top, contentX + contentW, bottom, this.withOpacity(0x40000000));
-        this.border(graphics, contentX, top, contentW, bottom - top, 0x33FFFFFF);
-        int cx = contentX + contentW / 2;
-        int cy = top + (bottom - top) / 2 - 6;
-        int radius = clamp(6, 16, Math.min(contentW, bottom - top) / 4);
-        this.drawDiamond(graphics, cx, cy, radius, withAlpha(accent, 0xAA));
-        this.drawDiamond(graphics, cx, cy, radius / 2, withAlpha(accent, 0xDD));
-        this.drawCenteredText(graphics,
-                this.truncate(Component.translatable("config.strinova.agent.appearance_select").getString(),
-                        contentW - 8),
-                cx, Math.min(bottom - 11, cy + radius + 6), COLOR_DIM, false);
+        StrinovaAgentRoster.Agent agent = this.selectedAgent();
+        String agentId = agent == null ? "" : agent.id();
+        String selectedId = StrinovaAgentAppearance.selectedId(agentId);
+        String title = Component.translatable("config.strinova.agent.appearance_select").getString()
+                + " · " + Component.translatable("config.strinova.agent.appearance_hint").getString();
+        this.drawText(graphics, this.truncate(title, contentW), contentX, top + 2, COLOR_DIM);
+        int titleH = 12;
+        int gridTop = top + titleH;
+        int cols = 2;
+        int rows = (StrinovaAgentAppearance.PRESETS.size() + cols - 1) / cols;
+        int gap = 3;
+        int cardW = Math.max(8, (contentW - gap * (cols - 1)) / cols);
+        int cardH = Math.max(10, (bottom - gridTop - gap * (rows - 1)) / rows);
+        for (int i = 0; i < StrinovaAgentAppearance.PRESETS.size(); i++) {
+            StrinovaAgentAppearance.Preset preset = StrinovaAgentAppearance.PRESETS.get(i);
+            int col = i % cols;
+            int row = i / cols;
+            int x = contentX + col * (cardW + gap);
+            int y = gridTop + row * (cardH + gap);
+            boolean selected = preset.id().equals(selectedId);
+            int background = selected ? this.withAlpha(accent, 0x77) : 0x55000000;
+            graphics.fill(x, y, x + cardW, y + cardH, background);
+            this.border(graphics, x, y, cardW, cardH,
+                    selected ? 0xFFFFFFFF : 0x44FFFFFF);
+            int thumb = Math.max(8, Math.min(cardH - 4, 22));
+            int thumbX = x + 3;
+            int thumbY = y + (cardH - thumb) / 2;
+            ResourceLocation thumbTexture = agent == null ? null
+                    : StrinovaHudTextures.roleHudByAgentName(agent.name());
+            if (thumbTexture != null) {
+                StrinovaAgentAppearance.pushTint(preset);
+                try {
+                    graphics.blit(thumbTexture, thumbX, thumbY, thumb, thumb,
+                            0.0F, 0.0F, 256, 256, 256, 256);
+                } finally {
+                    StrinovaAgentAppearance.popTint();
+                }
+            } else {
+                graphics.fill(thumbX, thumbY, thumbX + thumb, thumbY + thumb,
+                        0xFF000000 | (preset.tint() & 0xFFFFFF));
+            }
+            this.border(graphics, thumbX, thumbY, thumb, thumb, 0x66FFFFFF);
+            String presetName = Component.translatable(preset.nameKey()).getString();
+            int nameX = thumbX + thumb + 4;
+            int nameW = Math.max(4, x + cardW - nameX - 2);
+            this.drawText(graphics, this.truncate(presetName, nameW),
+                    nameX, y + cardH / 2 - 4, selected ? COLOR_TEXT : COLOR_DIM);
+            this.appearanceCardRects[i] = new int[]{x, y, cardW, cardH};
+        }
     }
 
     // ------------------------------------------------------------------
@@ -1473,8 +1563,13 @@ public class StrinovaAgentSelectScreen extends StrinovaScaledScreen {
                 : (hovered ? 0x55FFFFFF : withAlpha(cellAccent, 0x66)));
         graphics.fill(x, y, x + this.cellW, y + this.cellH, background);
         if (talentTexture != null) {
-            graphics.blit(talentTexture, x, y, this.cellW, this.cellH,
-                    0.0F, 0.0F, 98, 78, 98, 78);
+            StrinovaAgentAppearance.pushTint(agent.id());
+            try {
+                graphics.blit(talentTexture, x, y, this.cellW, this.cellH,
+                        0.0F, 0.0F, 98, 78, 98, 78);
+            } finally {
+                StrinovaAgentAppearance.popTint();
+            }
         }
         this.border(graphics, x, y, this.cellW, this.cellH,
                 selected ? 0xFFFFFFFF : 0x88FFFFFF);

@@ -201,6 +201,33 @@ public final class StrinovaHudConfig {
     public StrinovaGrowthUi growthUi = new StrinovaGrowthUi();
     /** 「选角界面」布局/显隐/配色（/strinova_client agent edit）。 */
     public StrinovaAgentSelectUi agentSelectUi = new StrinovaAgentSelectUi();
+    /** 角色外观选择：角色 id -> 外观 preset id（默认外观不写入）。 */
+    public Map<String, String> agentAppearances = new LinkedHashMap<>();
+
+    /** 读取某角色外观 preset id；未选择返回 default。 */
+    public String agentAppearanceId(String agentId) {
+        if (agentId == null || agentId.isEmpty() || agentAppearances == null) {
+            return "default";
+        }
+        String value = agentAppearances.get(agentId);
+        return value == null || value.isEmpty() ? "default" : value;
+    }
+
+    /** 设置某角色外观 preset id（default 时从 map 移除，保持配置干净）。 */
+    public void setAgentAppearanceId(String agentId, String presetId) {
+        if (agentId == null || agentId.isEmpty()) {
+            return;
+        }
+        if (agentAppearances == null) {
+            agentAppearances = new LinkedHashMap<>();
+        }
+        if (presetId == null || presetId.isEmpty() || "default".equals(presetId)) {
+            agentAppearances.remove(agentId);
+        } else {
+            agentAppearances.put(agentId, presetId);
+        }
+    }
+
 
     // ==================== TAB 计分板（可视化编辑器可调） ====================
     /** 面板宽度占屏幕比例。 */
