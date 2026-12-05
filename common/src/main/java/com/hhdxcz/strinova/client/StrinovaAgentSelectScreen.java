@@ -622,15 +622,12 @@ public class StrinovaAgentSelectScreen extends StrinovaScaledScreen {
             return;
         }
         this.lockedAgentId = agent.id();
-        // 对局进行中（非选角阶段）：锁定后先挂着，下一回合预备阶段才真正应用
-        if (StrinovaMatchState.isActive()
-                && StrinovaMatchState.getPhase() != StrinovaMatchState.Phase.SELECT) {
-            StrinovaMatchState.setPendingAgentId(agent.id());
-            if (this.minecraft != null && this.minecraft.player != null) {
-                this.minecraft.player.displayClientMessage(Component.literal(
-                        "已申请更换角色：" + agent.name() + "（下回合生效）"), false);
+        // 对局中：选角由服务端决定——选角阶段立即生效，其它阶段挂起到下一回合
+        if (StrinovaMatchState.isActive()) {
+            com.hhdxcz.strinova.net.StrinovaNetwork.sendSelectAgent(agent.id());
+            if (StrinovaMatchState.getPhase() != StrinovaMatchState.Phase.SELECT) {
+                this.backToParent();
             }
-            this.backToParent();
             return;
         }
         StrinovaHudConfig config = StrinovaHudConfig.get();

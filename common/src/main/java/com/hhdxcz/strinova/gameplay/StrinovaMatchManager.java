@@ -1,6 +1,8 @@
 package com.hhdxcz.strinova.gameplay;
 
+import com.hhdxcz.strinova.client.hud.StrinovaAgentRoster;
 import com.hhdxcz.strinova.config.StrinovaCommonConfig;
+import com.hhdxcz.strinova.net.StrinovaNetwork;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -133,6 +135,8 @@ public final class StrinovaMatchManager {
     private static volatile Vec3 bombPosition;
     private static volatile UUID bombEntityId;
     private static volatile int bombSecondsLeft;
+    /** 对局中换角色挂起：下一回合预备阶段应用（服务端权威）。 */
+    private static final Map<UUID, String> PENDING_AGENTS = new ConcurrentHashMap<>();
     /** 正在下包/拆包的玩家与已进行秒数。 */
     private static volatile UUID plantingPlayer;
     private static volatile int plantingSeconds;
@@ -163,6 +167,7 @@ public final class StrinovaMatchManager {
         ROUND_RESULTS.clear();
         ELIMINATED.clear();
         ORIGINAL_GAME_MODES.clear();
+        PENDING_AGENTS.clear();
         int maxPlayers = StrinovaCommonConfig.getMatchMaxPlayers();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (player == null || player.isSpectator()) {
@@ -238,6 +243,7 @@ public final class StrinovaMatchManager {
         StrinovaSkillManager.clearAll();
         ELIMINATED.clear();
         ORIGINAL_GAME_MODES.clear();
+        PENDING_AGENTS.clear();
         active = false;
         ALLIES.clear();
         ENEMIES.clear();
@@ -326,8 +332,9 @@ public final class StrinovaMatchManager {
         }
     }
 
-    /** 进入预备阶段：复活上一回合阵亡的观战玩家并传送到队伍出生点。 */
+    /** 进入预备阶段：先应用挂起的换角色请求，再复活/传送/重置回合。 */
     private static void startPrep(MinecraftServer server) {
+        applyPendingAgents(server);
         resetRound(server);
         phase = Phase.PREP;
         phaseSecondsLeft = StrinovaCommonConfig.getMatchPrepSeconds();
@@ -940,6 +947,95 @@ public final class StrinovaMatchManager {
         return playerId != null && ELIMINATED.contains(playerId);
     }
 
+    // ==================== 服务端权威选角 ====================
+
+    /**
+     * 客户端请求选角（服务端决定是否生效）。
+     * 选角阶段立即生效；其他阶段挂起到下一回合预备阶段生效；非参与者/未知角色拒绝。
+     */
+    public static void requestAgent(ServerPlayer player, String agentId) {
+        if (player == null || agentId == null || agentId.isBlank()) {
+            return;
+        }
+        UUID playerId = player.getUUID();
+        if (playerId == null || !active || !isParticipant(playerId)
+                || phase == Phase.MATCH_END) {
+            StrinovaNetwork.sendSelectAgentResult(player, "", false, false);
+            return;
+        }
+        if (phase == Phase.SELECT) {
+            PENDING_AGENTS.remove(playerId);
+            if (applyAgentProfile(player, agentId)) {
+                StrinovaNetwork.sendSelectAgentResult(player, agentId, true, false);
+            } else {
+                StrinovaNetwork.sendSelectAgentResult(player, "", false, false);
+            }
+            return;
+        }
+        // 预选/战斗/休整：挂起，下一回合预备阶段生效
+        if (!applyAgentCheck(agentId)) {
+            StrinovaNetwork.sendSelectAgentResult(player, "", false, false);
+            return;
+        }
+        PENDING_AGENTS.put(playerId, agentId);
+        StrinovaNetwork.sendSelectAgentResult(player, agentId, false, true);
+    }
+
+    /**
+     * 对局中客户端 profile 里的角色字段以服务端为准：非选角阶段只保留当前生效角色，
+     * 防止玩家通过改本地配置/重连绕过换人流程；选角阶段/尚未选角时允许上报。
+     */
+    public static String authoritativeAgentId(UUID playerId, String reportedAgentId) {
+        if (playerId == null || !active || !isParticipant(playerId)) {
+            return reportedAgentId;
+        }
+        if (phase == Phase.SELECT) {
+            return reportedAgentId;
+        }
+        String current = StrinovaPlayerProfile.get(playerId).agentId();
+        if (current == null || current.isEmpty()) {
+            return reportedAgentId;
+        }
+        return current;
+    }
+
+    /** 挂起请求在下一回合 PREP 应用。 */
+    private static void applyPendingAgents(MinecraftServer server) {
+        if (server == null || PENDING_AGENTS.isEmpty()) {
+            return;
+        }
+        for (Map.Entry<UUID, String> entry : PENDING_AGENTS.entrySet()) {
+            ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+            if (player == null) {
+                continue;
+            }
+            if (applyAgentProfile(player, entry.getValue())) {
+                StrinovaNetwork.sendSelectAgentResult(player, entry.getValue(), true, false);
+            }
+        }
+        PENDING_AGENTS.clear();
+    }
+
+    /** 校验角色 id 是否有效（不写入档案）。 */
+    private static boolean applyAgentCheck(String agentId) {
+        return agentId != null && StrinovaAgentRoster.byId(agentId) != null;
+    }
+
+    /** 把选角结果写入服务端档案（保留成长/觉醒/选择）。 */
+    private static boolean applyAgentProfile(ServerPlayer player, String agentId) {
+        if (player == null || agentId == null || !applyAgentCheck(agentId)) {
+            return false;
+        }
+        UUID playerId = player.getUUID();
+        if (playerId == null) {
+            return false;
+        }
+        StrinovaPlayerProfile.Profile profile = StrinovaPlayerProfile.get(playerId);
+        return StrinovaPlayerProfile.set(playerId, agentId, profile.growthLevel(),
+                profile.weaponPoints(), profile.skillPoints(), profile.defensePoints(),
+                profile.awakeningMask(), profile.growthChoices());
+    }
+
     /** 是否为本局参与者（两队之一）。 */
     public static boolean isParticipant(UUID playerId) {
         return playerId != null && (ALLIES.contains(playerId) || ENEMIES.contains(playerId));
@@ -1050,6 +1146,7 @@ public final class StrinovaMatchManager {
         ENEMIES.remove(playerId);
         ELIMINATED.remove(playerId);
         ORIGINAL_GAME_MODES.remove(playerId);
+        PENDING_AGENTS.remove(playerId);
         StrinovaSkillManager.clearPlayer(playerId);
     }
 }

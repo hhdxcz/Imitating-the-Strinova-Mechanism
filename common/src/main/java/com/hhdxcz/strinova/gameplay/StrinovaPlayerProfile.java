@@ -65,9 +65,23 @@ public final class StrinovaPlayerProfile {
         if (!id.isEmpty() && StrinovaAgentRoster.byId(id) == null) {
             return false;
         }
-        PROFILES.put(playerId, new Profile(id, clampGrowthLevel(growthLevel),
-                clampGrowthPoints(weaponPoints), clampGrowthPoints(skillPoints),
-                clampGrowthPoints(defensePoints), awakeningMask & 0x7, growthChoices & 0xFFFF));
+        int level = clampGrowthLevel(growthLevel);
+        int weapon = clampGrowthPoints(weaponPoints);
+        int skill = clampGrowthPoints(skillPoints);
+        int defense = clampGrowthPoints(defensePoints);
+        int awakening = awakeningMask & 0x7;
+        int choices = growthChoices & 0xFFFF;
+        // 服务端权威：根据分支选择位掩码重算三色点数/成长等级，并过滤不满足条件的觉醒
+        StrinovaGrowthCatalog.Sanitized sanitized = StrinovaGrowthCatalog.sanitize(id, choices, awakening);
+        if (sanitized != null) {
+            choices = sanitized.choices();
+            weapon = sanitized.weaponPoints();
+            skill = sanitized.skillPoints();
+            defense = sanitized.defensePoints();
+            level = sanitized.growthLevel();
+            awakening = sanitized.awakeningMask();
+        }
+        PROFILES.put(playerId, new Profile(id, level, weapon, skill, defense, awakening, choices));
         StrinovaGrowthEffects.invalidate(playerId);
         StrinovaCombatManager.refreshGrowth(playerId);
         return true;

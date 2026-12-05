@@ -51,6 +51,8 @@ public final class StrinovaNetwork {
     public static final ResourceLocation C2S_PROFILE = new ResourceLocation(StrinovaMod.MOD_ID, "c2s_profile");
     /** 客户端请求释放技能（slot：0=Q 1=X 2=C）。 */
     public static final ResourceLocation C2S_CAST_SKILL = new ResourceLocation(StrinovaMod.MOD_ID, "c2s_cast_skill");
+    /** 客户端请求选角（服务端权威校验后生效/挂起）。 */
+    public static final ResourceLocation C2S_SELECT_AGENT = new ResourceLocation(StrinovaMod.MOD_ID, "c2s_select_agent");
 
     // 服务端到客户端数据包标识
     public static final ResourceLocation S2C_WALL_SYNC = new ResourceLocation(StrinovaMod.MOD_ID, "s2c_wall_sync");
@@ -63,12 +65,14 @@ public final class StrinovaNetwork {
     public static final ResourceLocation S2C_MATCH_STATE = new ResourceLocation(StrinovaMod.MOD_ID, "s2c_match_state");
     /** 服务端下发技能冷却/绝招点（HUD 技能栏）。 */
     public static final ResourceLocation S2C_SKILL_STATE = new ResourceLocation(StrinovaMod.MOD_ID, "s2c_skill_state");
+    /** 服务端选角结果：agentId + applied（立即生效）/ pending（下回合生效）。 */
+    public static final ResourceLocation S2C_SELECT_AGENT_RESULT = new ResourceLocation(StrinovaMod.MOD_ID, "s2c_select_agent_result");
 
     /**
      * 客户端/服务端网络协议版本：任何数据包字段增删都要 +1。
      * 客户端与服务端不一致时会在聊天栏提示，避免"旧版本 jar 静默错乱"。
      */
-    public static final int PROTOCOL_VERSION = 4;
+    public static final int PROTOCOL_VERSION = 5;
 
     // 对局状态广播节流（服务端）：500ms 一次，避免每 tick 发包
     private static long strinova$lastMatchBroadcastMs;
@@ -361,7 +365,12 @@ public final class StrinovaNetwork {
             final int awakeningMask = reportedAwakeningMask & 0x7;
             final int growthChoices = reportedGrowthChoices & 0xFFFF;
             context.queue(() -> {
-                if (!StrinovaPlayerProfile.set(player.getUUID(), agentId, growthLevel,
+                // 服务端权威：对局中客户端 profile 的角色字段不能绕过选角/换人流程
+                String effectiveAgentId = StrinovaMatchManager.authoritativeAgentId(player.getUUID(), agentId);
+                if (!effectiveAgentId.equals(agentId)) {
+                    sendSelectAgentResult(player, effectiveAgentId, true, false);
+                }
+                if (!StrinovaPlayerProfile.set(player.getUUID(), effectiveAgentId, growthLevel,
                         weaponPoints, skillPoints, defensePoints, awakeningMask, growthChoices)) {
                     StrinovaMod.LOGGER.warn("Rejected unknown agent id '{}' reported by {}",
                             agentId, player.getName().getString());
@@ -383,6 +392,24 @@ public final class StrinovaNetwork {
             }
             int slot = buf.readInt();
             context.queue(() -> StrinovaSkillManager.cast(player, slot));
+        });
+
+        // 选角请求：服务端校验角色/阶段，选角阶段立即生效，其它阶段挂起到下一回合
+        NetworkManager.registerReceiver(NetworkManager.Side.C2S, C2S_SELECT_AGENT, (buf, context) -> {
+            var p = context.getPlayer();
+            if (!(p instanceof ServerPlayer player)) {
+                return;
+            }
+            if (!StrinovaMod.isEnabled()) {
+                return;
+            }
+            String agentId;
+            try {
+                agentId = buf.readUtf(64);
+            } catch (RuntimeException exception) {
+                return;
+            }
+            context.queue(() -> StrinovaMatchManager.requestAgent(player, agentId));
         });
 
         // 玩家退出时清理其档案；服务器停止时整体清空（避免同一 JVM 切换存档后残留旧档案）
@@ -776,6 +803,22 @@ public final class StrinovaNetwork {
                 StrinovaHudState.setUltimate(ultimatePoints, ultimateMax);
             });
         });
+
+        // 服务端选角结果：客户端只根据服务端确认结果更新本地配置/挂起状态
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, S2C_SELECT_AGENT_RESULT, (buf, context) -> {
+            String agentId;
+            boolean applied;
+            boolean pending;
+            try {
+                agentId = buf.readUtf(64);
+                applied = buf.readBoolean();
+                pending = buf.readBoolean();
+            } catch (RuntimeException exception) {
+                return;
+            }
+            context.queue(() -> com.hhdxcz.strinova.client.StrinovaSelectionClient.handleResult(
+                    agentId, applied, pending));
+        });
     }
 
     // 刷新客户端本地玩家的碰撞箱尺寸
@@ -992,6 +1035,34 @@ public final class StrinovaNetwork {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         buf.writeInt(slot);
         NetworkManager.sendToServer(C2S_CAST_SKILL, buf);
+    }
+
+    /** 客户端：请求选角（服务端校验后回发 S2C_SELECT_AGENT_RESULT）。 */
+    public static void sendSelectAgent(String agentId) {
+        String safe = agentId == null ? "" : agentId;
+        if (safe.length() > 64) {
+            safe = safe.substring(0, 64);
+        }
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        buf.writeUtf(safe, 64);
+        NetworkManager.sendToServer(C2S_SELECT_AGENT, buf);
+    }
+
+    /** 服务端：回发选角结果（applied=已生效；pending=挂起到下一回合）。 */
+    public static void sendSelectAgentResult(ServerPlayer target, String agentId,
+                                            boolean applied, boolean pending) {
+        if (target == null) {
+            return;
+        }
+        String safe = agentId == null ? "" : agentId;
+        if (safe.length() > 64) {
+            safe = safe.substring(0, 64);
+        }
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        buf.writeUtf(safe, 64);
+        buf.writeBoolean(applied);
+        buf.writeBoolean(pending);
+        NetworkManager.sendToPlayer(target, S2C_SELECT_AGENT_RESULT, buf);
     }
 
     /** 服务端：下发技能冷却与绝招点（冷却用「剩余秒数 / 30」的 HUD 约定值）。 */

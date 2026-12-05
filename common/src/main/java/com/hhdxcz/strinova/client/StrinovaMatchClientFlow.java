@@ -54,10 +54,7 @@ public final class StrinovaMatchClientFlow {
             }
         }
 
-        // 2) 下一回合预备阶段：应用「按 H 换角色」挂起的角色
-        if (phase == StrinovaMatchState.Phase.PREP && lastPhase != StrinovaMatchState.Phase.PREP) {
-            applyPendingAgent();
-        }
+        // 2) 下一回合预备阶段：换角色由服务端在 PREP 应用，并通过 S2C_SELECT_AGENT_RESULT 通知
         lastPhase = phase;
     }
 
@@ -71,20 +68,6 @@ public final class StrinovaMatchClientFlow {
         }
         client.setScreen(new StrinovaAgentSelectScreen(client.screen));
         return true;
-    }
-
-    /** 把挂起的换角色结果写进配置（下一回合开始时调用）。 */
-    private static void applyPendingAgent() {
-        String pending = StrinovaMatchState.getPendingAgentId();
-        if (pending == null || pending.isEmpty()) {
-            return;
-        }
-        StrinovaHudConfig config = StrinovaHudConfig.get();
-        config.selectedAgentId = pending;
-        config.save();
-        StrinovaMatchState.setPendingAgentId("");
-        // 上报服务端（TAB 计分板 / 顶部头像拿着角色名）
-        StrinovaClientProfileSync.markDirty();
     }
 
     /** 对局结束/断开时清理流程状态。 */
