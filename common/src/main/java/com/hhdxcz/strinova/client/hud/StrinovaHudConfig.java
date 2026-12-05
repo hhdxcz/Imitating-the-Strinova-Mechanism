@@ -179,6 +179,14 @@ public final class StrinovaHudConfig {
     /** 在线公告地址（按顺序尝试；留空 = 使用内置 jsDelivr / GitHub raw 地址）。 */
     public java.util.List<String> announcementUrls;
 
+    // ==================== Bug 反馈（Formspree） ====================
+    /** Formspree 表单地址（https://formspree.io/f/xxxxxxxx；空 = 未配置）。 */
+    public String feedbackFormspreeUrl = "";
+    /** 提交反馈时是否自动附带系统信息（版本/系统/玩家名等，默认附带）。 */
+    public boolean feedbackIncludeSystemInfo = true;
+    /** 本地提交记录（最新在前，最多 100 条；完整记录可在 Formspree 后台查看）。 */
+    public java.util.List<FeedbackRecord> feedbackHistory;
+
     /**
      * 武器配置（增幅网络右侧武器栏）：槽位序号 "0"~"4" → 武器显示名。
      * 主武器槽留空时跟随当前角色（wiki 数据里的主武器）。
@@ -374,6 +382,27 @@ public final class StrinovaHudConfig {
         return defaults.getOrDefault(key, 0.08F);
     }
 
+    /** 本地保存的一条 Bug 反馈提交记录。 */
+    public static final class FeedbackRecord {
+        /** 提交时间（yyyy-MM-dd HH:mm:ss）。 */
+        public String time = "";
+        /** bug / suggestion / other。 */
+        public String type = "bug";
+        public String title = "";
+        public String description = "";
+        public String steps = "";
+        public String expected = "";
+        public String contact = "";
+        /** 是否提交成功（失败也保留，方便重试）。 */
+        public boolean success;
+        /** 成功时的 Formspree 响应摘要。 */
+        public String response = "";
+        /** 失败原因。 */
+        public String error = "";
+        /** 提交时客户端构建号。 */
+        public String buildTag = "";
+    }
+
     private StrinovaHudConfig() {
     }
 
@@ -440,6 +469,41 @@ public final class StrinovaHudConfig {
             }
         }
         return result;
+    }
+
+    /** 最近一次反馈记录列表（空列表兜底，不返回 null）。 */
+    public java.util.List<FeedbackRecord> feedbackRecords() {
+        if (feedbackHistory == null) {
+            feedbackHistory = new java.util.ArrayList<>();
+        }
+        return feedbackHistory;
+    }
+
+    /** 新增一条反馈记录（最新在前），自动写盘。 */
+    public void addFeedbackRecord(FeedbackRecord record) {
+        if (record == null) {
+            return;
+        }
+        feedbackRecords().add(0, record);
+        while (feedbackHistory.size() > 100) {
+            feedbackHistory.remove(feedbackHistory.size() - 1);
+        }
+        save();
+    }
+
+    /** 清空本地反馈记录并写盘。 */
+    public void clearFeedbackRecords() {
+        feedbackRecords().clear();
+        save();
+    }
+
+    /** 删除指定下标（负下标忽略）的反馈记录并写盘。 */
+    public void removeFeedbackRecord(int index) {
+        if (index < 0 || index >= feedbackRecords().size()) {
+            return;
+        }
+        feedbackHistory.remove(index);
+        save();
     }
 
     public void save() {
@@ -581,6 +645,33 @@ public final class StrinovaHudConfig {
         announcementUrls.removeIf(url -> url == null || url.isBlank());
         while (announcementUrls.size() > 8) {
             announcementUrls.remove(announcementUrls.size() - 1);
+        }
+        // Bug 反馈：Formspree 地址 / 本地提交记录
+        if (feedbackFormspreeUrl == null) {
+            feedbackFormspreeUrl = "";
+        }
+        feedbackFormspreeUrl = feedbackFormspreeUrl.trim();
+        if (feedbackFormspreeUrl.length() > 300) {
+            feedbackFormspreeUrl = feedbackFormspreeUrl.substring(0, 300);
+        }
+        if (feedbackHistory == null) {
+            feedbackHistory = new java.util.ArrayList<>();
+        }
+        feedbackHistory.removeIf(record -> record == null);
+        for (FeedbackRecord record : feedbackHistory) {
+            record.time = record.time == null ? "" : record.time.trim();
+            record.type = record.type == null || record.type.isBlank() ? "bug" : record.type.trim();
+            record.title = record.title == null ? "" : record.title;
+            record.description = record.description == null ? "" : record.description;
+            record.steps = record.steps == null ? "" : record.steps;
+            record.expected = record.expected == null ? "" : record.expected;
+            record.contact = record.contact == null ? "" : record.contact;
+            record.response = record.response == null ? "" : record.response;
+            record.error = record.error == null ? "" : record.error;
+            record.buildTag = record.buildTag == null ? "" : record.buildTag;
+        }
+        while (feedbackHistory.size() > 100) {
+            feedbackHistory.remove(feedbackHistory.size() - 1);
         }
     }
 

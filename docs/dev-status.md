@@ -113,6 +113,17 @@
   Fabric/Forge 分别在 JOIN / LoggingIn、DISCONNECT / LoggingOut、END_CLIENT_TICK 接入；
   文档 `docs/announcements.md`（JSON 格式、发布方式、自测清单）。
 
+### 7. Bug 反馈（Formspree + 本地提交记录）
+- **入口**：`/strinova_client hud` → 战斗HUD设置底部「反馈Bug / 问题反馈…」；命令 `/strinova_client feedback`；
+- **提交页**：反馈类型（问题反馈/功能建议/其他）、标题、问题描述、复现步骤、期望结果、联系方式；校验后通过 HTTPS POST 把 JSON 发到 Formspree 表单，
+  可自动附带系统信息（玩家名/模组版本/构建号/MC 版本/加载器/Java/系统/语言/TACZ 版本，可在设置页关闭）；
+- **Formspree 地址**：`config/strinova-client.json` 的 `feedbackFormspreeUrl`（形如 `https://formspree.io/f/xxxxxxxx`），
+  在反馈界面「设置」页填写/保存，或 `/strinova_client feedback url <地址>`；也可点「打开 Formspree 网站」去创建表单；
+- **提交记录**：本机保存最近 100 条（时间/类型/标题/正文/成功或失败/回执或错误），支持分页浏览、查看详情、失败重试、删除、清空；
+  完整提交记录在 Formspree 后台查看；记录随 `config/strinova-client.json` 保存；
+- **实现**：`client/StrinovaFeedback`（Formspree POST、环境信息、错误提炼，后台线程 + 主线程回调）、
+  `client/StrinovaFeedbackScreen`（960×540 设计分辨率三页签界面）、`StrinovaHudConfig.FeedbackRecord`（本地记录模型）。
+
 ## 已知 TODO / 下一阶段
 
 1. **炸弹/目标点系统**：回合记录里「炸弹爆炸/拆除」只有数据 key，尚未产生；

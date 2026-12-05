@@ -18,7 +18,8 @@ import java.util.function.IntSupplier;
 /**
  * 战斗 HUD 设置界面。
  * 提供 HUD 总开关、各元素显示开关（含顶部比分面板）、TAB 计分板开关、
- * 准星参数（颜色/间隙/长度/粗细/动态）调节、公告中心开关与手动查看入口，并在底部提供 HUD 布局编辑器入口。
+ * 准星参数（颜色/间隙/长度/粗细/动态）调节、公告中心开关与手动查看入口、Bug 反馈入口，
+ * 并在底部提供 HUD 布局编辑器入口。
  * 所有修改实时写回 {@link StrinovaHudConfig}，关闭界面或进入编辑器前统一落盘。
  */
 public class StrinovaCombatSettingsScreen extends StrinovaScaledScreen {
@@ -72,6 +73,7 @@ public class StrinovaCombatSettingsScreen extends StrinovaScaledScreen {
     private int columnWidth;
     private int rowStartY;
     private int announcementRowY;
+    private int feedbackRowY;
 
     public StrinovaCombatSettingsScreen(Screen parent) {
         super(Component.translatable("config.strinova.hud.title"));
@@ -91,7 +93,7 @@ public class StrinovaCombatSettingsScreen extends StrinovaScaledScreen {
         int panelWidth = Math.min(440, this.width - 16);
         int panelHeight = TITLE_HEIGHT + TOGGLE_ROWS * ROW_STEP + GROUP_GAP
                 + (CROSSHAIR_ROWS - 1) * ROW_STEP + ROW_HEIGHT
-                + GROUP_GAP + ROW_HEIGHT + 8;
+                + GROUP_GAP + ROW_HEIGHT + ROW_STEP + 8;
         this.panelLeft = this.width / 2 - panelWidth / 2;
         this.panelRight = this.panelLeft + panelWidth;
         this.panelTop = 4 + Math.max(0, (this.height - BOTTOM_RESERVED - 4 - panelHeight) / 2);
@@ -162,6 +164,14 @@ public class StrinovaCombatSettingsScreen extends StrinovaScaledScreen {
                         Component.translatable("config.strinova.announcement.open"),
                         button -> StrinovaAnnouncements.openScreen(this, false))
                 .bounds(this.column2X, this.announcementRowY, this.columnWidth, ROW_HEIGHT)
+                .build());
+
+        // 第 9 行：Bug 反馈（Formspree 提交 + 本地提交记录）
+        this.feedbackRowY = this.announcementRowY + ROW_STEP;
+        this.addRenderableWidget(Button.builder(
+                        Component.translatable("config.strinova.feedback.open"),
+                        button -> StrinovaFeedback.openScreen(this))
+                .bounds(this.column1X, this.feedbackRowY, this.columnWidth * 2 + COLUMN_GAP, ROW_HEIGHT)
                 .build());
 
         // 底部：HUD 布局编辑 + 计分板编辑 + 返回

@@ -332,7 +332,26 @@ public final class StrinovaClientInitForge {
                                     com.hhdxcz.strinova.client.StrinovaAnnouncements.refreshAsync();
                                     ctx.getSource().sendSuccess(() -> Component.literal("正在联网刷新公告…"), false);
                                     return 1;
-                                })));
+                                })))
+                .then(Commands.literal("feedback")
+                        .executes(ctx -> {
+                            Minecraft client = Minecraft.getInstance();
+                            client.tell(() -> com.hhdxcz.strinova.client.StrinovaFeedback.openScreen(client.screen));
+                            return 1;
+                        })
+                        .then(Commands.literal("url")
+                                .then(Commands.argument("url", StringArgumentType.greedyString())
+                                        .executes(ctx -> {
+                                            String url = StringArgumentType.getString(ctx, "url");
+                                            com.hhdxcz.strinova.client.hud.StrinovaHudConfig config =
+                                                    com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get();
+                                            config.feedbackFormspreeUrl = url;
+                                            config.save();
+                                            ctx.getSource().sendSuccess(() -> Component.literal(
+                                                    com.hhdxcz.strinova.client.StrinovaFeedback.isValidEndpoint(url)
+                                                            ? "已保存 Formspree 地址" : "已保存，但地址无效（需 https://）"), false);
+                                            return 1;
+                                        }))));
         event.getDispatcher().register(root);
     }
 
