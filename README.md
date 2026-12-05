@@ -243,8 +243,8 @@ Imitating the Strinova Mechanism/
 │   ├── collision/   # 碰撞箱
 │   ├── outline/     # 描边
 │   └── config/      # 服务端配置
-├── fabric/          # Fabric 适配
-├── forge/           # Forge 适配
+├── fabric/          # Fabric 适配（客户端命令树与 common 共享，仅保留事件/键位适配）
+├── forge/           # Forge 适配（同上）
 ├── common/src/test/ # 资源契约测试
 ├── tools/           # wiki 同步、资源导入、校验脚本
 └── docs/            # 开发状态、素材索引、数据契约

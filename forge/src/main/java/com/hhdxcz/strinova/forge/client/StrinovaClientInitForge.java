@@ -30,22 +30,37 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import java.util.List;
 
 public final class StrinovaClientInitForge {
-    private static final List<String> WALL_KEY_OPTIONS = List.of(
-            "r", "f", "g", "v", "c", "x", "z", "q", "e", "t",
-            "1", "2", "3", "4", "5",
-            "mouse.3", "mouse.4", "mouse.5",
-            "key.keyboard.r", "key.keyboard.f", "key.keyboard.g",
-            "default", "reset"
-    );
-    private static final SuggestionProvider<CommandSourceStack> SUGGEST_WALL_KEYS = (ctx, builder) -> {
-        String remaining = builder.getRemainingLowerCase();
-        for (String option : WALL_KEY_OPTIONS) {
-            if (option.contains(remaining)) {
-                builder.suggest(option);
-            }
-        }
-        return builder.buildFuture();
-    };
+    /** 加载器适配器：命令树本体在 common/StrinovaClientCommands。 */
+    private static final com.hhdxcz.strinova.client.StrinovaClientCommands.Adapter<CommandSourceStack> COMMAND_ADAPTER =
+            new com.hhdxcz.strinova.client.StrinovaClientCommands.Adapter<>() {
+                @Override
+                public com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> literal(String name) {
+                    return Commands.literal(name);
+                }
+
+                @Override
+                public <T> com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, T> argument(
+                        String name, com.mojang.brigadier.arguments.ArgumentType<T> type) {
+                    return Commands.argument(name, type);
+                }
+
+                @Override
+                public void feedback(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context,
+                                     Component message) {
+                    context.getSource().sendSuccess(() -> message, false);
+                }
+
+                @Override
+                public void error(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context,
+                                  Component message) {
+                    context.getSource().sendFailure(message);
+                }
+
+                @Override
+                public boolean rebindWallKey(String key) {
+                    return StrinovaKeyBindingsForge.rebindWallKey(key);
+                }
+            };
 
     private StrinovaClientInitForge() {
     }
@@ -70,283 +85,7 @@ public final class StrinovaClientInitForge {
     }
 
     private static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
-        var root = Commands.literal("strinova_client")
-                .then(Commands.literal("edit_collision")
-                        .executes(ctx -> {
-                            Minecraft client = Minecraft.getInstance();
-                            if (client.player != null) {
-                                client.tell(() -> client.setScreen(new StrinovaCollisionMenuScreen(client.screen, client.player)));
-                                return 1;
-                            }
-                            ctx.getSource().sendFailure(Component.translatable("command.strinova.client.no_player"));
-                            return 0;
-                        }))
-                .then(Commands.literal("key")
-                        .then(Commands.literal("wall")
-                                .then(Commands.argument("key", StringArgumentType.word())
-                                        .suggests(SUGGEST_WALL_KEYS)
-                                        .executes(ctx -> {
-                                            String key = StringArgumentType.getString(ctx, "key");
-                                            boolean ok = StrinovaKeyBindingsForge.rebindWallKey(key);
-                                            ctx.getSource().sendSuccess(() -> Component.translatable(ok ? "command.strinova.wall_key_set" : "command.strinova.wall_key_invalid"), false);
-                                            return ok ? 1 : 0;
-                                        }))))
-                .then(Commands.literal("hud")
-                        .executes(ctx -> {
-                            Minecraft client = Minecraft.getInstance();
-                            client.tell(() -> client.setScreen(new StrinovaCombatSettingsScreen(client.screen)));
-                            return 1;
-                        })
-                        .then(Commands.literal("editor")
-                                .executes(ctx -> {
-                                    Minecraft client = Minecraft.getInstance();
-                                    client.tell(() -> client.setScreen(new StrinovaHudEditorScreen(client.screen)));
-                                    return 1;
-                                }))
-                        .then(Commands.literal("mock")
-                                .executes(ctx -> {
-                                    boolean on = StrinovaHudRenderer.toggleMock();
-                                    ctx.getSource().sendSuccess(() -> Component.translatable(on
-                                            ? "config.strinova.hud.mock.on"
-                                            : "config.strinova.hud.mock.off"), false);
-                                    return 1;
-                                }))
-                        .then(Commands.literal("test")
-                                .executes(ctx -> {
-                                    StrinovaHudRenderer.triggerTestHit();
-                                    StrinovaHudRenderer.triggerTestKill();
-                                    ctx.getSource().sendSuccess(() -> Component.translatable("config.strinova.hud.mock.test"), false);
-                                    return 1;
-                                })))
-                .then(Commands.literal("agent")
-                        .executes(ctx -> {
-                            Minecraft client = Minecraft.getInstance();
-                            client.tell(() -> client.setScreen(new StrinovaAgentSelectScreen(client.screen)));
-                            return 1;
-                        })
-                        .then(Commands.literal("edit")
-                                .executes(ctx -> {
-                                    Minecraft client = Minecraft.getInstance();
-                                    client.tell(() -> client.setScreen(
-                                            new com.hhdxcz.strinova.client.StrinovaAgentSelectEditScreen(client.screen)));
-                                    return 1;
-                                }))
-                        .then(Commands.literal("export")
-                                .executes(ctx -> {
-                                    ctx.getSource().sendSuccess(() -> Component.literal(
-                                            com.hhdxcz.strinova.client.StrinovaUiConfigActions.exportSelect()), false);
-                                    return 1;
-                                }))
-                        .then(Commands.literal("import")
-                                .executes(ctx -> {
-                                    ctx.getSource().sendSuccess(() -> Component.literal(
-                                            com.hhdxcz.strinova.client.StrinovaUiConfigActions.importSelect()), false);
-                                    return 1;
-                                }))
-                        .then(Commands.literal("values")
-                                .executes(ctx -> {
-                                    ctx.getSource().sendSuccess(() -> Component.literal(
-                                            com.hhdxcz.strinova.client.StrinovaUiConfigActions.valuesSelect()), false);
-                                    return 1;
-                                })))
-                .then(Commands.literal("growth")
-                        .executes(ctx -> {
-                            Minecraft client = Minecraft.getInstance();
-                            client.tell(() -> client.setScreen(new StrinovaGrowthScreen(client.screen)));
-                            return 1;
-                        })
-                        .then(Commands.literal("edit")
-                                .executes(ctx -> {
-                                    Minecraft client = Minecraft.getInstance();
-                                    client.tell(() -> client.setScreen(
-                                            new com.hhdxcz.strinova.client.StrinovaGrowthEditScreen(client.screen)));
-                                    return 1;
-                                }))
-                        .then(Commands.literal("export")
-                                .executes(ctx -> {
-                                    ctx.getSource().sendSuccess(() -> Component.literal(
-                                            com.hhdxcz.strinova.client.StrinovaUiConfigActions.exportGrowth()), false);
-                                    return 1;
-                                }))
-                        .then(Commands.literal("import")
-                                .executes(ctx -> {
-                                    ctx.getSource().sendSuccess(() -> Component.literal(
-                                            com.hhdxcz.strinova.client.StrinovaUiConfigActions.importGrowth()), false);
-                                    return 1;
-                                }))
-                        .then(Commands.literal("values")
-                                .executes(ctx -> {
-                                    ctx.getSource().sendSuccess(() -> Component.literal(
-                                            com.hhdxcz.strinova.client.StrinovaUiConfigActions.valuesGrowth()), false);
-                                    return 1;
-                                }))
-                        .then(Commands.literal("points")
-                                .executes(ctx -> {
-                                    ctx.getSource().sendSuccess(() -> Component.translatable(
-                                            "command.strinova.growth.energy_current",
-                                            com.hhdxcz.strinova.client.hud.StrinovaGrowthState.energyPoints(),
-                                            com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get().growthEnergyPoints), false);
-                                    return 1;
-                                })
-                                .then(Commands.argument("value",
-                                                com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 9999))
-                                        .executes(ctx -> {
-                                            int value = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "value");
-                                            com.hhdxcz.strinova.client.hud.StrinovaHudConfig config =
-                                                    com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get();
-                                            config.growthEnergyPoints = value;
-                                            config.save();
-                                            com.hhdxcz.strinova.client.hud.StrinovaGrowthState.setEnergyPoints(value);
-                                            ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.growth.energy_set", value), false);
-                                            return 1;
-                                        })))
-                        .then(Commands.literal("reset")
-                                .executes(ctx -> {
-                                    com.hhdxcz.strinova.client.hud.StrinovaGrowthState.reset();
-                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.growth.energy_reset",
-                                                    com.hhdxcz.strinova.client.hud.StrinovaGrowthState.energyPoints()), false);
-                                    return 1;
-                                })))
-                .then(Commands.literal("topbar")
-                        .executes(ctx -> {
-                            Minecraft client = Minecraft.getInstance();
-                            client.tell(() -> client.setScreen(
-                                    new com.hhdxcz.strinova.client.StrinovaMatchHeaderEditorScreen(client.screen)));
-                            return 1;
-                        }))
-                .then(Commands.literal("scoreboard")
-                        .executes(ctx -> {
-                            Minecraft client = Minecraft.getInstance();
-                            client.tell(() -> client.setScreen(
-                                    new com.hhdxcz.strinova.client.StrinovaScoreboardEditorScreen(client.screen)));
-                            return 1;
-                        })
-                        .then(Commands.literal("style")
-                                .executes(ctx -> {
-                                    Minecraft client = Minecraft.getInstance();
-                                    client.tell(() -> client.setScreen(
-                                            new com.hhdxcz.strinova.client.StrinovaScoreboardStyleScreen(client.screen)));
-                                    return 1;
-                                }))
-                        .then(Commands.literal("export")
-                                .executes(ctx -> {
-                                    Minecraft client = Minecraft.getInstance();
-                                    com.hhdxcz.strinova.client.hud.StrinovaHudConfig config =
-                                            com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get();
-                                    String json = config.scoreboardExportJson();
-                                    java.nio.file.Path path =
-                                            com.hhdxcz.strinova.client.hud.StrinovaHudConfig.scoreboardExportPath();
-                                    try {
-                                        java.nio.file.Files.createDirectories(path.getParent());
-                                        java.nio.file.Files.writeString(path, json, java.nio.charset.StandardCharsets.UTF_8);
-                                    } catch (Exception e) {
-                                        ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.scoreboard.write_failed", e.getMessage()), false);
-                                    }
-                                    if (client.keyboardHandler != null) {
-                                        client.keyboardHandler.setClipboard(json);
-                                    }
-                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.scoreboard.exported", path.toString()), false);
-                                    return 1;
-                                }))
-                        .then(Commands.literal("import")
-                                .executes(ctx -> {
-                                    Minecraft client = Minecraft.getInstance();
-                                    String clip = "";
-                                    try {
-                                        if (client.getWindow() != null) {
-                                            clip = org.lwjgl.glfw.GLFW.glfwGetClipboardString(
-                                                    client.getWindow().getWindow());
-                                        }
-                                    } catch (Throwable ignored) {
-                                    }
-                                    if (clip == null || clip.isBlank()) {
-                                        ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.scoreboard.clipboard_empty"), false);
-                                        return 0;
-                                    }
-                                    com.hhdxcz.strinova.client.hud.StrinovaHudConfig config =
-                                            com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get();
-                                    if (config.scoreboardImportJson(clip)) {
-                                        config.save();
-                                        ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.scoreboard.imported"), false);
-                                        return 1;
-                                    }
-                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.scoreboard.import_invalid"), false);
-                                    return 0;
-                                }))
-                        .then(Commands.literal("values")
-                                .executes(ctx -> {
-                                    Minecraft client = Minecraft.getInstance();
-                                    String values = com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get().scoreboardValuesSummary();
-                                    String json = com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get().scoreboardValuesJson();
-                                    if (client.keyboardHandler != null) {
-                                        client.keyboardHandler.setClipboard(values);
-                                    }
-                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.scoreboard.values_copied"), false);
-                                    ctx.getSource().sendSuccess(() -> Component.literal(values), false);
-                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.scoreboard.values_snippet", json), false);
-                                    return 1;
-                                })))
-                .then(Commands.literal("status")
-                        .executes(ctx -> {
-                            Minecraft client = Minecraft.getInstance();
-                            var player = client.player;
-                            String uuidState = player == null ? "n/a" : ("wall=" + com.hhdxcz.strinova.paper.WaPaperState.isWall(player.getUUID())
-                                    + ",paper=" + com.hhdxcz.strinova.paper.WaPaperState.isPaper(player.getUUID())
-                                    + ",fly=" + com.hhdxcz.strinova.paper.WaPaperState.isFly(player.getUUID()));
-                            ctx.getSource().sendSuccess(() -> Component.literal(
-                                    "Strinova: enabled=" + com.hhdxcz.strinova.StrinovaMod.isEnabled()
-                                            + " serverHandshake=" + (com.hhdxcz.strinova.StrinovaMod.lastRemoteEnabledMs() != 0L)
-                                            + " mock=" + StrinovaHudRenderer.isMockEnabled()
-                                            + " match=" + com.hhdxcz.strinova.client.hud.StrinovaHudState.isServerMatchActive()
-                                            + " | taczLoaded=" + com.hhdxcz.strinova.client.hud.StrinovaTaczCompat.isTaczLoaded()
-                                            + " held=" + com.hhdxcz.strinova.client.hud.StrinovaTaczCompat.heldItemId(player)
-                                            + " cam=" + (client.options == null ? "?" : client.options.getCameraType())
-                                            + " screen=" + (client.screen != null)
-                                            + " hud=" + com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get().hudEnabled
-                                            + " scoreboard=" + com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get().scoreboardEnabled
-                                            + " yahei=" + com.hhdxcz.strinova.client.hud.StrinovaSystemFontRenderer.isReady()
-                                            + " build=" + com.hhdxcz.strinova.StrinovaMod.BUILD_TAG
-                                            + " " + uuidState), false);
-                            return 1;
-                        }))
-                .then(Commands.literal("announcement")
-                        .executes(ctx -> {
-                            Minecraft client = Minecraft.getInstance();
-                            client.tell(() -> com.hhdxcz.strinova.client.StrinovaAnnouncements.openScreen(client.screen, false));
-                            return 1;
-                        })
-                        .then(Commands.literal("reset")
-                                .executes(ctx -> {
-                                    com.hhdxcz.strinova.client.StrinovaAnnouncements.clearSeen();
-                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.announcements.reset"), false);
-                                    return 1;
-                                }))
-                        .then(Commands.literal("fetch")
-                                .executes(ctx -> {
-                                    com.hhdxcz.strinova.client.StrinovaAnnouncements.refreshAsync();
-                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.announcements.fetching"), false);
-                                    return 1;
-                                })))
-                .then(Commands.literal("feedback")
-                        .executes(ctx -> {
-                            Minecraft client = Minecraft.getInstance();
-                            client.tell(() -> com.hhdxcz.strinova.client.StrinovaFeedback.openScreen(client.screen));
-                            return 1;
-                        })
-                        .then(Commands.literal("url")
-                                .then(Commands.argument("url", StringArgumentType.greedyString())
-                                        .executes(ctx -> {
-                                            String url = StringArgumentType.getString(ctx, "url");
-                                            com.hhdxcz.strinova.client.hud.StrinovaHudConfig config =
-                                                    com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get();
-                                            config.feedbackFormspreeUrl = url;
-                                            config.save();
-                                            ctx.getSource().sendSuccess(() -> com.hhdxcz.strinova.client.StrinovaFeedback.isValidEndpoint(url)
-                                                            ? Component.translatable("command.strinova.feedback.endpoint_saved")
-                                                                : Component.translatable("command.strinova.feedback.endpoint_invalid"), false);
-                                            return 1;
-                                        }))));
-        event.getDispatcher().register(root);
+        com.hhdxcz.strinova.client.StrinovaClientCommands.register(event.getDispatcher(), COMMAND_ADAPTER);
     }
 
     private static void onClientLogin(ClientPlayerNetworkEvent.LoggingIn event) {
