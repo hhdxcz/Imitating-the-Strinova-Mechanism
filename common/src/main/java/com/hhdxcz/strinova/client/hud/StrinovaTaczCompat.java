@@ -36,6 +36,11 @@ public final class StrinovaTaczCompat {
     /** TACZ 是否已加载（Architectury 平台查询，结果缓存）。 */
     private static Boolean taczLoadedCache;
 
+    /** IGun 反射探测结果缓存（TACZ 版本/API 变化时只探测一次，失败后直接回退占位）。 */
+    private static volatile boolean igunProbed;
+    private static Class<?> igunClass;
+    private static Method igunGetter;
+
     public static boolean isTaczLoaded() {
         Boolean cached = taczLoadedCache;
         if (cached != null) {
@@ -443,16 +448,46 @@ public final class StrinovaTaczCompat {
     }
 
     private static Object taczGun(ItemStack stack) {
-        try {
-            Class<?> gunClass = Class.forName("com.tacz.guns.api.item.IGun");
-            try {
-                Method getter = gunClass.getMethod("getIGunOrNull", ItemStack.class);
-                return getter.invoke(null, stack);
-            } catch (NoSuchMethodException ignored) {
-                return gunClass.isInstance(stack.getItem()) ? stack.getItem() : null;
-            }
-        } catch (Throwable ignored) {
+        if (!isTaczLoaded() || stack == null || stack.isEmpty()) {
             return null;
+        }
+        probeIgunApi();
+        if (igunClass == null) {
+            return null;
+        }
+        try {
+            if (igunGetter != null) {
+                return igunGetter.invoke(null, stack);
+            }
+            return igunClass.isInstance(stack.getItem()) ? stack.getItem() : null;
+        } catch (Throwable ignored) {
+            // TACZ 版本 API 不兼容：回退为“无枪械数据”，不抛给渲染层
+            return null;
+        }
+    }
+
+    /** 探测 IGun 类/方法只做一次；TACZ 未加载或版本不兼容时安全回退。 */
+    private static void probeIgunApi() {
+        if (igunProbed) {
+            return;
+        }
+        synchronized (StrinovaTaczCompat.class) {
+            if (igunProbed) {
+                return;
+            }
+            try {
+                igunClass = Class.forName("com.tacz.guns.api.item.IGun");
+                try {
+                    igunGetter = igunClass.getMethod("getIGunOrNull", ItemStack.class);
+                } catch (NoSuchMethodException ignored) {
+                    igunGetter = null;
+                }
+            } catch (Throwable ignored) {
+                igunClass = null;
+                igunGetter = null;
+            } finally {
+                igunProbed = true;
+            }
         }
     }
 

@@ -122,6 +122,8 @@
 - **Formspree 地址**：内置默认地址 `https://formspree.io/f/xbgyjjnz`（开箱即用，已实测 POST 返回 `{"ok":true}`）；
   可用 `config/strinova-client.json` 的 `feedbackFormspreeUrl` 覆盖（填合法地址就用它，留空/无效用默认），
   也可 `/strinova_client feedback url <地址>`；界面不再提供设置页；
+- **防刷与日志附件**：两次提交至少间隔 30 秒（M11）；开启「附带系统信息」时额外附带最近 80 行 `logs/latest.log`
+  （只读、最多 7000 字符），方便定位崩溃/报错；
 - **提交记录**：本机保存最近 100 条（时间/类型/标题/正文/成功或失败/回执或错误），支持分页浏览、查看详情、失败重试、删除、清空；
   完整提交记录在 Formspree 后台查看；记录随 `config/strinova-client.json` 保存；
 - **实现**：`client/StrinovaFeedback`（Formspree POST、环境信息、错误提炼，后台线程 + 主线程回调）、
@@ -188,7 +190,12 @@
   Fabric/Forge 去重：客户端 `/strinova_client` 命令树（约 280 行）抽到
   `common/.../client/StrinovaClientCommands.java`，两个加载器只保留约 100 行适配器/事件注册，
   消除命令树双份维护。
-- [ ] **M11 P2 收尾**：UI 缩放尾巴、公告内容、反馈增强（日志附件/防刷）、TACZ 兼容健壮性、跨版本说明。
+- [x] **M11 P2 收尾**：
+  UI 缩放：修正武器图标在设计分辨率界面中的有效缩放（GUI 缩放 1 + 1080p 时不再把 270px 贴图放大到 540 屏幕像素）；
+  公告内容：`announcements.json` 与内置公告更新到 v2.0.0（新增更新/操作速查/版本说明 3 条，共 6 条）；
+  反馈增强：30 秒防刷 + 开启系统信息时附带最近 80 行 `logs/latest.log`；
+  TACZ 兼容：IGun 反射探测结果缓存，TACZ 未加载/API 变化时安全回退，不再重复 Class.forName；
+  跨版本说明：README 新增专用服务器/协议/双端安装/反馈日志说明。
 
 ## 已知 TODO / 下一阶段
 

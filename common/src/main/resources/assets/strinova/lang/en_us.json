@@ -725,5 +725,6 @@
   "appearance.strinova.frost": "Frost",
   "appearance.strinova.gold": "Gilded",
   "appearance.strinova.verdant": "Verdant",
-  "config.strinova.agent.appearance_hint": "Color preview (tinting approximation when official skins are unavailable)"
+  "config.strinova.agent.appearance_hint": "Color preview (tinting approximation when official skins are unavailable)",
+  "feedback.status.rate_limited": "Too many submissions; please try again in %s s"
 }

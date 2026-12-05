@@ -725,5 +725,6 @@
   "appearance.strinova.frost": "霜蓝",
   "appearance.strinova.gold": "鎏金",
   "appearance.strinova.verdant": "翠绿",
-  "config.strinova.agent.appearance_hint": "配色预览（官方皮肤素材不可用时用染色近似）"
+  "config.strinova.agent.appearance_hint": "配色预览（官方皮肤素材不可用时用染色近似）",
+  "feedback.status.rate_limited": "提交过于频繁，请 %s 秒后再试"
 }

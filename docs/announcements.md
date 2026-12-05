@@ -29,14 +29,14 @@
 ```json
 {
   "_type": "strinova_announcements",
-  "updated": "2026-11-21",
+  "updated": "2026-12-06",
   "announcements": [
     {
-      "id": "v1.3.24-update1",
+      "id": "v2.0.0-update1",
       "category": "update",
       "title": "更新公告标题",
-      "version": "1.3.24",
-      "date": "2026-11-21",
+      "version": "2.0.0",
+      "date": "2026-12-06",
       "link": "",
       "body": [
         "正文第一段（自动按宽度换行）",

@@ -19,6 +19,8 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -39,6 +41,15 @@ public final class StrinovaFeedback {
     private static final int CONNECT_TIMEOUT_MS = 10_000;
     private static final int READ_TIMEOUT_MS = 15_000;
     private static final int MAX_RESPONSE_BYTES = 8 * 1024;
+    /** 两次提交最小间隔（防刷/保护 Formspree 额度）。 */
+    private static final long MIN_SUBMIT_INTERVAL_MS = 30_000L;
+    /** 最近一次提交尝试时间（仅内存）。 */
+    private static volatile long lastSubmitAtMs;
+
+    /** 最近日志最多读取的字节数 / 行数 / 附加上限。 */
+    private static final int LOG_TAIL_BYTES = 256 * 1024;
+    private static final int LOG_TAIL_LINES = 80;
+    private static final int LOG_MAX_CHARS = 7000;
 
     /** 提交完成回调（在客户端主线程执行）。 */
     public interface Callback {
@@ -187,6 +198,26 @@ public final class StrinovaFeedback {
         if (record == null) {
             return;
         }
+        // 防刷：两次提交至少间隔 30 秒（失败/成功都计数，避免误触 Formspree 限额）
+        long now = System.currentTimeMillis();
+        long elapsed = now - lastSubmitAtMs;
+        if (elapsed >= 0 && elapsed < MIN_SUBMIT_INTERVAL_MS) {
+            int waitSeconds = Math.max(1, (int) Math.ceil((MIN_SUBMIT_INTERVAL_MS - elapsed) / 1000.0));
+            final String detail = StrinovaText.str("feedback.status.rate_limited", waitSeconds);
+            Minecraft minecraft = Minecraft.getInstance();
+            Runnable deliver = () -> {
+                if (callback != null) {
+                    callback.done(false, detail);
+                }
+            };
+            if (minecraft == null) {
+                deliver.run();
+            } else {
+                minecraft.execute(deliver);
+            }
+            return;
+        }
+        lastSubmitAtMs = now;
         Thread thread = new Thread(() -> {
             PostResult result;
             try {
@@ -244,8 +275,38 @@ public final class StrinovaFeedback {
             for (Map.Entry<String, String> entry : environmentFields().entrySet()) {
                 json.addProperty(entry.getKey(), safe(entry.getValue()));
             }
+            // 日志附件：最近 80 行 latest.log（仅玩家勾选“附带系统信息”时触发，本地读取，不上传其它文件）
+            String logs = logExcerpt();
+            if (!logs.isBlank()) {
+                json.addProperty("log_excerpt", logs);
+            }
         }
         return GSON.toJson(json);
+    }
+
+    /** 读取游戏目录 logs/latest.log 的末尾片段（只读、最多 80 行/7000 字符）。 */
+    private static String logExcerpt() {
+        try {
+            Path path = Path.of("logs", "latest.log");
+            if (!Files.isRegularFile(path)) {
+                return "";
+            }
+            long size = Files.size(path);
+            try (InputStream input = Files.newInputStream(path)) {
+                long skip = Math.max(0L, size - LOG_TAIL_BYTES);
+                input.skipNBytes(skip);
+                String text = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+                String[] lines = text.split("\\R");
+                int start = Math.max(0, lines.length - LOG_TAIL_LINES);
+                StringBuilder builder = new StringBuilder();
+                for (int i = start; i < lines.length && builder.length() < LOG_MAX_CHARS; i++) {
+                    builder.append(lines[i]).append('\n');
+                }
+                return builder.toString();
+            }
+        } catch (Throwable ignored) {
+            return "";
+        }
     }
 
     private static PostResult post(String endpoint, String payload) {

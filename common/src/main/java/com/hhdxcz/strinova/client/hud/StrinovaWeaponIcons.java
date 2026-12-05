@@ -120,6 +120,21 @@ public final class StrinovaWeaponIcons {
         return dims[1] > 0 ? dims[0] / (float) dims[1] : FALLBACK_ASPECT;
     }
 
+    /**
+     * 当前绘制空间的有效像素缩放：
+     * 普通 HUD 空间 = GUI 缩放；设计分辨率界面（960×540）内 = GUI 缩放 × 设计缩放。
+     * 武器图标只在设计空间里绘制时，必须把设计空间缩放也算进去，否则 GUI 缩放 1 + 1080p
+     * （设计缩放 2）会把 270px 的贴图放大到 540 屏幕像素而发糊。
+     */
+    private static int effectiveScale() {
+        int scale = guiScale();
+        if (com.hhdxcz.strinova.client.StrinovaUiScale.isDesignSpaceActive()) {
+            float designScale = com.hhdxcz.strinova.client.StrinovaUiScale.scale();
+            return Math.max(1, Math.round(scale * designScale));
+        }
+        return Math.max(1, scale);
+    }
+
     /** 当前 GUI 缩放（1 个 GUI 单位对应多少屏幕像素）。 */
     private static int guiScale() {
         Minecraft minecraft = Minecraft.getInstance();
@@ -140,7 +155,7 @@ public final class StrinovaWeaponIcons {
      */
     public static int[] fit(ResourceLocation texture, int x, int y, int boxW, int boxH) {
         int[] dims = dims(texture);
-        int scale = guiScale();
+        int scale = effectiveScale();
         float aspect = dims[1] > 0 ? dims[0] / (float) dims[1] : FALLBACK_ASPECT;
         int maxWidth = Math.max(1, dims[0] / Math.max(1, scale));
         int maxHeight = Math.max(1, dims[1] / Math.max(1, scale));
