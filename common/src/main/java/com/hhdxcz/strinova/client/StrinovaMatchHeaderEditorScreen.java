@@ -1,5 +1,6 @@
 package com.hhdxcz.strinova.client;
 
+import com.hhdxcz.strinova.client.StrinovaText;
 import com.hhdxcz.strinova.client.hud.StrinovaHudConfig;
 import com.hhdxcz.strinova.client.hud.StrinovaHudMockData;
 import com.hhdxcz.strinova.client.hud.StrinovaHudPainter;
@@ -52,7 +53,7 @@ public class StrinovaMatchHeaderEditorScreen extends StrinovaScaledScreen {
     private String status = "";
 
     public StrinovaMatchHeaderEditorScreen(@Nullable Screen parent) {
-        super(Component.literal("顶部面板编辑器"));
+        super(Component.literal(StrinovaText.str("editor.strinova.184")));
         this.parent = parent;
     }
 
@@ -65,29 +66,29 @@ public class StrinovaMatchHeaderEditorScreen extends StrinovaScaledScreen {
         this.previewY = 94;
         int cx = this.width / 2;
 
-        this.addRenderableWidget(Button.builder(Component.literal("旋转 -15"), b -> rotate(-15.0F))
+        this.addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.091")), b -> rotate(-15.0F))
                 .bounds(cx - 172, this.height - 78, 80, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("旋转 +15"), b -> rotate(15.0F))
+        this.addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.090")), b -> rotate(15.0F))
                 .bounds(cx - 88, this.height - 78, 80, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("透明 -"), b -> opacity(-0.1F))
+        this.addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.161")), b -> opacity(-0.1F))
                 .bounds(cx - 4, this.height - 78, 80, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("透明 +"), b -> opacity(0.1F))
+        this.addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.160")), b -> opacity(0.1F))
                 .bounds(cx + 80, this.height - 78, 80, 20).build());
 
-        this.addRenderableWidget(Button.builder(Component.literal("镜像 X"), b -> mirror(true))
+        this.addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.171")), b -> mirror(true))
                 .bounds(cx - 172, this.height - 54, 80, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("镜像 Y"), b -> mirror(false))
+        this.addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.172")), b -> mirror(false))
                 .bounds(cx - 88, this.height - 54, 80, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("上移一层"), b -> order(1))
+        this.addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.010")), b -> order(1))
                 .bounds(cx - 4, this.height - 54, 80, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("下移一层"), b -> order(-1))
+        this.addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.011")), b -> order(-1))
                 .bounds(cx + 80, this.height - 54, 80, 20).build());
 
-        this.addRenderableWidget(Button.builder(Component.literal("导出布局"), b -> this.exportLayout())
+        this.addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.059")), b -> this.exportLayout())
                 .bounds(cx - 172, this.height - 102, 80, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("导入剪贴板"), b -> this.importLayout())
+        this.addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.055")), b -> this.importLayout())
                 .bounds(cx - 88, this.height - 102, 80, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("全部复位"), b -> {
+        this.addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.021")), b -> {
             StrinovaHudConfig config = StrinovaHudConfig.get();
             for (StrinovaHudConfig.HeaderLayerStyle style : config.matchHeaderLayers.values()) {
                 style.offsetX = 0;
@@ -102,15 +103,15 @@ public class StrinovaMatchHeaderEditorScreen extends StrinovaScaledScreen {
                 style.order = 0;
             }
         }).bounds(cx - 172, this.height - 28, 80, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("显隐选中"), b -> {
+        this.addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.092")), b -> {
             for (String key : this.selected) {
                 StrinovaHudConfig.HeaderLayerStyle style = StrinovaHudConfig.get().matchHeaderLayer(key);
                 style.visible = !style.visible;
             }
         }).bounds(cx - 88, this.height - 28, 80, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("完成"), b -> this.saveAndClose())
+        this.addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.050")), b -> this.saveAndClose())
                 .bounds(cx - 4, this.height - 28, 80, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("返回"), b -> this.onClose())
+        this.addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.155")), b -> this.onClose())
                 .bounds(cx + 80, this.height - 28, 80, 20).build());
     }
 
@@ -144,9 +145,9 @@ public class StrinovaMatchHeaderEditorScreen extends StrinovaScaledScreen {
 
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 12, 0xFFFFFFFF);
         graphics.drawCenteredString(this.font,
-                Component.literal("单击选中，Ctrl+单击多选；拖动移动；8点缩放（Shift 等比）；Delete 隐藏"),
+                Component.literal(StrinovaText.str("editor.strinova.033")),
                 this.width / 2, 32, 0xFFAAAAAA);
-        String info = this.selected.isEmpty() ? "选中：无" : "选中：" + String.join(", ", this.selected);
+        String info = this.selected.isEmpty() ? StrinovaText.str("editor.strinova.157") : StrinovaText.str("editor.strinova.156") + String.join(", ", this.selected);
         graphics.drawCenteredString(this.font, Component.literal(info), this.width / 2, 50, 0xFFFFD166);
         if (!this.status.isEmpty()) {
             graphics.drawCenteredString(this.font, Component.literal(this.status),
@@ -156,9 +157,9 @@ public class StrinovaMatchHeaderEditorScreen extends StrinovaScaledScreen {
                 ? StrinovaHudConfig.get().matchHeaderLayer(this.selected.iterator().next()) : null;
         if (active != null) {
             String detail = String.format(java.util.Locale.ROOT,
-                    "旋转 %.0f°  透明度 %.0f%%  层级 %d  镜像 X:%s Y:%s",
+                    StrinovaText.str("editor.strinova.089"),
                     active.rotation, active.opacity * 100.0F, active.order,
-                    active.mirrorX ? "开" : "关", active.mirrorY ? "开" : "关");
+                    active.mirrorX ? StrinovaText.str("editor.strinova.069") : StrinovaText.str("editor.strinova.023"), active.mirrorY ? StrinovaText.str("editor.strinova.069") : StrinovaText.str("editor.strinova.023"));
             graphics.drawCenteredString(this.font, Component.literal(detail), this.width / 2, 64, 0xFFFFFFFF);
         }
         super.render(graphics, mouseX, mouseY, partialTick);
@@ -482,9 +483,9 @@ public class StrinovaMatchHeaderEditorScreen extends StrinovaScaledScreen {
             if (Minecraft.getInstance().keyboardHandler != null) {
                 Minecraft.getInstance().keyboardHandler.setClipboard(json);
             }
-            this.status = "已导出并复制到剪贴板: " + path;
+            this.status = StrinovaText.str("editor.strinova.063") + path;
         } catch (Exception e) {
-            this.status = "导出失败: " + e.getMessage();
+            this.status = StrinovaText.str("editor.strinova.058") + e.getMessage();
         }
     }
 
@@ -496,12 +497,12 @@ public class StrinovaMatchHeaderEditorScreen extends StrinovaScaledScreen {
             }
             if (clip != null && StrinovaHudConfig.get().matchHeaderImportJson(clip)) {
                 StrinovaHudConfig.get().save();
-                this.status = "已导入剪贴板中的顶部面板布局";
+                this.status = StrinovaText.str("editor.strinova.062");
             } else {
-                this.status = "导入失败：剪贴板不是有效的顶部面板布局 JSON";
+                this.status = StrinovaText.str("editor.strinova.057");
             }
         } catch (Exception e) {
-            this.status = "导入失败: " + e.getMessage();
+            this.status = StrinovaText.str("editor.strinova.056") + e.getMessage();
         }
     }
 

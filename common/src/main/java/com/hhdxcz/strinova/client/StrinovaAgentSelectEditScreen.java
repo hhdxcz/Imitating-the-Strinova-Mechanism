@@ -1,5 +1,6 @@
 package com.hhdxcz.strinova.client;
 
+import com.hhdxcz.strinova.client.StrinovaText;
 import com.hhdxcz.strinova.client.hud.StrinovaAgentRoster;
 import com.hhdxcz.strinova.client.hud.StrinovaAgentSelectUi;
 import com.hhdxcz.strinova.client.hud.StrinovaHudConfig;
@@ -80,23 +81,23 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
     };
     /** 预设颜色名称（按钮文字用）。 */
     private static final String[] PRESET_NAMES = {
-            "默认", "白", "金", "青", "品红", "绿", "橙", "紫"
+            StrinovaText.str("editor.strinova.188"), StrinovaText.str("editor.strinova.109"), StrinovaText.str("editor.strinova.167"), StrinovaText.str("editor.strinova.178"), StrinovaText.str("editor.strinova.040"), StrinovaText.str("editor.strinova.119"), StrinovaText.str("editor.strinova.100"), StrinovaText.str("editor.strinova.117")
     };
 
     /** 显隐开关条目（底部第一行按钮，顺序即按钮顺序）。 */
     private enum Toggle {
-        TOP_BAR("顶部阶段条", "顶栏"),
-        TEAM("队友列", "队友"),
-        PORTRAIT("中央立绘", "立绘"),
-        INTRO("角色简介", "简介"),
-        QUOTE("个性语录", "语录"),
-        RIGHT_PANEL("右侧面板", "右栏"),
-        SKILLS("技能卡", "技能"),
-        WEAPON("武器区", "武器"),
-        TABS("面板页签", "页签"),
-        GRID("头像网格", "网格"),
-        LOCK("锁定条", "锁定"),
-        NOTICE("限制提示", "提示");
+        TOP_BAR(StrinovaText.str("editor.strinova.183"), StrinovaText.str("editor.strinova.182")),
+        TEAM(StrinovaText.str("editor.strinova.174"), StrinovaText.str("editor.strinova.173")),
+        PORTRAIT(StrinovaText.str("editor.strinova.015"), StrinovaText.str("editor.strinova.110")),
+        INTRO(StrinovaText.str("editor.strinova.140"), StrinovaText.str("editor.strinova.113")),
+        QUOTE(StrinovaText.str("editor.strinova.014"), StrinovaText.str("editor.strinova.144")),
+        RIGHT_PANEL(StrinovaText.str("editor.strinova.036"), StrinovaText.str("editor.strinova.037")),
+        SKILLS(StrinovaText.str("editor.strinova.077"), StrinovaText.str("editor.strinova.076")),
+        WEAPON(StrinovaText.str("editor.strinova.103"), StrinovaText.str("editor.strinova.101")),
+        TABS(StrinovaText.str("editor.strinova.180"), StrinovaText.str("editor.strinova.181")),
+        GRID(StrinovaText.str("editor.strinova.044"), StrinovaText.str("editor.strinova.120")),
+        LOCK(StrinovaText.str("editor.strinova.169"), StrinovaText.str("editor.strinova.168")),
+        NOTICE(StrinovaText.str("editor.strinova.176"), StrinovaText.str("editor.strinova.083"));
 
         private final String label;
         private final String shortLabel;
@@ -145,10 +146,10 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
 
     /** 4 个可循环切换的颜色项（对应 StrinovaAgentSelectUi 的 4 个颜色字段）。 */
     private enum ColorTarget {
-        ACCENT("主色", "主色"),
-        NAME("角色名", "名字"),
-        HEADER("头衔", "头衔"),
-        GRID("头像格", "格子");
+        ACCENT(StrinovaText.str("editor.strinova.017"), StrinovaText.str("editor.strinova.017")),
+        NAME(StrinovaText.str("editor.strinova.139"), StrinovaText.str("editor.strinova.038")),
+        HEADER(StrinovaText.str("editor.strinova.045"), StrinovaText.str("editor.strinova.045")),
+        GRID(StrinovaText.str("editor.strinova.043"), StrinovaText.str("editor.strinova.099"));
 
         private final String label;
         private final String shortLabel;
@@ -287,7 +288,7 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
     private boolean pShowNotice;
 
     public StrinovaAgentSelectEditScreen(@Nullable Screen parent) {
-        super(Component.literal("选角界面 · 自定义"));
+        super(Component.literal(StrinovaText.str("editor.strinova.159")));
         this.parent = parent;
     }
 
@@ -378,19 +379,19 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
         int buttonW = this.actionButtonW;
         int startX = this.row2StartX;
         int y = this.row2Y;
-        this.addRenderableWidget(Button.builder(Component.literal(this.actionLabel("不透明度 -", "透明-", buttonW)),
+        this.addRenderableWidget(Button.builder(Component.literal(this.actionLabel(StrinovaText.str("editor.strinova.013"), StrinovaText.str("editor.strinova.163"), buttonW)),
                         b -> this.changeOpacity(-0.05F))
                 .bounds(startX, y, buttonW, BUTTON_H).build());
-        this.addRenderableWidget(Button.builder(Component.literal(this.actionLabel("不透明度 +", "透明+", buttonW)),
+        this.addRenderableWidget(Button.builder(Component.literal(this.actionLabel(StrinovaText.str("editor.strinova.012"), StrinovaText.str("editor.strinova.162"), buttonW)),
                         b -> this.changeOpacity(0.05F))
                 .bounds(startX + buttonW + BUTTON_GAP, y, buttonW, BUTTON_H).build());
-        this.addRenderableWidget(Button.builder(Component.literal(this.actionLabel("重置", "重置", buttonW)),
+        this.addRenderableWidget(Button.builder(Component.literal(this.actionLabel(StrinovaText.str("editor.strinova.164"), StrinovaText.str("editor.strinova.164"), buttonW)),
                         b -> this.resetConfig())
                 .bounds(startX + 2 * (buttonW + BUTTON_GAP), y, buttonW, BUTTON_H).build());
-        this.addRenderableWidget(Button.builder(Component.literal(this.actionLabel("保存", "保存", buttonW)),
+        this.addRenderableWidget(Button.builder(Component.literal(this.actionLabel(StrinovaText.str("editor.strinova.020"), StrinovaText.str("editor.strinova.020"), buttonW)),
                         b -> this.saveAndClose())
                 .bounds(startX + 3 * (buttonW + BUTTON_GAP), y, buttonW, BUTTON_H).build());
-        this.addRenderableWidget(Button.builder(Component.literal(this.actionLabel("返回", "返回", buttonW)),
+        this.addRenderableWidget(Button.builder(Component.literal(this.actionLabel(StrinovaText.str("editor.strinova.155"), StrinovaText.str("editor.strinova.155"), buttonW)),
                         b -> this.cancelAndClose())
                 .bounds(startX + 4 * (buttonW + BUTTON_GAP), y, buttonW, BUTTON_H).build());
     }
@@ -431,7 +432,7 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
     /** 显隐按钮文字：优先「名称：开/关」，宽度不足时逐级缩短。 */
     private String toggleLabel(Toggle toggle, int buttonW) {
         boolean on = toggle.get(ui());
-        String state = on ? "开" : "关";
+        String state = on ? StrinovaText.str("editor.strinova.069") : StrinovaText.str("editor.strinova.023");
         String[] candidates = {
                 toggle.label + "：" + state,
                 toggle.shortLabel + "：" + state,
@@ -501,7 +502,7 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
                 return PRESET_NAMES[i];
             }
         }
-        return "自定义";
+        return StrinovaText.str("editor.strinova.127");
     }
 
     /** 切换颜色后刷新 4 个颜色按钮文字。 */
@@ -582,18 +583,18 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
         this.layoutPreview();
 
         // 顶部标题 / 参数行 / 提示行
-        String title = "选角界面 · 自定义";
+        String title = StrinovaText.str("editor.strinova.159");
         graphics.drawString(this.font, this.truncate(title, this.width - 8),
                 (this.width - this.font.width(this.truncate(title, this.width - 8))) / 2, 4, COLOR_TEXT, true);
         StrinovaAgentSelectUi ui = ui();
         String params = String.format(Locale.ROOT,
-                "队友列宽 %.1f%%   右栏宽 %.1f%%   锁定条高 %d px   不透明度 %d%%",
+                StrinovaText.str("editor.strinova.175"),
                 ui.teamWidthRatio * 100.0F, ui.rightWidthRatio * 100.0F,
                 Math.round(ui.lockHeight), Math.round(ui.opacity * 100.0F));
         String fittedParams = this.truncate(params, this.width - 8);
         graphics.drawString(this.font, fittedParams, (this.width - this.font.width(fittedParams)) / 2, 15,
                 COLOR_DIM, false);
-        String hint = "拖动青色边界调整比例 · 点击下方按钮切换显隐 · 保存后生效 · ESC 放弃";
+        String hint = StrinovaText.str("editor.strinova.081");
         String fittedHint = this.truncate(hint, this.width - 8);
         graphics.drawString(this.font, fittedHint, (this.width - this.font.width(fittedHint)) / 2, 26,
                 COLOR_HINT, false);
@@ -770,13 +771,13 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
         if (this.pShowBar) {
             this.drawPreviewTopBar(graphics);
         } else {
-            this.drawHiddenGhost(graphics, this.pBarX, this.pBarY, this.pBarW, this.pGhostBarH, "顶部阶段条");
+            this.drawHiddenGhost(graphics, this.pBarX, this.pBarY, this.pBarW, this.pGhostBarH, StrinovaText.str("editor.strinova.183"));
         }
         if (this.pShowTeam) {
             this.drawPreviewTeam(graphics);
         } else {
             this.drawHiddenGhost(graphics, this.pInnerX + this.pMargin, this.pLeftY,
-                    this.pGhostLeftW, this.pLeftH, "队友列");
+                    this.pGhostLeftW, this.pLeftH, StrinovaText.str("editor.strinova.174"));
         }
         this.drawPreviewPortrait(graphics);
         if (this.pShowRightPanel) {
@@ -784,25 +785,25 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
         } else {
             this.drawHiddenGhost(graphics,
                     this.pInnerX + this.pInnerW - this.pMargin - this.pGhostRightW,
-                    this.pRightY, this.pGhostRightW, this.pRightH, "右侧面板");
+                    this.pRightY, this.pGhostRightW, this.pRightH, StrinovaText.str("editor.strinova.036"));
         }
         if (this.pShowGrid) {
             this.drawPreviewGrid(graphics);
         } else {
             this.drawHiddenGhost(graphics, this.pGridX, this.pGridY - this.pGhostGridH,
-                    this.pGridW, this.pGhostGridH, "头像网格");
+                    this.pGridW, this.pGhostGridH, StrinovaText.str("editor.strinova.044"));
         }
         if (this.pShowLock) {
             this.drawPreviewLock(graphics);
         } else {
             this.drawHiddenGhost(graphics, this.pLockX, this.pLockBottom - this.pGhostLockH,
-                    this.pLockW, this.pGhostLockH, "锁定条");
+                    this.pLockW, this.pGhostLockH, StrinovaText.str("editor.strinova.169"));
         }
         if (this.pShowNotice) {
             this.drawPreviewNotice(graphics);
         } else {
             this.drawHiddenGhost(graphics, this.pNoticeX, this.pNoticeY - this.pGhostNoticeH,
-                    this.pNoticeW, this.pGhostNoticeH, "限制提示");
+                    this.pNoticeW, this.pGhostNoticeH, StrinovaText.str("editor.strinova.176"));
         }
     }
 
@@ -822,15 +823,15 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
                 this.pBarX + this.pBarW, this.pBarY + h - 1, withAlpha(COLOR_ENEMY, 0xAA));
         int textY = this.pBarY + (h - 9) / 2;
         if (sideW >= 32) {
-            this.drawCentered(graphics, this.truncate("我方 进攻", sideW - 4),
+            this.drawCentered(graphics, this.truncate(StrinovaText.str("editor.strinova.074"), sideW - 4),
                     this.pBarX + sideW / 2, textY, COLOR_TEXT, false);
-            this.drawCentered(graphics, this.truncate("敌方 防守", sideW - 4),
+            this.drawCentered(graphics, this.truncate(StrinovaText.str("editor.strinova.084"), sideW - 4),
                     this.pBarX + this.pBarW - sideW / 2, textY, COLOR_TEXT, false);
         }
         int centerLeft = this.pBarX + sideW + 4;
         int centerRight = this.pBarX + this.pBarW - sideW - 4;
         if (centerRight - centerLeft >= 30) {
-            String center = this.truncate("选择角色   3 : 2   01:02", centerRight - centerLeft);
+            String center = this.truncate(StrinovaText.str("editor.strinova.158"), centerRight - centerLeft);
             this.drawCentered(graphics, center, (centerLeft + centerRight) / 2, textY, COLOR_TEXT, false);
         }
     }
@@ -843,7 +844,7 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
         this.drawPanel(graphics, this.pLeftX, this.pLeftY, this.pLeftW, this.pLeftH);
         int headerH = Math.min(10, Math.max(8, this.pLeftH / 12));
         if (this.pLeftW >= 28) {
-            this.drawText(graphics, "队友", this.pLeftX + 2, this.pLeftY + 1, COLOR_DIM);
+            this.drawText(graphics, StrinovaText.str("editor.strinova.173"), this.pLeftX + 2, this.pLeftY + 1, COLOR_DIM);
         }
         graphics.fill(this.pLeftX + 1, this.pLeftY + headerH,
                 this.pLeftX + this.pLeftW - 1, this.pLeftY + headerH + 1, COLOR_BORDER);
@@ -880,7 +881,7 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
             int textW = cardX + cardW - 2 - textX;
             if (textW >= 12 && cardH >= 11) {
                 int nameY = cardH <= 12 ? y + 1 : y + cardH / 2 - 9;
-                this.drawText(graphics, this.truncate("玩家" + (i + 1), textW), textX, nameY,
+                this.drawText(graphics, this.truncate(StrinovaText.str("editor.strinova.106") + (i + 1), textW), textX, nameY,
                         self ? COLOR_GOLD : COLOR_TEXT);
             }
             if (textW >= 12 && cardH >= 22) {
@@ -931,7 +932,7 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
             }
         } else {
             this.drawHiddenGhost(graphics, this.pCenterX + 2, this.pCenterY + 2,
-                    Math.max(8, this.pCenterW - 4), Math.max(8, this.pCenterH - 4), "立绘");
+                    Math.max(8, this.pCenterW - 4), Math.max(8, this.pCenterH - 4), StrinovaText.str("editor.strinova.110"));
         }
 
         // 简介 / 语录占位（可独立显隐；立绘隐藏时仍可显示）
@@ -944,7 +945,7 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
                 infoBottom -= 11;
             }
         } else if (infoBottom - 10 > this.pCenterY + 2) {
-            this.drawCentered(graphics, this.truncate("语录 · 已隐藏", textW),
+            this.drawCentered(graphics, this.truncate(StrinovaText.str("editor.strinova.145"), textW),
                     cx, infoBottom - 10, COLOR_HIDDEN, false);
             infoBottom -= 11;
         }
@@ -954,7 +955,7 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
                         cx, infoBottom - 10, 0xFFD8E4EE, false);
             }
         } else if (infoBottom - 10 > this.pCenterY + 2) {
-            this.drawCentered(graphics, this.truncate("简介 · 已隐藏", textW),
+            this.drawCentered(graphics, this.truncate(StrinovaText.str("editor.strinova.114"), textW),
                     cx, infoBottom - 10, COLOR_HIDDEN, false);
         }
     }
@@ -1001,7 +1002,7 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
         if (y + 10 <= bottom && w >= 30) {
             String identity = Component.translatable(
                     StrinovaAgentRoster.roleDescKey(agent.role())).getString();
-            this.drawText(graphics, this.truncate("身份 · " + identity, w), x, y, COLOR_DIM);
+            this.drawText(graphics, this.truncate(StrinovaText.str("editor.strinova.149") + identity, w), x, y, COLOR_DIM);
             y += 11;
         }
 
@@ -1029,7 +1030,7 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
                 y = rowTop + icon + 2;
             }
             if (y + 10 <= bottom && w >= 20) {
-                this.drawText(graphics, this.truncate("Q 主动 · 技能名称", w), x, y, COLOR_TEXT);
+                this.drawText(graphics, this.truncate(StrinovaText.str("editor.strinova.009"), w), x, y, COLOR_TEXT);
                 y += 11;
             }
             for (int i = 0; i < 2; i++) {
@@ -1037,13 +1038,13 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
                     break;
                 }
                 this.drawText(graphics, this.truncate(
-                        i == 0 ? "技能描述占位：自动攻击一定范围内的敌人" : "并使其减速，持续 3 秒", w), x, y, COLOR_DIM);
+                        i == 0 ? StrinovaText.str("editor.strinova.078") : StrinovaText.str("editor.strinova.068"), w), x, y, COLOR_DIM);
                 y += 11;
             }
         } else {
             int ghostH = clamp(12, 24, Math.max(10, (bottom - y) / 3));
             if (ghostH >= 8) {
-                this.drawHiddenGhost(graphics, x, y, w, ghostH, "技能卡");
+                this.drawHiddenGhost(graphics, x, y, w, ghostH, StrinovaText.str("editor.strinova.077"));
                 y += ghostH + 2;
             }
         }
@@ -1057,16 +1058,16 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
         if (this.pShowWeapon) {
             this.drawPreviewWeapon(graphics, x, weaponTop, w, weaponBottom, accent);
         } else if (weaponBottom - weaponTop >= 10) {
-            this.drawHiddenGhost(graphics, x, weaponTop, w, weaponBottom - weaponTop, "武器区");
+            this.drawHiddenGhost(graphics, x, weaponTop, w, weaponBottom - weaponTop, StrinovaText.str("editor.strinova.103"));
         }
         if (this.pShowTabs && tabH >= 8 && w >= 24) {
             int tabW = Math.max(10, (w - 2) / 2);
-            this.drawPreviewTab(graphics, x, tabY, tabW, tabH, "武器选择", true, accent);
+            this.drawPreviewTab(graphics, x, tabY, tabW, tabH, StrinovaText.str("editor.strinova.104"), true, accent);
             this.drawPreviewTab(graphics, x + tabW + 2, tabY,
-                    Math.max(8, Math.min(tabW, x + w - (x + tabW + 2))), tabH, "外观选择", false, accent);
+                    Math.max(8, Math.min(tabW, x + w - (x + tabW + 2))), tabH, StrinovaText.str("editor.strinova.042"), false, accent);
         } else if (!this.pShowTabs) {
             int ghostH = Math.max(8, Math.min(14, bottom - tabY));
-            this.drawHiddenGhost(graphics, x, bottom - ghostH, w, ghostH, "页签");
+            this.drawHiddenGhost(graphics, x, bottom - ghostH, w, ghostH, StrinovaText.str("editor.strinova.181"));
         }
     }
 
@@ -1081,7 +1082,7 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
         graphics.fill(x, top, x + w, mainBottom, 0x40000000);
         this.border(graphics, x, top, w, mainH, withAlpha(accent, 0x88));
         if (w >= 30 && mainH >= 11) {
-            this.drawText(graphics, this.truncate("1 主武器", w - 6), x + 3, top + 1, COLOR_DIM);
+            this.drawText(graphics, this.truncate(StrinovaText.str("editor.strinova.004"), w - 6), x + 3, top + 1, COLOR_DIM);
         }
         if (mainH >= 10) {
             int lineY = top + mainH - 5;
@@ -1089,7 +1090,7 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
         }
         int smallTop = mainBottom + 2;
         int gap = 2;
-        String[] labels = {"2 副武器", "3 近战武器", "4 战术道具", "5 战术道具"};
+        String[] labels = {StrinovaText.str("editor.strinova.005"), StrinovaText.str("editor.strinova.006"), StrinovaText.str("editor.strinova.007"), StrinovaText.str("editor.strinova.008")};
         int cellW = Math.max(6, (w - gap) / 2);
         int cellH = Math.max(5, (bottom - smallTop - gap) / 2);
         for (int i = 0; i < labels.length; i++) {
@@ -1167,7 +1168,7 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
                 withAlpha(COLOR_ALLY, 0xCC));
         this.border(graphics, this.pLockX, this.pLockY, this.pLockW, this.pLockH, this.previewAccent());
         if (this.pLockW >= 30 && this.pLockH >= 11) {
-            this.drawCentered(graphics, this.truncate("锁定角色", this.pLockW - 6),
+            this.drawCentered(graphics, this.truncate(StrinovaText.str("editor.strinova.170"), this.pLockW - 6),
                     this.pLockX + this.pLockW / 2, this.pLockY + (this.pLockH - 9) / 2, 0xFFFFF2F2, false);
         }
     }
@@ -1177,7 +1178,7 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
         if (!this.pShowNotice || this.pNoticeH < 8) {
             return;
         }
-        String text = "限制提示：进攻方无法选择欧泊角色";
+        String text = StrinovaText.str("editor.strinova.177");
         this.drawCentered(graphics, this.truncate(text, this.pNoticeW - 4),
                 this.pNoticeX + this.pNoticeW / 2, this.pNoticeY + (this.pNoticeH - 9) / 2, COLOR_DIM, false);
     }
@@ -1207,7 +1208,7 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
             return;
         }
         String text = null;
-        String[] candidates = {label + " · 已隐藏", label + " 已隐藏", "已隐藏"};
+        String[] candidates = {label + StrinovaText.str("editor.strinova.002"), label + StrinovaText.str("editor.strinova.003"), StrinovaText.str("editor.strinova.066")};
         for (String candidate : candidates) {
             if (this.font.width(candidate) <= w - 4) {
                 text = candidate;
@@ -1363,7 +1364,7 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
                 continue;
             }
             boolean on = toggles[i].get(ui());
-            String text = toggles[i].label + "：" + (on ? "开" : "关") + "（点击切换）";
+            String text = toggles[i].label + "：" + (on ? StrinovaText.str("editor.strinova.069") : StrinovaText.str("editor.strinova.023")) + StrinovaText.str("editor.strinova.192");
             this.drawTip(graphics, text, mouseX, this.row1Y);
             return;
         }
@@ -1381,7 +1382,7 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
                     || mouseY < colorButton.getY() || mouseY >= colorButton.getY() + colorButton.getHeight()) {
                 continue;
             }
-            String text = targets[i].label + "：" + colorName(targets[i].get(ui())) + "（点击循环切换）";
+            String text = targets[i].label + "：" + colorName(targets[i].get(ui())) + StrinovaText.str("editor.strinova.193");
             this.drawTip(graphics, text, mouseX, colorButton.getY());
             return;
         }
@@ -1441,7 +1442,7 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
         if (wiki != null && wiki.intro() != null && !wiki.intro().isEmpty()) {
             return wiki.intro();
         }
-        return "简介占位：守护 · 欧泊 · 为队伍构筑防线";
+        return StrinovaText.str("editor.strinova.115");
     }
 
     private String previewQuote() {
@@ -1449,7 +1450,7 @@ public class StrinovaAgentSelectEditScreen extends StrinovaScaledScreen {
         if (wiki != null && wiki.quote() != null && !wiki.quote().isEmpty()) {
             return wiki.quote();
         }
-        return "语录占位：打起精神来，游戏还没有结束呢！";
+        return StrinovaText.str("editor.strinova.146");
     }
 
     /** 取字符串首字（头像方块文字）；空串返回 "?"。 */

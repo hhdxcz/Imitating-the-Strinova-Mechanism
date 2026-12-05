@@ -1,5 +1,6 @@
 package com.hhdxcz.strinova.client;
 
+import com.hhdxcz.strinova.client.StrinovaText;
 import com.hhdxcz.strinova.client.hud.StrinovaAgentRoster;
 import com.hhdxcz.strinova.client.hud.StrinovaGrowthState;
 import com.hhdxcz.strinova.client.hud.StrinovaGrowthUi;
@@ -61,10 +62,10 @@ public class StrinovaGrowthEditScreen extends StrinovaScaledScreen {
     };
     /** wiki 数据不可用时类别标题占位。 */
     private static final String[] CATEGORY_FALLBACK_LABELS = {
-            "输出", "暴击", "续航", "精准", "咒法", "踏空", "护甲", "弦化"
+            StrinovaText.str("editor.strinova.153"), StrinovaText.str("editor.strinova.093"), StrinovaText.str("editor.strinova.118"), StrinovaText.str("editor.strinova.116"), StrinovaText.str("editor.strinova.039"), StrinovaText.str("editor.strinova.147"), StrinovaText.str("editor.strinova.079"), StrinovaText.str("editor.strinova.070")
     };
     /** 武器槽类型（1 主武器 / 2 副武器 / 3 近战 / 4~5 战术道具）。 */
-    private static final String[] WEAPON_SLOT_LABELS = {"主武器", "副武器", "近战", "战术道具", "战术道具"};
+    private static final String[] WEAPON_SLOT_LABELS = {StrinovaText.str("editor.strinova.016"), StrinovaText.str("editor.strinova.031"), StrinovaText.str("editor.strinova.154"), StrinovaText.str("editor.strinova.075"), StrinovaText.str("editor.strinova.075")};
     /** 武器槽数量。 */
     private static final int WEAPON_SLOT_COUNT = 5;
     /** 每列最多 4 个成长分支（8 分支 → 2 列 × 4 行）。 */
@@ -79,7 +80,7 @@ public class StrinovaGrowthEditScreen extends StrinovaScaledScreen {
     };
     /** 预设颜色名称（与 COLOR_PRESETS 一一对应）。 */
     private static final String[] COLOR_PRESET_NAMES = {
-            "默认", "白", "金", "青", "品红", "绿", "橙", "紫"
+            StrinovaText.str("editor.strinova.188"), StrinovaText.str("editor.strinova.109"), StrinovaText.str("editor.strinova.167"), StrinovaText.str("editor.strinova.178"), StrinovaText.str("editor.strinova.040"), StrinovaText.str("editor.strinova.119"), StrinovaText.str("editor.strinova.100"), StrinovaText.str("editor.strinova.117")
     };
 
     // ==================== 拖拽边界（8 条可调分割线） ====================
@@ -150,7 +151,7 @@ public class StrinovaGrowthEditScreen extends StrinovaScaledScreen {
     private long statusExpireAt;
 
     public StrinovaGrowthEditScreen(@Nullable Screen parent) {
-        super(Component.literal("弦能增幅网络 · 界面自定义"));
+        super(Component.literal(StrinovaText.str("editor.strinova.072")));
         this.parent = parent;
     }
 
@@ -242,26 +243,26 @@ public class StrinovaGrowthEditScreen extends StrinovaScaledScreen {
 
     private static String[] buttonLabels(StrinovaGrowthUi ui) {
         return new String[]{
-                "标题：" + onOff(ui.showHeader),
-                "立绘：" + onOff(ui.showPortrait),
-                "数值：" + onOff(ui.showStats),
-                "身份：" + onOff(ui.showIdentity),
-                "武器：" + onOff(ui.showWeapons),
-                "觉醒：" + onOff(ui.showAwakenings),
-                "不透明度 -", "不透明度 +",
-                "列间距 -", "列间距 +",
-                "行间距 -", "行间距 +",
-                "主色：" + colorName(ui.accentColor),
-                "升级项：" + colorName(ui.itemTextColor),
-                "价格：" + colorName(ui.priceColor),
-                "觉醒名：" + colorName(ui.awakenNameColor),
-                "能量 -100", "能量 +100", "重置购买",
-                "重置", "保存", "返回"
+                StrinovaText.str("editor.strinova.097") + onOff(ui.showHeader),
+                StrinovaText.str("editor.strinova.112") + onOff(ui.showPortrait),
+                StrinovaText.str("editor.strinova.087") + onOff(ui.showStats),
+                StrinovaText.str("editor.strinova.152") + onOff(ui.showIdentity),
+                StrinovaText.str("editor.strinova.105") + onOff(ui.showWeapons),
+                StrinovaText.str("editor.strinova.137") + onOff(ui.showAwakenings),
+                StrinovaText.str("editor.strinova.013"), StrinovaText.str("editor.strinova.012"),
+                StrinovaText.str("editor.strinova.030"), StrinovaText.str("editor.strinova.029"),
+                StrinovaText.str("editor.strinova.129"), StrinovaText.str("editor.strinova.128"),
+                StrinovaText.str("editor.strinova.018") + colorName(ui.accentColor),
+                StrinovaText.str("editor.strinova.032") + colorName(ui.itemTextColor),
+                StrinovaText.str("editor.strinova.019") + colorName(ui.priceColor),
+                StrinovaText.str("editor.strinova.136") + colorName(ui.awakenNameColor),
+                StrinovaText.str("editor.strinova.126"), StrinovaText.str("editor.strinova.125"), StrinovaText.str("editor.strinova.166"),
+                StrinovaText.str("editor.strinova.164"), StrinovaText.str("editor.strinova.020"), StrinovaText.str("editor.strinova.155")
         };
     }
 
     private static String onOff(boolean value) {
-        return value ? "开" : "关";
+        return value ? StrinovaText.str("editor.strinova.069") : StrinovaText.str("editor.strinova.023");
     }
 
     /** 颜色名：命中预设返回中文色名，导入的自定义色值显示「其他」。 */
@@ -271,7 +272,7 @@ public class StrinovaGrowthEditScreen extends StrinovaScaledScreen {
                 return COLOR_PRESET_NAMES[i];
             }
         }
-        return "其他";
+        return StrinovaText.str("editor.strinova.024");
     }
 
     /** 点击颜色按钮：按预设顺序循环（默认 → 白 → 金 → 青 → 品红 → 绿 → 橙 → 紫 → 默认）。 */
@@ -309,7 +310,7 @@ public class StrinovaGrowthEditScreen extends StrinovaScaledScreen {
             case 18 -> {
                 // 重置购买：清空已购并把当前能量恢复为配置值（界面立即刷新）
                 StrinovaGrowthState.reset();
-                this.showStatus("已重置购买，能量 " + StrinovaGrowthState.energyPoints());
+                this.showStatus(StrinovaText.str("editor.strinova.065") + StrinovaGrowthState.energyPoints());
             }
             case 19 -> ui.reset();
             case 20 -> {
@@ -346,7 +347,7 @@ public class StrinovaGrowthEditScreen extends StrinovaScaledScreen {
         int value = clamp(config.growthEnergyPoints + delta, 0, StrinovaGrowthState.MAX_ENERGY);
         config.growthEnergyPoints = value;
         StrinovaGrowthState.setEnergyPoints(value);
-        this.showStatus("能量 " + value);
+        this.showStatus(StrinovaText.str("editor.strinova.123") + value);
     }
 
     /** 显隐开关 / 颜色按钮被点击或重置后刷新按钮文案。 */
@@ -358,7 +359,7 @@ public class StrinovaGrowthEditScreen extends StrinovaScaledScreen {
     /** 刷新 6 个显隐开关的「开 / 关」文案。 */
     private void refreshToggleLabels() {
         StrinovaGrowthUi ui = StrinovaHudConfig.get().growthUi;
-        String[] names = {"标题：", "立绘：", "数值：", "身份：", "武器：", "觉醒："};
+        String[] names = {StrinovaText.str("editor.strinova.097"), StrinovaText.str("editor.strinova.112"), StrinovaText.str("editor.strinova.087"), StrinovaText.str("editor.strinova.152"), StrinovaText.str("editor.strinova.105"), StrinovaText.str("editor.strinova.137")};
         boolean[] values = {ui.showHeader, ui.showPortrait, ui.showStats,
                 ui.showIdentity, ui.showWeapons, ui.showAwakenings};
         for (int i = 0; i < this.toggleButtons.length; i++) {
@@ -371,7 +372,7 @@ public class StrinovaGrowthEditScreen extends StrinovaScaledScreen {
     /** 刷新 4 个颜色按钮的当前色名（如「主色：金」「价格：默认」）。 */
     private void refreshColorLabels() {
         StrinovaGrowthUi ui = StrinovaHudConfig.get().growthUi;
-        String[] names = {"主色：", "升级项：", "价格：", "觉醒名："};
+        String[] names = {StrinovaText.str("editor.strinova.018"), StrinovaText.str("editor.strinova.032"), StrinovaText.str("editor.strinova.019"), StrinovaText.str("editor.strinova.136")};
         int[] colors = {ui.accentColor, ui.itemTextColor, ui.priceColor, ui.awakenNameColor};
         for (int i = 0; i < this.colorButtons.length; i++) {
             if (this.colorButtons[i] != null) {
@@ -436,23 +437,23 @@ public class StrinovaGrowthEditScreen extends StrinovaScaledScreen {
 
     /** 顶部标题 / 两行参数（含分割线比例、行权重、能量点）/ 拖动提示 / 操作反馈或已隐藏汇总。 */
     private void drawEditorText(GuiGraphics graphics, StrinovaGrowthUi ui) {
-        this.drawCenteredText(graphics, "弦能增幅网络 · 界面自定义", 6, COLOR_TITLE, true);
+        this.drawCenteredText(graphics, StrinovaText.str("editor.strinova.072"), 6, COLOR_TITLE, true);
         // 第一行：能量点 + 主要比例（能量放最前，窄窗口截断时也能看到）
         String info1 = String.format(Locale.ROOT,
-                "能量 %d   标题高 %.1f%%   立绘宽 %.1f%%   武器宽 %.1f%%   觉醒高 %.1f%%",
+                StrinovaText.str("editor.strinova.124"),
                 StrinovaGrowthState.energyPoints(),
                 ui.headerHeightRatio * 100.0F, ui.portraitWidthRatio * 100.0F,
                 ui.weaponsWidthRatio * 100.0F, ui.awakenHeightRatio * 100.0F);
         this.drawCenteredText(graphics, info1, 18, COLOR_INFO, false);
         // 第二行：网络列分界 / 行权重 / 间距 / 不透明度
         String info2 = String.format(Locale.ROOT,
-                "网络列分界 %.0f%%   行权重 %.1f:%.1f:%.1f:%.1f   列距 %d   行距 %d   透明 %.0f%%",
+                StrinovaText.str("editor.strinova.121"),
                 ui.networkSplitRatio * 100.0F,
                 rowWeight(ui, 0), rowWeight(ui, 1), rowWeight(ui, 2), rowWeight(ui, 3),
                 Math.round(ui.columnGap), Math.round(ui.rowGap), ui.opacity * 100.0F);
         this.drawCenteredText(graphics, info2, 30, COLOR_INFO, false);
         this.drawCenteredText(graphics,
-                "拖动 8 条青色分割线调整布局 · 底部按钮切换显隐 / 微调 / 颜色 / 能量 · ESC 放弃还原 · 保存写入配置",
+                StrinovaText.str("editor.strinova.080"),
                 42, COLOR_INFO, false);
         if (this.statusVisible()) {
             // 能量 +/- 与重置购买的 2 秒操作反馈
@@ -486,13 +487,13 @@ public class StrinovaGrowthEditScreen extends StrinovaScaledScreen {
     /** 灰色「已隐藏：…」汇总文案（示意图里也会在各区域标注「已隐藏」）。 */
     private static String hiddenSummary(StrinovaGrowthUi ui) {
         StringBuilder sb = new StringBuilder();
-        appendHidden(sb, "标题", !ui.showHeader);
-        appendHidden(sb, "立绘", !ui.showPortrait);
-        appendHidden(sb, "数值", !ui.showStats);
-        appendHidden(sb, "身份", !ui.showIdentity);
-        appendHidden(sb, "武器", !ui.showWeapons);
-        appendHidden(sb, "觉醒", !ui.showAwakenings);
-        return sb.length() == 0 ? "" : "已隐藏：" + sb;
+        appendHidden(sb, StrinovaText.str("editor.strinova.095"), !ui.showHeader);
+        appendHidden(sb, StrinovaText.str("editor.strinova.110"), !ui.showPortrait);
+        appendHidden(sb, StrinovaText.str("editor.strinova.085"), !ui.showStats);
+        appendHidden(sb, StrinovaText.str("editor.strinova.148"), !ui.showIdentity);
+        appendHidden(sb, StrinovaText.str("editor.strinova.101"), !ui.showWeapons);
+        appendHidden(sb, StrinovaText.str("editor.strinova.134"), !ui.showAwakenings);
+        return sb.length() == 0 ? "" : StrinovaText.str("editor.strinova.067") + sb;
     }
 
     private static void appendHidden(StringBuilder sb, String name, boolean hidden) {
@@ -561,11 +562,11 @@ public class StrinovaGrowthEditScreen extends StrinovaScaledScreen {
         }
         int textY = this.mapY(l.headerTop + l.headerHeight / 2) - 4;
         int headerWidth = this.mapX(l.innerRight) - this.mapX(l.innerLeft);
-        String title = "弦能增幅网络 · " + agentName();
+        String title = StrinovaText.str("editor.strinova.071") + agentName();
         graphics.drawString(this.font, this.truncate(title, Math.max(12, headerWidth - 46)),
                 this.mapX(l.innerLeft) + 8, textY, COLOR_TEXT, false);
         if (headerWidth >= 170) {
-            String points = "能量 " + StrinovaGrowthState.energyPoints();
+            String points = StrinovaText.str("editor.strinova.123") + StrinovaGrowthState.energyPoints();
             graphics.drawString(this.font, points,
                     this.mapX(this.width / 2) - this.font.width(points) / 2, textY, COLOR_GOLD, false);
         }
@@ -616,13 +617,13 @@ public class StrinovaGrowthEditScreen extends StrinovaScaledScreen {
                 graphics.drawCenteredString(this.font, this.truncate(statsLine(), portraitW - 6),
                         centerX, nameY - 24, COLOR_TEXT_DISABLED);
             } else {
-                this.drawHiddenBadge(graphics, "数值 已隐藏", centerX, nameY - 22);
+                this.drawHiddenBadge(graphics, StrinovaText.str("editor.strinova.086"), centerX, nameY - 22);
             }
             if (ui.showIdentity) {
                 graphics.drawCenteredString(this.font, this.truncate(identityLine(), portraitW - 6),
                         centerX, nameY - 12, COLOR_TEXT_DIM);
             } else {
-                this.drawHiddenBadge(graphics, "身份 已隐藏", centerX, nameY - 10);
+                this.drawHiddenBadge(graphics, StrinovaText.str("editor.strinova.150"), centerX, nameY - 10);
             }
         }
     }
@@ -839,8 +840,8 @@ public class StrinovaGrowthEditScreen extends StrinovaScaledScreen {
             return;
         }
         // 「觉醒N：」+ 圆角描边状态徽章（透明底、1px 描边，与真实界面一致）
-        String label = "觉醒" + (index + 1) + "：";
-        String statusText = active ? "已激活" : "未激活";
+        String label = StrinovaText.str("editor.strinova.134") + (index + 1) + "：";
+        String statusText = active ? StrinovaText.str("editor.strinova.064") : StrinovaText.str("editor.strinova.094");
         int badgeTextW = this.font.width(statusText);
         int badgeW = Math.min(badgeTextW + 8, Math.max(8, maxFirstW));
         int badgeH = 13;
@@ -859,7 +860,7 @@ public class StrinovaGrowthEditScreen extends StrinovaScaledScreen {
         lineY += badgeH + 3;
         // 名称（名称/描述可用整格宽度）
         if (lineY + 9 <= bottom) {
-            String name = src == null || src.name() == null ? ("觉醒" + (index + 1)) : src.name();
+            String name = src == null || src.name() == null ? (StrinovaText.str("editor.strinova.134") + (index + 1)) : src.name();
             graphics.drawString(this.font, this.truncate(name, maxW), mappedX, lineY,
                     active ? activeNameColor : inactiveNameColor, false);
             lineY += 11;
@@ -890,7 +891,7 @@ public class StrinovaGrowthEditScreen extends StrinovaScaledScreen {
         graphics.fill(mappedX, mappedY + mappedH - 1, mappedX + mappedW, mappedY + mappedH, 0xFF57C785);
         graphics.fill(mappedX, mappedY, mappedX + 1, mappedY + mappedH, 0xFF57C785);
         graphics.fill(mappedX + mappedW - 1, mappedY, mappedX + mappedW, mappedY + mappedH, 0xFF57C785);
-        String text = "切换激活";
+        String text = StrinovaText.str("editor.strinova.025");
         int textW = this.font.width(text);
         boolean showText = mappedW >= textW + 20;
         int iconW = 9;
@@ -1064,17 +1065,17 @@ public class StrinovaGrowthEditScreen extends StrinovaScaledScreen {
         PreviewLayout l = this.preview;
         int contentCenterY = this.mapY((l.contentTop + l.contentBottom) / 2);
         if (!l.showHeader) {
-            this.drawHiddenBadge(graphics, "标题 已隐藏", this.mapX(this.width / 2),
+            this.drawHiddenBadge(graphics, StrinovaText.str("editor.strinova.096"), this.mapX(this.width / 2),
                     this.mapY(l.headerTop + l.controlHeight / 2));
         }
         if (!l.showPortrait) {
-            this.drawHiddenBadge(graphics, "立绘 已隐藏", this.mapX(l.innerLeft) + 34, contentCenterY);
+            this.drawHiddenBadge(graphics, StrinovaText.str("editor.strinova.111"), this.mapX(l.innerLeft) + 34, contentCenterY);
         }
         if (!l.showWeapons) {
-            this.drawHiddenBadge(graphics, "武器 已隐藏", this.mapX(l.innerRight) - 34, contentCenterY);
+            this.drawHiddenBadge(graphics, StrinovaText.str("editor.strinova.102"), this.mapX(l.innerRight) - 34, contentCenterY);
         }
         if (!l.showAwakenings) {
-            this.drawHiddenBadge(graphics, "觉醒 已隐藏",
+            this.drawHiddenBadge(graphics, StrinovaText.str("editor.strinova.135"),
                     this.mapX((l.awakenLeft + l.awakenRight) / 2),
                     this.mapY(l.contentBottom - 14));
         }
@@ -1370,7 +1371,7 @@ public class StrinovaGrowthEditScreen extends StrinovaScaledScreen {
 
     private String agentName() {
         if (this.agent == null || this.agent.name() == null || this.agent.name().isEmpty()) {
-            return "角色";
+            return StrinovaText.str("editor.strinova.138");
         }
         return this.agent.name();
     }
@@ -1384,22 +1385,22 @@ public class StrinovaGrowthEditScreen extends StrinovaScaledScreen {
 
     private String roleName() {
         if (this.agent == null || this.agent.role() == null) {
-            return "定位";
+            return StrinovaText.str("editor.strinova.051");
         }
         return Component.translatable(StrinovaAgentRoster.roleNameKey(this.agent.role())).getString();
     }
 
     private String statsLine() {
         if (this.wiki == null || this.wiki.stats() == null || this.wiki.stats().hp() <= 0) {
-            return "生命 -   护甲 -   移速 -";
+            return StrinovaText.str("editor.strinova.108");
         }
         StrinovaWikiData.Stats stats = this.wiki.stats();
-        return "生命 " + stats.hp() + "   护甲 " + stats.armor() + "   移速 " + stats.moveSpeed();
+        return StrinovaText.str("editor.strinova.107") + stats.hp() + StrinovaText.str("editor.strinova.000") + stats.armor() + StrinovaText.str("editor.strinova.001") + stats.moveSpeed();
     }
 
     private String identityLine() {
         if (this.wiki == null || this.wiki.identity() == null || this.wiki.identity().isEmpty()) {
-            return "身份示意";
+            return StrinovaText.str("editor.strinova.151");
         }
         return this.wiki.identity();
     }

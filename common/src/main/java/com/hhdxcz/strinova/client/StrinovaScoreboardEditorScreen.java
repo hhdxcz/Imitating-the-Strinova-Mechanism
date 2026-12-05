@@ -1,5 +1,6 @@
 package com.hhdxcz.strinova.client;
 
+import com.hhdxcz.strinova.client.StrinovaText;
 import com.hhdxcz.strinova.client.hud.StrinovaHudConfig;
 import com.hhdxcz.strinova.client.hud.StrinovaProgrammaticPainter;
 import com.hhdxcz.strinova.client.hud.StrinovaScoreboardOverlay;
@@ -53,7 +54,7 @@ public class StrinovaScoreboardEditorScreen extends StrinovaScaledScreen {
     private int resizeStartRoundRowHeight;
 
     public StrinovaScoreboardEditorScreen(@Nullable Screen parent) {
-        super(Component.literal("计分板布局编辑器"));
+        super(Component.literal(StrinovaText.str("editor.strinova.141")));
         this.parent = parent;
     }
 
@@ -76,39 +77,39 @@ public class StrinovaScoreboardEditorScreen extends StrinovaScaledScreen {
         int row1Start = (this.width - (buttonWidth * row1Count + gap * (row1Count - 1))) / 2;
         int row2Start = (this.width - (buttonWidth * row2Count + gap * (row2Count - 1))) / 2;
 
-        addRenderableWidget(Button.builder(Component.literal("宽度 -"), b -> {
+        addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.054")), b -> {
             config.scoreboardWidthRatio = Math.max(0.30F, config.scoreboardWidthRatio - 0.02F);
         }).bounds(row1Start, row1Y, buttonWidth, buttonHeight).build());
-        addRenderableWidget(Button.builder(Component.literal("宽度 +"), b -> {
+        addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.053")), b -> {
             config.scoreboardWidthRatio = Math.min(1.00F, config.scoreboardWidthRatio + 0.02F);
         }).bounds(row1Start + buttonWidth + gap, row1Y, buttonWidth, buttonHeight).build());
-        addRenderableWidget(Button.builder(Component.literal("高度 -"), b -> {
+        addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.186")), b -> {
             config.scoreboardHeightRatio = Math.max(0.25F, config.scoreboardHeightRatio - 0.02F);
         }).bounds(row1Start + (buttonWidth + gap) * 2, row1Y, buttonWidth, buttonHeight).build());
-        addRenderableWidget(Button.builder(Component.literal("高度 +"), b -> {
+        addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.185")), b -> {
             config.scoreboardHeightRatio = Math.min(0.95F, config.scoreboardHeightRatio + 0.02F);
         }).bounds(row1Start + (buttonWidth + gap) * 3, row1Y, buttonWidth, buttonHeight).build());
-        addRenderableWidget(Button.builder(Component.literal("字体 -"), b -> {
+        addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.047")), b -> {
             config.scoreboardTextScale = Math.max(0.6F, config.scoreboardTextScale - 0.05F);
         }).bounds(row1Start + (buttonWidth + gap) * 4, row1Y, buttonWidth, buttonHeight).build());
-        addRenderableWidget(Button.builder(Component.literal("字体 +"), b -> {
+        addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.046")), b -> {
             config.scoreboardTextScale = Math.min(1.8F, config.scoreboardTextScale + 0.05F);
         }).bounds(row1Start + (buttonWidth + gap) * 5, row1Y, buttonWidth, buttonHeight).build());
 
-        addRenderableWidget(Button.builder(Component.literal("行高 -"), b -> {
+        addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.131")), b -> {
             config.scoreboardRowHeight = Math.max(14, config.scoreboardRowHeight - 1);
         }).bounds(row2Start, row2Y, buttonWidth, buttonHeight).build());
-        addRenderableWidget(Button.builder(Component.literal("行高 +"), b -> {
+        addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.130")), b -> {
             config.scoreboardRowHeight = Math.min(30, config.scoreboardRowHeight + 1);
         }).bounds(row2Start + buttonWidth + gap, row2Y, buttonWidth, buttonHeight).build());
-        addRenderableWidget(Button.builder(Component.literal("重置"), b -> resetToDefaults())
+        addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.164")), b -> resetToDefaults())
                 .bounds(row2Start + (buttonWidth + gap) * 2, row2Y, buttonWidth, buttonHeight).build());
-        addRenderableWidget(Button.builder(Component.literal("样式…"), b -> Minecraft.getInstance().setScreen(
+        addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.098")), b -> Minecraft.getInstance().setScreen(
                         new StrinovaScoreboardStyleScreen(this)))
                 .bounds(row2Start + (buttonWidth + gap) * 3, row2Y, buttonWidth, buttonHeight).build());
-        addRenderableWidget(Button.builder(Component.literal("保存"), b -> saveAndClose())
+        addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.020")), b -> saveAndClose())
                 .bounds(row2Start + (buttonWidth + gap) * 4, row2Y, buttonWidth, buttonHeight).build());
-        addRenderableWidget(Button.builder(Component.literal("返回"), b -> restoreAndClose())
+        addRenderableWidget(Button.builder(Component.literal(StrinovaText.str("editor.strinova.155")), b -> restoreAndClose())
                 .bounds(row2Start + (buttonWidth + gap) * 5, row2Y, buttonWidth, buttonHeight).build());
     }
 
@@ -180,16 +181,16 @@ public class StrinovaScoreboardEditorScreen extends StrinovaScaledScreen {
         drawAlignmentGuides(graphics, mouseX, mouseY);
 
         // 顶部标题与参数
-        String title = "计分板布局编辑器";
+        String title = StrinovaText.str("editor.strinova.141");
         graphics.drawString(this.font, title, (this.width - this.font.width(title)) / 2, 6, 0xFFEAF2FA, true);
         StrinovaHudConfig config = StrinovaHudConfig.get();
         String info = String.format(java.util.Locale.ROOT,
-                "宽度 %.0f%%   高度 %.0f%%   字体 %.2fx   行高 %d   偏移 %d, %d",
+                StrinovaText.str("editor.strinova.052"),
                 config.scoreboardWidthRatio * 100.0F, config.scoreboardHeightRatio * 100.0F,
                 config.scoreboardTextScale, config.scoreboardRowHeight,
                 Math.round(config.scoreboardOffsetX), Math.round(config.scoreboardOffsetY));
         graphics.drawString(this.font, info, (this.width - this.font.width(info)) / 2, 18, 0xFF9BAEBF, false);
-        String hint = "拖动面板移动 · 列/行边界靠近会高亮，按住拖动即可改列宽/行高 · 滚轮调字体 · ESC 放弃";
+        String hint = StrinovaText.str("editor.strinova.082");
         graphics.drawString(this.font, hint, (this.width - this.font.width(hint)) / 2, 30, 0xFF9BAEBF, false);
 
         super.render(graphics, mouseX, mouseY, partialTick);

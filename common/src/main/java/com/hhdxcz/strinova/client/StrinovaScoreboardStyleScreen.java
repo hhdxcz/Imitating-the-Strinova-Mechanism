@@ -1,5 +1,6 @@
 package com.hhdxcz.strinova.client;
 
+import com.hhdxcz.strinova.client.StrinovaText;
 import com.hhdxcz.strinova.client.hud.StrinovaHudConfig;
 import com.hhdxcz.strinova.client.hud.StrinovaProgrammaticPainter;
 import com.hhdxcz.strinova.client.hud.StrinovaScoreboardOverlay;
@@ -44,7 +45,7 @@ public class StrinovaScoreboardStyleScreen extends StrinovaScaledScreen {
     private final List<Hit> hits = new ArrayList<>();
 
     public StrinovaScoreboardStyleScreen(@Nullable Screen parent) {
-        super(Component.literal("计分板样式编辑器"));
+        super(Component.literal(StrinovaText.str("editor.strinova.142")));
         this.parent = parent;
     }
 
@@ -75,7 +76,7 @@ public class StrinovaScoreboardStyleScreen extends StrinovaScaledScreen {
 
     private void drawTopBar(GuiGraphics graphics) {
         StrinovaHudConfig config = StrinovaHudConfig.get();
-        String title = "计分板样式编辑器 — 选中部件后调整 可见 / 字号 / 文字色 / 背景色";
+        String title = StrinovaText.str("editor.strinova.143");
         graphics.drawString(this.font, title, (this.width - this.font.width(title)) / 2, 4, 0xFFEAF2FA, true);
 
         String[] keys = StrinovaHudConfig.SCOREBOARD_COMPONENT_KEYS;
@@ -123,25 +124,25 @@ public class StrinovaScoreboardStyleScreen extends StrinovaScaledScreen {
         graphics.fill(0, areaTop, this.width, this.height, 0xE60B0F14);
         graphics.fill(0, areaTop, this.width, areaTop + 1, 0x44FFFFFF);
 
-        String label = "当前部件：" + StrinovaHudConfig.scoreboardComponentLabel(selectedKey)
+        String label = StrinovaText.str("editor.strinova.073") + StrinovaHudConfig.scoreboardComponentLabel(selectedKey)
                 + "（" + selectedKey + "）";
         graphics.drawString(this.font, label, 8, areaTop + 5, 0xFFEAF2FA, false);
 
         // 第一行：可见 / 字号 / 居中 / 重置 / 保存 / 返回
         int y = areaTop + 20;
         int x = 8;
-        x = button(graphics, x, y, 48, style.visible ? "可见: 开" : "可见: 关", 1, 0);
-        x = button(graphics, x, y, 34, "字号-", 2, 0);
+        x = button(graphics, x, y, 48, style.visible ? StrinovaText.str("editor.strinova.035") : StrinovaText.str("editor.strinova.034"), 1, 0);
+        x = button(graphics, x, y, 34, StrinovaText.str("editor.strinova.049"), 2, 0);
         String fontSize = String.format(java.util.Locale.ROOT, "%.2fx", style.fontScale);
         graphics.drawString(this.font, fontSize, x + 2, y + 4, 0xFFEAF2FA, false);
         x += 34;
-        x = button(graphics, x, y, 34, "字号+", 3, 0);
-        x = button(graphics, x, y, 34, style.centerH ? "居中: 开" : "居中: 关", 14, 0);
-        x = button(graphics, x, y, 40, "重置本项", 8, 0);
-        x = button(graphics, x, y, 40, "全部重置", 9, 0);
+        x = button(graphics, x, y, 34, StrinovaText.str("editor.strinova.048"), 3, 0);
+        x = button(graphics, x, y, 34, style.centerH ? StrinovaText.str("editor.strinova.061") : StrinovaText.str("editor.strinova.060"), 14, 0);
+        x = button(graphics, x, y, 40, StrinovaText.str("editor.strinova.165"), 8, 0);
+        x = button(graphics, x, y, 40, StrinovaText.str("editor.strinova.022"), 9, 0);
         // 保存/返回靠右
-        buttonAt(graphics, this.width - 116, y, 52, "保存", 6, 0);
-        buttonAt(graphics, this.width - 56, y, 48, "返回", 7, 0);
+        buttonAt(graphics, this.width - 116, y, 52, StrinovaText.str("editor.strinova.020"), 6, 0);
+        buttonAt(graphics, this.width - 56, y, 48, StrinovaText.str("editor.strinova.155"), 7, 0);
 
         int rowY = areaTop + 42;
         if (columnKey) {
@@ -157,36 +158,36 @@ public class StrinovaScoreboardStyleScreen extends StrinovaScaledScreen {
             rowY += 22;
         }
         // 文字颜色
-        drawColorRow(graphics, rowY, "文字色", 4, style.textColor);
+        drawColorRow(graphics, rowY, StrinovaText.str("editor.strinova.088"), 4, style.textColor);
         // 背景颜色
         rowY += 22;
-        drawColorRow(graphics, rowY, "背景色", 5, style.backgroundColor);
+        drawColorRow(graphics, rowY, StrinovaText.str("editor.strinova.122"), 5, style.backgroundColor);
     }
 
     private boolean isRoundKey(String key) {
         return "rounds".equals(key) || "roundAlly".equals(key) || "roundEnemy".equals(key);
     }
 
-    private void drawRoundHeightRow(GuiGraphics graphics, int y, StrinovaHudConfig config) {        graphics.drawString(this.font, "回合计行高", 8, y + 2, 0xFF9BAEBF, false);
+    private void drawRoundHeightRow(GuiGraphics graphics, int y, StrinovaHudConfig config) {        graphics.drawString(this.font, StrinovaText.str("editor.strinova.041"), 8, y + 2, 0xFF9BAEBF, false);
         int x = 8 + 64;
-        x = button(graphics, x, y - 2, 52, "行高-", 12, 0);
+        x = button(graphics, x, y - 2, 52, StrinovaText.str("editor.strinova.133"), 12, 0);
         int height = StrinovaScoreboardOverlay.effectiveRoundRowHeight();
         graphics.drawString(this.font, height + "px", x + 4, y + 2, 0xFFEAF2FA, false);
         x += 36;
-        button(graphics, x, y - 2, 52, "行高+", 13, 0);
-        graphics.drawString(this.font, "（也可在布局编辑器拖中间三条边界线）", x + 56, y + 2, 0xFF7A8794, false);
+        button(graphics, x, y - 2, 52, StrinovaText.str("editor.strinova.132"), 13, 0);
+        graphics.drawString(this.font, StrinovaText.str("editor.strinova.190"), x + 56, y + 2, 0xFF7A8794, false);
     }
 
     /** 面板整体透明度调整行（仅选中 panel 时显示）。 */
     private void drawOpacityRow(GuiGraphics graphics, int y, StrinovaHudConfig config) {
-        graphics.drawString(this.font, "面板透明度", 8, y + 2, 0xFF9BAEBF, false);
+        graphics.drawString(this.font, StrinovaText.str("editor.strinova.179"), 8, y + 2, 0xFF9BAEBF, false);
         int x = 8 + 64;
-        x = button(graphics, x, y - 2, 52, "透明-", 15, 0);
+        x = button(graphics, x, y - 2, 52, StrinovaText.str("editor.strinova.163"), 15, 0);
         String text = String.format(java.util.Locale.ROOT, "%.0f%%", config.scoreboardOpacity * 100.0F);
         graphics.drawString(this.font, text, x + 4, y + 2, 0xFFEAF2FA, false);
         x += 42;
-        button(graphics, x, y - 2, 52, "透明+", 16, 0);
-        graphics.drawString(this.font, "（0% 全透明 / 100% 不透明）", x + 56, y + 2, 0xFF7A8794, false);
+        button(graphics, x, y - 2, 52, StrinovaText.str("editor.strinova.162"), 16, 0);
+        graphics.drawString(this.font, StrinovaText.str("editor.strinova.189"), x + 56, y + 2, 0xFF7A8794, false);
     }
 
     private boolean isColumnKey(String key) {
@@ -199,9 +200,9 @@ public class StrinovaScoreboardStyleScreen extends StrinovaScaledScreen {
     }
 
     private void drawColumnWidthRow(GuiGraphics graphics, int y, StrinovaHudConfig config) {
-        graphics.drawString(this.font, "列宽", 8, y + 2, 0xFF9BAEBF, false);
+        graphics.drawString(this.font, StrinovaText.str("editor.strinova.026"), 8, y + 2, 0xFF9BAEBF, false);
         int x = 8 + 40;
-        x = button(graphics, x, y - 2, 44, "列宽-", 10, 0);
+        x = button(graphics, x, y - 2, 44, StrinovaText.str("editor.strinova.028"), 10, 0);
         float weight = config.scoreboardColumnWeight(selectedKey);
         // 显示占总内容宽度的百分比
         float total = 0.0F;
@@ -212,8 +213,8 @@ public class StrinovaScoreboardStyleScreen extends StrinovaScaledScreen {
         String text = String.format(java.util.Locale.ROOT, "%.1f%%", pct);
         graphics.drawString(this.font, text, x + 4, y + 2, 0xFFEAF2FA, false);
         x += 52;
-        button(graphics, x, y - 2, 44, "列宽+", 11, 0);
-        graphics.drawString(this.font, "（也可在布局编辑器里拖列头边界）", x + 52, y + 2, 0xFF7A8794, false);
+        button(graphics, x, y - 2, 44, StrinovaText.str("editor.strinova.027"), 11, 0);
+        graphics.drawString(this.font, StrinovaText.str("editor.strinova.191"), x + 52, y + 2, 0xFF7A8794, false);
     }
 
     /** 在预览上高亮当前选中的部件；数据行/列头/列会同时高亮两个阵营。 */
@@ -301,7 +302,7 @@ public class StrinovaScoreboardStyleScreen extends StrinovaScaledScreen {
         int dx = x;
         graphics.fill(dx, y, dx + SWATCH, y + SWATCH, 0xFF1A212A);
         graphics.fill(dx, y, dx + SWATCH, y + 1, 0x66FFFFFF);
-        graphics.drawString(this.font, "默", dx + 3, y + 3, 0xFFEAF2FA, false);
+        graphics.drawString(this.font, StrinovaText.str("editor.strinova.187"), dx + 3, y + 3, 0xFFEAF2FA, false);
         if (current == 0) {
             graphics.fill(dx - 1, y - 1, dx + SWATCH + 1, y + 1, 0xFFFFD166);
         }
