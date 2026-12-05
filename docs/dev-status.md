@@ -114,16 +114,18 @@
   文档 `docs/announcements.md`（JSON 格式、发布方式、自测清单）。
 
 ### 7. Bug 反馈（Formspree + 本地提交记录）
-- **入口**：`/strinova_client hud` → 战斗HUD设置底部「反馈Bug / 问题反馈…」；命令 `/strinova_client feedback`；
+- **入口**：`/strinova_client edit_collision` 呼出的主界面（碰撞菜单）底部「反馈Bug…」、公告中心底部「反馈Bug…」、
+  战斗HUD设置底部「反馈Bug / 问题反馈…」；命令 `/strinova_client feedback`；
 - **提交页**：反馈类型（问题反馈/功能建议/其他）、标题、问题描述、复现步骤、期望结果、联系方式；校验后通过 HTTPS POST 把 JSON 发到 Formspree 表单，
-  可自动附带系统信息（玩家名/模组版本/构建号/MC 版本/加载器/Java/系统/语言/TACZ 版本，可在设置页关闭）；
+  可自动附带系统信息（玩家名/模组版本/构建号/MC 版本/加载器/Java/系统/语言/TACZ 版本，提交页可一键开关）；
+  邮件主题固定为 `【Strinova模组反馈】 <标题>`；
 - **Formspree 地址**：内置默认地址 `https://formspree.io/f/xbgyjjnz`（开箱即用，已实测 POST 返回 `{"ok":true}`）；
-  可用 `config/strinova-client.json` 的 `feedbackFormspreeUrl` 覆盖（填了自定义就用自定义，留空用默认），
-  在反馈界面「设置」页填写/保存/恢复默认，或 `/strinova_client feedback url <地址>`；也可点「打开 Formspree 网站」去创建表单；
+  可用 `config/strinova-client.json` 的 `feedbackFormspreeUrl` 覆盖（填合法地址就用它，留空/无效用默认），
+  也可 `/strinova_client feedback url <地址>`；界面不再提供设置页；
 - **提交记录**：本机保存最近 100 条（时间/类型/标题/正文/成功或失败/回执或错误），支持分页浏览、查看详情、失败重试、删除、清空；
   完整提交记录在 Formspree 后台查看；记录随 `config/strinova-client.json` 保存；
 - **实现**：`client/StrinovaFeedback`（Formspree POST、环境信息、错误提炼，后台线程 + 主线程回调）、
-  `client/StrinovaFeedbackScreen`（960×540 设计分辨率三页签界面）、`StrinovaHudConfig.FeedbackRecord`（本地记录模型）。
+  `client/StrinovaFeedbackScreen`（960×540 设计分辨率，提交/记录两页签）、`StrinovaHudConfig.FeedbackRecord`（本地记录模型）。
 
 ## 已知 TODO / 下一阶段
 

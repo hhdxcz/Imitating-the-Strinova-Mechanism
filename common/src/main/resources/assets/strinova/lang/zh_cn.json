@@ -157,6 +157,7 @@
   "config.strinova.announcement.category.other": "其他",
   "config.strinova.feedback.title": "反馈 Bug",
   "config.strinova.feedback.open": "反馈Bug / 问题反馈…",
+  "config.strinova.feedback.open_short": "反馈Bug…",
   "config.strinova.feedback.tab.submit": "提交反馈",
   "config.strinova.feedback.tab.records": "提交记录",
   "config.strinova.feedback.tab.settings": "设置",

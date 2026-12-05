@@ -103,11 +103,16 @@ public class StrinovaAnnouncementScreen extends StrinovaScaledScreen {
             y += TAB_HEIGHT + TAB_GAP;
         }
 
-        // 底部按钮：设置 + 我已阅读
+        // 底部按钮：设置 + 反馈Bug + 我已阅读
         this.addRenderableWidget(Button.builder(
                         Component.translatable("config.strinova.announcement.settings_entry"),
                         b -> Minecraft.getInstance().setScreen(new StrinovaCombatSettingsScreen(this)))
                 .bounds(this.panelLeft + 14, this.footerY, 80, 20)
+                .build());
+        this.addRenderableWidget(Button.builder(
+                        Component.translatable("config.strinova.feedback.open_short"),
+                        b -> StrinovaFeedback.openScreen(this))
+                .bounds(this.panelLeft + 98, this.footerY, 84, 20)
                 .build());
         this.addRenderableWidget(Button.builder(
                         Component.translatable("config.strinova.announcement.acknowledge"),
@@ -311,7 +316,7 @@ public class StrinovaAnnouncementScreen extends StrinovaScaledScreen {
 
     private void drawFooter(GuiGraphics graphics) {
         String source = Component.translatable(StrinovaAnnouncements.sourceLabelKey()).getString();
-        graphics.drawString(this.font, source, this.panelLeft + 104, this.footerY + 6, 0x8A8A8A, false);
+        graphics.drawString(this.font, source, this.panelLeft + 194, this.footerY + 6, 0x8A8A8A, false);
     }
 
     // ==================== 交互 ====================

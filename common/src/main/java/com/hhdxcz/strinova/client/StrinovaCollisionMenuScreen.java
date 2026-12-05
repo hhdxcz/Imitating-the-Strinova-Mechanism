@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * 碰撞箱功能菜单界面，提供碰撞箱编辑、黑名单管理、快捷键绑定、命令功能、
- * 战斗 HUD 设置与超弦体选角的入口。
+ * 战斗 HUD 设置、超弦体选角与 Bug 反馈的入口。
  */
 public class StrinovaCollisionMenuScreen extends StrinovaScaledScreen {
     /** 功能入口按钮宽度。 */
@@ -17,8 +17,8 @@ public class StrinovaCollisionMenuScreen extends StrinovaScaledScreen {
     private static final int ENTRY_HEIGHT = 20;
     /** 相邻功能入口按钮的行间距（改为 24 后 240 逻辑高度下 7 个入口与底部返回按钮不重叠）。 */
     private static final int ENTRY_STEP = 24;
-    /** 功能入口数量：碰撞箱编辑、黑名单、穿墙快捷键、纸跳命令、描边命令、战斗 HUD 设置、超弦体选角。 */
-    private static final int ENTRY_COUNT = 7;
+    /** 功能入口数量：碰撞箱编辑、黑名单、穿墙快捷键、纸跳命令、描边命令、战斗 HUD 设置、超弦体选角、Bug 反馈。 */
+    private static final int ENTRY_COUNT = 8;
 
     private final Screen parent;
     private final AbstractClientPlayer previewPlayer;
@@ -29,7 +29,7 @@ public class StrinovaCollisionMenuScreen extends StrinovaScaledScreen {
         this.previewPlayer = previewPlayer;
     }
 
-    /** 初始化菜单按钮：碰撞箱编辑、黑名单、快捷键、纸跳命令、描边命令、战斗 HUD 设置、超弦体选角。 */
+    /** 初始化菜单按钮：碰撞箱编辑、黑名单、快捷键、纸跳命令、描边命令、战斗 HUD 设置、超弦体选角、Bug 反馈。 */
     @Override
     protected void init() {
         // 统一设计分辨率（960×540）：先换算 width/height，鼠标事件会换算回设计坐标⁠​‌​​​‍​‌​​‍​​​‍‍‌‍​​‌‍‌‌​‌‌‌‌‌​‍​‌‌‍​‍‍‍‍​​​‌‍‌‍​​‌‌‌​‌​​​‍‌​‍‍​‍​​​‌‌‌‌‌​​​‌‍​​​​​‍​‌‍​​‍​​‌‍​‍​‌‌​‌‍​‌‍‍‌‌​​‌​‍‌​‌‌​‍‌‌​​‌​​​‍​​​​⁡
@@ -87,6 +87,14 @@ public class StrinovaCollisionMenuScreen extends StrinovaScaledScreen {
                     }
                 })
                 .bounds(centerX - ENTRY_WIDTH / 2, firstY + ENTRY_STEP * 6, ENTRY_WIDTH, ENTRY_HEIGHT)
+                .build());
+        // Bug 反馈入口
+        addRenderableWidget(Button.builder(Component.translatable("config.strinova.feedback.open_short"), b -> {
+                    if (minecraft != null) {
+                        StrinovaFeedback.openScreen(this);
+                    }
+                })
+                .bounds(centerX - ENTRY_WIDTH / 2, firstY + ENTRY_STEP * 7, ENTRY_WIDTH, ENTRY_HEIGHT)
                 .build());
         addRenderableWidget(Button.builder(Component.translatable("gui.back"), b -> onClose())
                 .bounds(centerX - 40, this.height - 28, 80, 20)

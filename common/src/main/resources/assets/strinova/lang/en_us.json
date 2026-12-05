@@ -157,6 +157,7 @@
   "config.strinova.announcement.category.other": "Other",
   "config.strinova.feedback.title": "Bug Report",
   "config.strinova.feedback.open": "Report a Bug…",
+  "config.strinova.feedback.open_short": "Report Bug…",
   "config.strinova.feedback.tab.submit": "Submit",
   "config.strinova.feedback.tab.records": "History",
   "config.strinova.feedback.tab.settings": "Settings",

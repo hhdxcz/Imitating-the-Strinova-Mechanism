@@ -1,7 +1,6 @@
 package com.hhdxcz.strinova.client;
 
 import com.hhdxcz.strinova.client.hud.StrinovaHudConfig;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -93,12 +92,7 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
     private String recordStatus = "";
     private int recordStatusColor = COLOR_MUTED;
 
-    private EditBox endpointBox;
-    private Button saveEndpointButton;
-    private Button toggleInfoButton;
-    private Button openSiteButton;
-    private String settingsStatus = "";
-    private int settingsStatusColor = COLOR_MUTED;
+    private Button includeInfoButton;
 
     public StrinovaFeedbackScreen(Screen parent) {
         super(Component.translatable("config.strinova.feedback.title"));
@@ -132,8 +126,7 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
         // 页签
         String[] tabKeys = {
                 "config.strinova.feedback.tab.submit",
-                "config.strinova.feedback.tab.records",
-                "config.strinova.feedback.tab.settings"
+                "config.strinova.feedback.tab.records"
         };
         int tabX = this.panelLeft + 14;
         int tabY = this.panelTop + 32;
@@ -151,6 +144,8 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
 
         // 提交页
         this.typeButton = this.addButton(this.fieldX, this.rowY(0), 150, this.typeButtonLabel(), this::cycleType);
+        this.includeInfoButton = this.addButton(this.fieldX + 158, this.rowY(0), 250,
+                this.infoToggleLabel(), this::toggleIncludeInfo);
         this.titleBox = this.addBox(this.fieldX, this.rowY(1), this.fieldWidth, 80,
                 Component.translatable("config.strinova.feedback.hint.title"));
         this.descBox = this.addBox(this.fieldX, this.rowY(2), this.fieldWidth, 400,
@@ -176,18 +171,6 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
                 Component.translatable("config.strinova.feedback.clear"), this::clearAll);
         this.resubmitButton = this.addButton(this.panelLeft + 354, footerY, 84,
                 Component.translatable("config.strinova.feedback.resubmit"), this::resubmitSelected);
-
-        // 设置页
-        int endpointWidth = this.panelRight - 24 - 110 - 8 - (this.panelLeft + 24);
-        this.endpointBox = this.addBox(this.panelLeft + 24, this.contentTop + 16,
-                endpointWidth, 300, Component.translatable("config.strinova.feedback.endpoint_hint"));
-        this.endpointBox.setValue(StrinovaFeedback.effectiveEndpoint());
-        this.saveEndpointButton = this.addButton(this.panelRight - 24 - 110, this.contentTop + 16, 110,
-                Component.translatable("config.strinova.feedback.save"), this::saveEndpoint);
-        this.toggleInfoButton = this.addButton(this.panelLeft + 24, this.contentTop + 64, 230,
-                this.infoToggleLabel(), this::toggleIncludeInfo);
-        this.openSiteButton = this.addButton(this.panelLeft + 262, this.contentTop + 64, 170,
-                Component.translatable("config.strinova.feedback.open_site"), this::openFormspreeSite);
 
         this.refreshTab();
     }
@@ -222,10 +205,6 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
                 this.selectedRecord = 0;
             }
         }
-        if (newTab == 2) {
-            this.endpointBox.setValue(StrinovaFeedback.effectiveEndpoint());
-            this.settingsStatus = "";
-        }
         this.tab = newTab;
         this.setFocused(null);
         this.refreshTab();
@@ -234,8 +213,8 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
     private void refreshTab() {
         boolean submit = this.tab == 0;
         boolean records = this.tab == 1;
-        boolean settings = this.tab == 2;
         show(this.typeButton, submit);
+        show(this.includeInfoButton, submit);
         show(this.titleBox, submit);
         show(this.descBox, submit);
         show(this.stepsBox, submit);
@@ -250,12 +229,8 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
         show(this.deleteButton, records);
         show(this.clearButton, records);
         show(this.resubmitButton, records);
-        show(this.endpointBox, settings);
-        show(this.saveEndpointButton, settings);
-        show(this.toggleInfoButton, settings);
-        show(this.openSiteButton, settings);
-        if (this.toggleInfoButton != null) {
-            this.toggleInfoButton.setMessage(this.infoToggleLabel());
+        if (this.includeInfoButton != null) {
+            this.includeInfoButton.setMessage(this.infoToggleLabel());
         }
         if (records) {
             this.refreshRecords();
@@ -288,10 +263,8 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
 
         if (this.tab == 0) {
             this.drawSubmit(graphics);
-        } else if (this.tab == 1) {
-            this.drawRecords(graphics);
         } else {
-            this.drawSettings(graphics);
+            this.drawRecords(graphics);
         }
 
         super.render(graphics, mouseX, mouseY, partialTick);
@@ -459,59 +432,6 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
         return y + 5;
     }
 
-    private void drawSettings(GuiGraphics graphics) {
-        int x = this.panelLeft + 24;
-        int width = this.panelRight - 48;
-        graphics.drawString(this.font, Component.translatable("config.strinova.feedback.endpoint_field").getString(),
-                x, this.contentTop + 2, COLOR_WHITE, false);
-        graphics.drawString(this.font, Component.translatable("config.strinova.feedback.endpoint_example").getString(),
-                x, this.contentTop + 42, COLOR_MUTED, false);
-        graphics.drawString(this.font, Component.translatable("config.strinova.feedback.endpoint_default_hint").getString(),
-                x, this.contentTop + 54, 0x8A8A8A, false);
-
-        // 说明
-        int y = this.contentTop + 100;
-        String[] hintKeys = {
-                "config.strinova.feedback.settings_hint.1",
-                "config.strinova.feedback.settings_hint.2",
-                "config.strinova.feedback.settings_hint.3",
-                "config.strinova.feedback.settings_hint.4"
-        };
-        for (String key : hintKeys) {
-            for (FormattedCharSequence line : this.font.split(
-                    Component.translatable(key), width)) {
-                graphics.drawString(this.font, line, x, y, COLOR_TEXT, false);
-                y += 10;
-            }
-        }
-
-        // 自动附带信息预览
-        int envY = this.contentTop + 190;
-        graphics.drawString(this.font, Component.translatable("config.strinova.feedback.env_preview").getString(),
-                x, envY, COLOR_WHITE, false);
-        envY += 12;
-        boolean include = StrinovaHudConfig.get().feedbackIncludeSystemInfo;
-        if (include) {
-            for (java.util.Map.Entry<String, String> entry : StrinovaFeedback.environmentFields().entrySet()) {
-                if (envY > this.contentBottom - 20) {
-                    break;
-                }
-                String line = "  " + entry.getKey() + ": " + entry.getValue();
-                graphics.drawString(this.font, line, x, envY, COLOR_MUTED, false);
-                envY += 10;
-            }
-        } else {
-            graphics.drawString(this.font,
-                    Component.translatable("config.strinova.feedback.auto_info.off").getString(),
-                    x, envY, COLOR_MUTED, false);
-        }
-
-        if (!this.settingsStatus.isEmpty()) {
-            graphics.drawString(this.font, this.settingsStatus, x, this.contentBottom - 4,
-                    this.settingsStatusColor, false);
-        }
-    }
-
     // ==================== 提交页交互 ====================
 
     private Component typeButtonLabel() {
@@ -532,12 +452,6 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
         }
         StrinovaHudConfig config = StrinovaHudConfig.get();
         String endpoint = StrinovaFeedback.effectiveEndpoint();
-        if (!StrinovaFeedback.isValidEndpoint(endpoint)) {
-            this.switchTab(2);
-            this.settingsStatus = Component.translatable("config.strinova.feedback.need_endpoint").getString();
-            this.settingsStatusColor = COLOR_ERR;
-            return;
-        }
         String title = this.titleBox.getValue().trim();
         String description = this.descBox.getValue().trim();
         if (title.length() < 2) {
@@ -708,12 +622,6 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
         }
         StrinovaHudConfig config = StrinovaHudConfig.get();
         String endpoint = StrinovaFeedback.effectiveEndpoint();
-        if (!StrinovaFeedback.isValidEndpoint(endpoint)) {
-            this.switchTab(2);
-            this.settingsStatus = Component.translatable("config.strinova.feedback.need_endpoint").getString();
-            this.settingsStatusColor = COLOR_ERR;
-            return;
-        }
         StrinovaHudConfig.FeedbackRecord record = records.get(index);
         this.submitting = true;
         this.recordStatus = Component.translatable("config.strinova.feedback.resubmitting").getString();
@@ -744,7 +652,7 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
                 });
     }
 
-    // ==================== 设置页交互 ====================
+    // ==================== 自动附带系统信息开关 ====================
 
     private Component infoToggleLabel() {
         return Component.translatable("config.strinova.feedback.include_info")
@@ -757,39 +665,13 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
         StrinovaHudConfig config = StrinovaHudConfig.get();
         config.feedbackIncludeSystemInfo = !config.feedbackIncludeSystemInfo;
         config.save();
-        if (this.toggleInfoButton != null) {
-            this.toggleInfoButton.setMessage(this.infoToggleLabel());
+        if (this.includeInfoButton != null) {
+            this.includeInfoButton.setMessage(this.infoToggleLabel());
         }
-        this.settingsStatus = Component.translatable(config.feedbackIncludeSystemInfo
+        this.submitStatus = Component.translatable(config.feedbackIncludeSystemInfo
                 ? "config.strinova.feedback.info_on"
                 : "config.strinova.feedback.info_off").getString();
-        this.settingsStatusColor = COLOR_MUTED;
-    }
-
-    private void saveEndpoint() {
-        StrinovaHudConfig config = StrinovaHudConfig.get();
-        String value = this.endpointBox.getValue().trim();
-        config.feedbackFormspreeUrl = value;
-        config.save();
-        if (value.isBlank()) {
-            this.settingsStatus = Component.translatable("config.strinova.feedback.default_used").getString();
-            this.settingsStatusColor = COLOR_OK;
-            this.endpointBox.setValue(StrinovaFeedback.DEFAULT_ENDPOINT);
-        } else if (StrinovaFeedback.isValidEndpoint(value)) {
-            this.settingsStatus = Component.translatable("config.strinova.feedback.saved").getString();
-            this.settingsStatusColor = COLOR_OK;
-        } else {
-            this.settingsStatus = Component.translatable("config.strinova.feedback.saved_invalid").getString();
-            this.settingsStatusColor = COLOR_ERR;
-        }
-    }
-
-    private void openFormspreeSite() {
-        try {
-            Util.getPlatform().openUri("https://formspree.io/");
-        } catch (Throwable ignored) {
-            // 打不开浏览器时忽略
-        }
+        this.submitStatusColor = COLOR_MUTED;
     }
 
     // ==================== 事件 ====================

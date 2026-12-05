@@ -68,10 +68,10 @@ public final class StrinovaFeedback {
         }
     }
 
-    /** 当前生效的 Formspree 地址：配置里填了就用配置的，否则用内置默认地址。 */
+    /** 当前生效的 Formspree 地址：配置里是合法地址就用配置的，否则用内置默认地址。 */
     public static String effectiveEndpoint() {
         String configured = StrinovaHudConfig.get().feedbackFormspreeUrl;
-        if (configured != null && !configured.isBlank()) {
+        if (configured != null && !configured.isBlank() && isValidEndpoint(configured)) {
             return configured.trim();
         }
         return DEFAULT_ENDPOINT;
@@ -220,7 +220,7 @@ public final class StrinovaFeedback {
         JsonObject json = new JsonObject();
         String typeLabel = typeLabel(record.type);
         String title = safe(record.title);
-        json.addProperty("_subject", "[" + typeLabel + "] " + title);
+        json.addProperty("_subject", "【Strinova模组反馈】 " + title);
         json.addProperty("type", safe(record.type).isBlank() ? "bug" : safe(record.type));
         json.addProperty("type_label", typeLabel);
         json.addProperty("title", title);
