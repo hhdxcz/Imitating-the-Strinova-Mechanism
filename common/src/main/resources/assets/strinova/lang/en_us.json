@@ -7,6 +7,7 @@
   "config.strinova.notice.tacz_b_key": "B is yielded to TACZ fire mode while holding a TACZ gun; press J or /strinova_client growth to open the Growth Network",
   "config.strinova.notice.disabled": "Strinova mechanics are disabled on this server (stringify/multi-jump/glide unavailable): ask an OP to run /strinova enable",
   "config.strinova.notice.server_missing": "No Strinova server handshake: make sure the server also has Imitating the Strinova Mechanism installed (client-only install cannot sync stringify/multi-jump/glide)",
+  "config.strinova.notice.protocol_mismatch": "Strinova protocol mismatch (server %s / client %s): update both sides to the same version, otherwise match/HUD data may be garbled",
   "config.strinova.title": "Stringify Mechanics Config",
   "config.strinova.category.gameplay": "Gameplay",
   "config.strinova.category.compat": "Compatibility",

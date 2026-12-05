@@ -128,7 +128,6 @@ dependencies {
 
     // Forge 平台
     forge "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    modImplementation "me.shedaniel.cloth:cloth-config-forge:${project.cloth_config_version}"
 
     // Architectury API - 使用 Jar-in-Jar 内嵌
     modApi("dev.architectury:architectury-forge:9.2.14")

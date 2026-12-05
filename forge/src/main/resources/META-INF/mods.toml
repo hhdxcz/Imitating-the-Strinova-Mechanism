@@ -24,10 +24,3 @@ mandatory = true
 versionRange = "[1.20.1,1.21)"
 ordering = "NONE"
 side = "BOTH"
-
-[[dependencies.${mod_id}]]
-modId = "cloth_config"
-mandatory = true
-versionRange = "[11,12)"
-ordering = "NONE"
-side = "CLIENT"

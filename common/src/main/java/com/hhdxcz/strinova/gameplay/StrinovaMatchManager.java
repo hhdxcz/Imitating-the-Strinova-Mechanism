@@ -100,6 +100,8 @@ public final class StrinovaMatchManager {
         if (server == null) {
             return;
         }
+        // 新对局从头开始：清掉上一局的 KDA/护甲/绝招点/延迟伤害事件
+        StrinovaCombatManager.clearAll();
         ALLIES.clear();
         ENEMIES.clear();
         ROUND_RESULTS.clear();

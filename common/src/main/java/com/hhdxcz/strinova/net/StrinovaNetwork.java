@@ -58,6 +58,12 @@ public final class StrinovaNetwork {
     public static final ResourceLocation S2C_MOD_ENABLED = new ResourceLocation(StrinovaMod.MOD_ID, "s2c_mod_enabled");
     public static final ResourceLocation S2C_MATCH_STATE = new ResourceLocation(StrinovaMod.MOD_ID, "s2c_match_state");
 
+    /**
+     * 客户端/服务端网络协议版本：任何数据包字段增删都要 +1。
+     * 客户端与服务端不一致时会在聊天栏提示，避免"旧版本 jar 静默错乱"。
+     */
+    public static final int PROTOCOL_VERSION = 2;
+
     // 对局状态广播节流（服务端）：500ms 一次，避免每 tick 发包
     private static long strinova$lastMatchBroadcastMs;
     private static boolean strinova$lastMatchBroadcastActive;
@@ -357,7 +363,17 @@ public final class StrinovaNetwork {
                 StrinovaPlayerProfile.remove(player.getUUID());
             }
         });
-        LifecycleEvent.SERVER_STOPPING.register(server -> StrinovaPlayerProfile.removeAll());
+        LifecycleEvent.SERVER_STOPPING.register(server -> {
+            StrinovaPlayerProfile.removeAll();
+            // 对局/战斗状态是静态字段：服务端停止时不清会漏到下一个存档（单机切世界尤其明显）
+            StrinovaMatchManager.stop();
+            StrinovaCombatManager.clearAll();
+        });
+        LifecycleEvent.SERVER_STARTED.register(server -> {
+            // 同一 JVM 启动新服务端时也做一次兜底清理
+            StrinovaMatchManager.stop();
+            StrinovaCombatManager.clearAll();
+        });
     }
 
     // 检测玩家前方是否有固体方块（用于贴墙判定）
@@ -547,16 +563,36 @@ public final class StrinovaNetwork {
             });
         });
 
-        // 接收模组启用状态同步（服务端权威）
+        // 接收模组启用状态同步（服务端权威）+ 协议版本校验
         NetworkManager.registerReceiver(NetworkManager.Side.S2C, S2C_MOD_ENABLED, (buf, context) -> {
             boolean enabled = buf.readBoolean();
-            if (!enabled) {
+            int remoteProtocol = -1;
+            try {
+                if (buf.readableBytes() >= 4) {
+                    remoteProtocol = buf.readInt();
+                }
+            } catch (Throwable ignored) {
+                // 旧版服务端没有协议字段
+            }
+            if (remoteProtocol != PROTOCOL_VERSION) {
+                StrinovaMod.LOGGER.warn("Strinova protocol mismatch: server={} client={}",
+                        remoteProtocol, PROTOCOL_VERSION);
+            }
+            final int remote = remoteProtocol;
+            final boolean enabledFlag = enabled;
+            context.queue(() -> {
                 try {
-                    com.hhdxcz.strinova.client.StrinovaClientNotices.notifyModDisabled();
+                    if (remote != PROTOCOL_VERSION) {
+                        com.hhdxcz.strinova.client.StrinovaClientNotices.notifyProtocolMismatch(
+                                remote, PROTOCOL_VERSION);
+                    }
+                    if (!enabledFlag) {
+                        com.hhdxcz.strinova.client.StrinovaClientNotices.notifyModDisabled();
+                    }
+                    StrinovaMod.applyRemoteEnabled(enabledFlag);
                 } catch (Throwable ignored) {
                 }
-            }
-            context.queue(() -> StrinovaMod.applyRemoteEnabled(enabled));
+            });
         });
 
         // 接收对局状态同步（顶部比分 / TAB 计分板 / 血甲 / 击杀播报的真实数据源）
@@ -935,6 +971,7 @@ public final class StrinovaNetwork {
         }
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         buf.writeBoolean(enabled);
+        buf.writeInt(PROTOCOL_VERSION);
         NetworkManager.sendToPlayer(target, S2C_MOD_ENABLED, buf);
     }
 

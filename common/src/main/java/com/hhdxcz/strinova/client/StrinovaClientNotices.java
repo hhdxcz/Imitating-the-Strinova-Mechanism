@@ -12,6 +12,7 @@ public final class StrinovaClientNotices {
     private static boolean disabledNotified;
     private static boolean missingServerNotified;
     private static boolean taczBKeyNotified;
+    private static boolean protocolNotified;
 
     private StrinovaClientNotices() {
     }
@@ -43,11 +44,23 @@ public final class StrinovaClientNotices {
         send(Component.translatable("config.strinova.notice.tacz_b_key"));
     }
 
+    /** 客户端/服务端模组协议版本不一致（常见于只更新了一边的 jar）。 */
+    public static void notifyProtocolMismatch(int serverProtocol, int clientProtocol) {
+        if (protocolNotified) {
+            return;
+        }
+        protocolNotified = true;
+        send(Component.translatable("config.strinova.notice.protocol_mismatch",
+                serverProtocol < 0 ? "?" : String.valueOf(serverProtocol),
+                String.valueOf(clientProtocol)));
+    }
+
     /** 断开连接/切换世界时允许再次提示。 */
     public static void reset() {
         disabledNotified = false;
         missingServerNotified = false;
         taczBKeyNotified = false;
+        protocolNotified = false;
     }
 
     private static void send(Component message) {
