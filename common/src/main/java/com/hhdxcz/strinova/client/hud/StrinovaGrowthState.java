@@ -102,6 +102,26 @@ public final class StrinovaGrowthState {
         return purchasedDefense;
     }
 
+    /** 已购买选择的位掩码：槽位 1~8 各 2 bit（0=未购买，1=第 1 项，2=第 2 项）。 */
+    public static int purchasedMask() {
+        int mask = 0;
+        for (Category category : categories) {
+            int slot = category.slot();
+            if (slot < 1 || slot > 8) {
+                continue;
+            }
+            int picked = 0;
+            for (int i = 0; i < category.items().size() && i < 2; i++) {
+                if (purchased.contains(key(slot, i))) {
+                    picked = i + 1;
+                    break;
+                }
+            }
+            mask |= (picked & 0x3) << ((slot - 1) * 2);
+        }
+        return mask & 0xFFFF;
+    }
+
     /** 配置里的初始能量点（重置购买后恢复到该值）。 */
     public static int configuredEnergy() {
         try {

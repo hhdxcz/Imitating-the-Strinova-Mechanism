@@ -14,6 +14,7 @@ import com.hhdxcz.strinova.gameplay.StrinovaFlyRuntime;
 import com.hhdxcz.strinova.gameplay.StrinovaMatchManager;
 import com.hhdxcz.strinova.gameplay.StrinovaPlayerProfile;
 import com.hhdxcz.strinova.gameplay.StrinovaSkillManager;
+import com.hhdxcz.strinova.gameplay.StrinovaGrowthEffects;
 import com.hhdxcz.strinova.paper.WaPaperState;
 import com.hhdxcz.strinova.paper.StrinovaWallBlacklist;
 import dev.architectury.event.events.common.LifecycleEvent;
@@ -67,7 +68,7 @@ public final class StrinovaNetwork {
      * 客户端/服务端网络协议版本：任何数据包字段增删都要 +1。
      * 客户端与服务端不一致时会在聊天栏提示，避免"旧版本 jar 静默错乱"。
      */
-    public static final int PROTOCOL_VERSION = 3;
+    public static final int PROTOCOL_VERSION = 4;
 
     // 对局状态广播节流（服务端）：500ms 一次，避免每 tick 发包
     private static long strinova$lastMatchBroadcastMs;
@@ -216,6 +217,7 @@ public final class StrinovaNetwork {
                 boolean finalPaper = ctrlPaper && canPaper;
                 WaPaperState.setPaper(playerId, finalPaper);
                 player.refreshDimensions();
+                StrinovaGrowthEffects.updateStringMoveSpeed(player, finalPaper);
                 broadcastPaper(server, playerId, finalPaper);
             });
         });
@@ -334,6 +336,7 @@ public final class StrinovaNetwork {
             int reportedSkillPoints;
             int reportedDefensePoints;
             int reportedAwakeningMask;
+            int reportedGrowthChoices = 0;
             try {
                 reportedAgentId = buf.readUtf(64);
                 reportedGrowthLevel = buf.readInt();
@@ -341,6 +344,9 @@ public final class StrinovaNetwork {
                 reportedSkillPoints = buf.readInt();
                 reportedDefensePoints = buf.readInt();
                 reportedAwakeningMask = buf.readInt();
+                if (buf.readableBytes() >= 4) {
+                    reportedGrowthChoices = buf.readInt();
+                }
             } catch (RuntimeException e) {
                 // 超长 / 截断的恶意包：丢弃，不写档案
                 StrinovaMod.LOGGER.warn("Rejected invalid profile payload from {}: {}",
@@ -353,11 +359,15 @@ public final class StrinovaNetwork {
             final int skillPoints = reportedSkillPoints;
             final int defensePoints = reportedDefensePoints;
             final int awakeningMask = reportedAwakeningMask & 0x7;
+            final int growthChoices = reportedGrowthChoices & 0xFFFF;
             context.queue(() -> {
                 if (!StrinovaPlayerProfile.set(player.getUUID(), agentId, growthLevel,
-                        weaponPoints, skillPoints, defensePoints, awakeningMask)) {
+                        weaponPoints, skillPoints, defensePoints, awakeningMask, growthChoices)) {
                     StrinovaMod.LOGGER.warn("Rejected unknown agent id '{}' reported by {}",
                             agentId, player.getName().getString());
+                } else {
+                    // 成长网络变化后立即刷新弦化移速（若当前处于弦化状态）
+                    StrinovaGrowthEffects.updateStringMoveSpeed(player, WaPaperState.isPaper(player.getUUID()));
                 }
             });
         });
@@ -961,7 +971,7 @@ public final class StrinovaNetwork {
     // 客户端把自己的选角 / 成长等级上报给服务端（服务端会再做校验与 clamp）
     public static void sendProfile(String agentId, int growthLevel,
                                    int weaponPoints, int skillPoints, int defensePoints,
-                                   int awakeningMask) {
+                                   int awakeningMask, int growthChoices) {
         String safeAgentId = agentId == null ? "" : agentId;
         if (safeAgentId.length() > 64) {
             safeAgentId = safeAgentId.substring(0, 64);
@@ -973,6 +983,7 @@ public final class StrinovaNetwork {
         buf.writeInt(StrinovaPlayerProfile.clampGrowthPoints(skillPoints));
         buf.writeInt(StrinovaPlayerProfile.clampGrowthPoints(defensePoints));
         buf.writeInt(awakeningMask & 0x7);
+        buf.writeInt(growthChoices & 0xFFFF);
         NetworkManager.sendToServer(C2S_PROFILE, buf);
     }
 

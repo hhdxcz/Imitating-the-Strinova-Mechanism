@@ -269,6 +269,8 @@ public final class StrinovaSkillManager {
             return false;
         }
         SkillSpec spec = skillFor(agentId, slot);
+        float cooldownMultiplier = StrinovaGrowthEffects.skillCooldownMultiplier(playerId);
+        float powerMultiplier = StrinovaGrowthEffects.skillPowerMultiplier(playerId);
         long now = System.currentTimeMillis();
         if (slot == 1) {
             if (!StrinovaCombatManager.consumeUltimate(playerId)) {
@@ -282,9 +284,11 @@ public final class StrinovaSkillManager {
                 player.displayClientMessage(Component.translatable("hud.strinova.skill.cooldown", remain), true);
                 return false;
             }
-            cooldowns[slot] = now + Math.max(1, spec.cooldownSeconds()) * 1000L;
+            long cooldownMs = Math.max(1000L,
+                    Math.round(Math.max(1, spec.cooldownSeconds()) * cooldownMultiplier * 1000.0));
+            cooldowns[slot] = now + cooldownMs;
         }
-        applyEffect(player, spec);
+        applyEffect(player, spec, powerMultiplier);
         player.displayClientMessage(Component.translatable("hud.strinova.skill.cast",
                 spec.name() == null || spec.name().isBlank() ? Component.translatable("hud.strinova.skill.generic")
                         : spec.name()), true);
@@ -292,7 +296,7 @@ public final class StrinovaSkillManager {
     }
 
     /** 应用技能效果（只作用于对局内玩家；队友增益、敌人伤害/控制）。 */
-    private static void applyEffect(ServerPlayer caster, SkillSpec spec) {
+    private static void applyEffect(ServerPlayer caster, SkillSpec spec, float powerMultiplier) {
         ServerLevel level = (ServerLevel) caster.level();
         UUID casterId = caster.getUUID();
         List<ServerPlayer> nearby = level.getEntitiesOfClass(ServerPlayer.class,
@@ -303,7 +307,7 @@ public final class StrinovaSkillManager {
             boolean ally = StrinovaMatchManager.sameTeam(casterId, target.getUUID());
             if (!ally) {
                 if (spec.damage() > 0.0F) {
-                    target.hurt(caster.damageSources().indirectMagic(caster, caster), spec.damage());
+                    target.hurt(caster.damageSources().indirectMagic(caster, caster), spec.damage() * powerMultiplier);
                 }
                 if (spec.slowSeconds() > 0) {
                     target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
@@ -315,10 +319,10 @@ public final class StrinovaSkillManager {
                 }
             } else {
                 if (spec.heal() > 0.0F) {
-                    target.heal(spec.heal());
+                    target.heal(spec.heal() * powerMultiplier);
                 }
                 if (spec.shield() > 0.0F) {
-                    target.setAbsorptionAmount(Math.max(target.getAbsorptionAmount(), spec.shield()));
+                    target.setAbsorptionAmount(Math.max(target.getAbsorptionAmount(), spec.shield() * powerMultiplier));
                 }
                 if (spec.speedSeconds() > 0) {
                     target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,
@@ -328,10 +332,10 @@ public final class StrinovaSkillManager {
         }
         // 自身效果（治疗/护盾/加速）
         if (spec.heal() > 0.0F) {
-            caster.heal(spec.heal());
+            caster.heal(spec.heal() * powerMultiplier);
         }
         if (spec.shield() > 0.0F) {
-            caster.setAbsorptionAmount(Math.max(caster.getAbsorptionAmount(), spec.shield()));
+            caster.setAbsorptionAmount(Math.max(caster.getAbsorptionAmount(), spec.shield() * powerMultiplier));
         }
         if (spec.speedSeconds() > 0) {
             caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, spec.speedSeconds() * 20, 1));

@@ -77,18 +77,20 @@ public final class StrinovaClientProfileSync {
             int skillPoints = 0;
             int defensePoints = 0;
             int awakeningMask = 0;
+            int growthChoices = 0;
             try {
                 growthLevel = StrinovaGrowthState.growthLevel();
                 weaponPoints = StrinovaGrowthState.purchasedWeapon();
                 skillPoints = StrinovaGrowthState.purchasedSkill();
                 defensePoints = StrinovaGrowthState.purchasedDefense();
                 awakeningMask = StrinovaGrowthState.activeAwakeningMask();
+                growthChoices = StrinovaGrowthState.purchasedMask();
             } catch (Throwable ignored) {
                 // 成长数据不可用时回退默认值（等级 1、点数 0）
             }
 
             StrinovaNetwork.sendProfile(agentId, growthLevel, weaponPoints, skillPoints, defensePoints,
-                    awakeningMask);
+                    awakeningMask, growthChoices);
             dirty = false;
             sentInWorld = true;
             lastSentMs = now;

@@ -144,7 +144,8 @@ public final class StrinovaCombatManager {
             synchronized (holder) {
                 // 距上次受击超过 3 秒后每秒 +1 点，直到护甲上限
                 if (holder.armor < holder.maxArmor && now - holder.lastHitMillis > ARMOR_REGEN_DELAY_MS) {
-                    holder.armor = Math.min(holder.maxArmor, holder.armor + ARMOR_REGEN_PER_SECOND);
+                    holder.armor = Math.min(holder.maxArmor,
+                            holder.armor + StrinovaGrowthEffects.armorRegenPerSecond(holder.playerId));
                 }
                 // 顺带清理过期的助攻候选，避免长时间不死亡时记录堆积
                 holder.recentDamagers.entrySet().removeIf(entry -> now - entry.getValue() > ASSIST_WINDOW_MS);
@@ -171,6 +172,20 @@ public final class StrinovaCombatManager {
 
     public static float maxArmor(UUID playerId) {
         return state(playerId).maxArmor();
+    }
+
+    /** 成长网络变化后刷新护甲上限（不清空当前护甲，只做 clamp）。 */
+    public static void refreshGrowth(UUID playerId) {
+        Holder holder = playerId == null ? null : STATES.get(playerId);
+        if (holder == null) {
+            return;
+        }
+        synchronized (holder) {
+            holder.maxArmor = StrinovaGrowthEffects.maxArmor(playerId);
+            if (holder.armor > holder.maxArmor) {
+                holder.armor = holder.maxArmor;
+            }
+        }
     }
 
     public static int kills(UUID playerId) {
@@ -244,6 +259,22 @@ public final class StrinovaCombatManager {
         long now = System.currentTimeMillis();
         // 命中部位：TACZ 等模组可能把爆头信息挂在 DamageSource/直接实体/NBT 上；反射探测失败一律 false
         boolean headshot = isHeadshotDamageSource(source);
+        // 攻击方成长加成：先乘在原始伤害上，再进入护甲结算（只有枪械伤害吃武器网络）
+        Entity attackerEntity = attacker != null ? attacker : (source == null ? null : source.getEntity());
+        ServerPlayer attackerPlayer = resolvePlayer(attackerEntity);
+        boolean gunDamage = isGunDamage(source, attackerEntity);
+        if (attackerPlayer != null && gunDamage) {
+            UUID growthAttackerId = attackerPlayer.getUUID();
+            if (growthAttackerId != null && !growthAttackerId.equals(victimId)) {
+                float growthMultiplier = StrinovaGrowthEffects.weaponDamageMultiplier(growthAttackerId, headshot);
+                if (com.hhdxcz.strinova.paper.WaPaperState.isPaper(victimId)) {
+                    growthMultiplier *= StrinovaGrowthEffects.stringifyDamageMultiplier(growthAttackerId);
+                }
+                if (Float.isFinite(growthMultiplier) && growthMultiplier != 1.0F) {
+                    mcDamage *= growthMultiplier;
+                }
+            }
+        }
         float actualDamage;
         boolean mitigated;
 
@@ -259,13 +290,10 @@ public final class StrinovaCombatManager {
             mitigated = absorbedDamage > 0.0F;
         }
 
-        // 攻击方统计（支持直接攻击者与弹射物的 owner；attacker 缺失时回退到 DamageSource.getEntity()）
-        Entity attackerEntity = attacker != null ? attacker : (source == null ? null : source.getEntity());
-        ServerPlayer attackerPlayer = resolvePlayer(attackerEntity);
+        // 攻击方统计（攻击者已在函数开头解析；attacker 缺失时回退到 DamageSource.getEntity()）
         if (attackerPlayer != null) {
             UUID attackerId = attackerPlayer.getUUID();
             if (attackerId != null && !attackerId.equals(victimId)) {
-                boolean gunDamage = isGunDamage(source, attackerEntity);
                 Holder attackerHolder = holderOrCreate(attackerId);
                 synchronized (attackerHolder) {
                     if (attackerHolder.ultimatePoints < attackerHolder.ultimateMax) {
@@ -702,7 +730,7 @@ public final class StrinovaCombatManager {
     // 玩家战斗状态内部存储（不可变 API 快照由 snapshot() 生成；字段更新需 synchronized(holder)）
     private static final class Holder {
         private final UUID playerId;
-        private final float maxArmor;
+        private float maxArmor;
         private final int ultimateMax;
         private float armor;
         private int kills;
@@ -717,9 +745,9 @@ public final class StrinovaCombatManager {
 
         private Holder(UUID playerId) {
             this.playerId = playerId;
-            this.maxArmor = DEFAULT_MAX_ARMOR;
+            this.maxArmor = StrinovaGrowthEffects.maxArmor(playerId);
             this.ultimateMax = DEFAULT_ULTIMATE_MAX;
-            this.armor = DEFAULT_MAX_ARMOR;
+            this.armor = this.maxArmor;
         }
 
         private PlayerState snapshot() {

@@ -2,6 +2,7 @@ package com.hhdxcz.strinova.mixin;
 
 import com.hhdxcz.strinova.client.StrinovaCollisionPreviewFlyContext;
 import com.hhdxcz.strinova.gameplay.StrinovaCombatManager;
+import com.hhdxcz.strinova.gameplay.StrinovaGrowthEffects;
 import com.hhdxcz.strinova.gameplay.StrinovaMatchManager;
 import com.hhdxcz.strinova.gameplay.StrinovaDoubleJump;
 import com.hhdxcz.strinova.gameplay.StrinovaAirJumpRuntime;
@@ -62,6 +63,8 @@ public abstract class PlayerMixin {
         // 1) 弦化（纸片）减伤：保持原有行为不变⁠​‌​​​‍​‌​​‍​​​‍‍‌‍​​‌‍‌‌​‌‌‌‌‌​‍​‌‌‍​‍‍‍‍​​​‌‍‌‍​​‌‌‌​‌​​​‍‌​‍‍​‍​​​‌‌‌‌‌​​​‌‍​​​​​‍​​‍‍‌‍​​​‌​​​‌​‍‍​​‍‍‍‍‌​​‌‍​‍​‍‍‌‍​​​​‍​‍​‍‌‌‍​⁡
         if (WaPaperState.isPaper(self.getUUID())) {
             result = StrinovaPaperDamageReduction.apply(result);
+            // 弦化网络减伤（slot8 第二项）
+            result *= StrinovaGrowthEffects.paperDamageTakenMultiplier(self.getUUID());
         }
         // 2) M1：服务端护甲吸收与受击归属（圣弦体战斗状态）
         // 叠加顺序：先弦化减伤、再护甲吸收，返回值即最终 MC 伤害；
