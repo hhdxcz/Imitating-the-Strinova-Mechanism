@@ -38,7 +38,7 @@ public final class StrinovaWeaponCatalog {
             e("枫鸣"), e("幻霜"), e("静风"), e("警探"), e("绝对执行"),
             e("空境"), e("鸣火"), e("逆焰"), e("破晓"), e("欺诈师"),
             e("审判官"), e("隼"), e("卫冕"), e("校准仪"), e("谢幕曲"),
-            e("夜镰"), e("影袭"), e("雨鸥"), e("绽放"), e("自由意志"));
+            e("夜镰"), e("影袭"), e("雨晦"), e("绽放"), e("自由意志"));
 
     /** 副武器。 */
     private static final List<Entry> SECONDARY = List.of(

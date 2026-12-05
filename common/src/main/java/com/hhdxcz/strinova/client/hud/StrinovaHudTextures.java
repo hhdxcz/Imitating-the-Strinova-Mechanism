@@ -57,15 +57,25 @@ public final class StrinovaHudTextures {
             Map.entry("ming", "132"),
             Map.entry("meridith", "133"),
             Map.entry("kanami", "137"),
-            Map.entry("xinghui", "146")
+            Map.entry("xinghui", "146"),
+            // 之后新增角色（biligame wiki 信息框 ID 字段）：121 忧雾 / 123 蕾欧娜 / 125 千代 /
+            // 122 玛拉 / 126 诺诺 / 205 加拉蒂亚·利里 / 130 汐；对应头像素材由 wiki 官方立绘/头像生成
+            Map.entry("youwu", "121"),
+            Map.entry("leona", "123"),
+            Map.entry("chiyo", "125"),
+            Map.entry("mala", "122"),
+            Map.entry("nono", "126"),
+            Map.entry("galatea", "205"),
+            Map.entry("xi", "130")
     );
 
     /** 有移动端 HUD 头像（T_Dynamic_RoleHUDMobile_*）的角色。 */
     private static final Set<String> MOBILE_IDS = Set.of(
             "michele", "audrey", "madeleine", "xin", "ling", "baimo", "freesia", "flavia",
-            "aika", "xinxia", "lawi", "yvette", "ming", "meridith", "kanami", "xinghui");
+            "aika", "fagrans", "xinxia", "lawi", "yvette", "ming", "meridith", "kanami",
+            "xinghui", "youwu", "leona", "chiyo", "mala", "nono", "galatea", "xi");
 
-    /** 选角左侧面板头像：缺少 flavia 的 RoleHUD 素材。 */
+    /** 选角左侧面板头像（flavia 等新增素材为 wiki 官方头像生成）。 */
     private static final Map<String, ResourceLocation> ROLE_HUD_BY_NAME = new HashMap<>();
 
     /** 选角底部可选角色头像（SelectTalent）。 */
@@ -89,9 +99,7 @@ public final class StrinovaHudTextures {
             if (num == null) {
                 continue;
             }
-            if (!"flavia".equals(agent.id())) {
-                ROLE_HUD_BY_NAME.put(agent.name(), hud("rolehud/" + agent.id()));
-            }
+            ROLE_HUD_BY_NAME.put(agent.name(), hud("rolehud/" + agent.id()));
             SELECT_BY_NAME.put(agent.name(), hud("select/" + agent.id()));
             SCOREBOARD_BY_NAME.put(agent.name(), hud("avatars/" + agent.id()));
             if (MOBILE_IDS.contains(agent.id())) {
