@@ -726,9 +726,9 @@ public class StrinovaAgentSelectScreen extends StrinovaScaledScreen {
 
     /** 底部阵营限制提示（对齐真实 UI 的底部居中小字）。 */
     private void renderNotice(GuiGraphics graphics) {
-        String text = StrinovaMatchState.areAlliesAttacking()
-                ? "阵营限制：进攻方无法选择欧泊角色"
-                : "阵营限制：防守方无法选择剪刀手角色";
+        String text = StrinovaText.str(StrinovaMatchState.areAlliesAttacking()
+                ? "hud.strinova.select.faction_limit.attack"
+                : "hud.strinova.select.faction_limit.defense");
         String fitted = this.truncate(text, this.width - 2 * this.margin - 8);
         this.drawCenteredText(graphics, fitted, this.width / 2, this.noticeY, COLOR_DIM, false);
     }

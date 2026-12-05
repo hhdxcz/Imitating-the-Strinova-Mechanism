@@ -47,10 +47,15 @@ public final class StrinovaCombatManager {
     private static final int MAX_PENDING_DAMAGE_EVENTS = 64;
     /** 伤害类型 id 中判定爆头的匹配片段（统一小写匹配，如 tacz:headshot / xxx:head_shot_damage）。 */
     private static final String[] HEADSHOT_KEYS = {"headshot", "head_shot"};
-    /** 阵亡信息中无法确定击杀者时的占位名。 */
-    private static final String ENVIRONMENT_NAME = "环境";
-    /** 击杀者主手无物品时的武器名。 */
-    private static final String MELEE_WEAPON_NAME = "近战";
+    /** 阵亡信息中无法确定击杀者时的占位名（随语言）。 */
+    private static String environmentName() {
+        return net.minecraft.network.chat.Component.translatable("hud.strinova.killfeed.environment").getString();
+    }
+
+    /** 击杀者主手无物品时的武器名（随语言）。 */
+    private static String meleeWeaponName() {
+        return net.minecraft.network.chat.Component.translatable("hud.strinova.weapon.melee").getString();
+    }
 
     /** 全部在线玩家的战斗状态。 */
     private static final Map<UUID, Holder> STATES = new ConcurrentHashMap<>();
@@ -388,8 +393,8 @@ public final class StrinovaCombatManager {
         victimHolder.recentDamagers.clear();
 
         // KillEvent：killer/weapon/victim 使用展示名；主手物品为空时武器名回退为"近战"
-        String victimName = nameOf(victim, "未知玩家");
-        String killerName = killerPlayer != null ? nameOf(killerPlayer, ENVIRONMENT_NAME) : nameOf(killer, ENVIRONMENT_NAME);
+        String victimName = nameOf(victim, net.minecraft.network.chat.Component.translatable("hud.strinova.killfeed.unknown_player").getString());
+        String killerName = killerPlayer != null ? nameOf(killerPlayer, environmentName()) : nameOf(killer, environmentName());
         Entity weaponSource = killerPlayer != null ? killerPlayer : killer;
         KillEvent event = new KillEvent(killerName, weaponNameOf(weaponSource), victimName, headshot);
 
@@ -712,7 +717,7 @@ public final class StrinovaCombatManager {
     // 取击杀者主手物品显示名；无物品/名字为空时回退"近战"，击杀者为 null 时回退"环境"
     private static String weaponNameOf(Entity source) {
         if (source == null) {
-            return ENVIRONMENT_NAME;
+            return environmentName();
         }
         if (source instanceof LivingEntity living) {
             ItemStack stack = living.getMainHandItem();
@@ -724,7 +729,7 @@ public final class StrinovaCombatManager {
                 }
             }
         }
-        return MELEE_WEAPON_NAME;
+        return meleeWeaponName();
     }
 
     // 玩家战斗状态内部存储（不可变 API 快照由 snapshot() 生成；字段更新需 synchronized(holder)）

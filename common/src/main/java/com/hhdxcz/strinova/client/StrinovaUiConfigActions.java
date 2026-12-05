@@ -32,13 +32,14 @@ public final class StrinovaUiConfigActions {
             Files.createDirectories(path.getParent());
             Files.writeString(path, json, StandardCharsets.UTF_8);
         } catch (Exception e) {
-            return "写入文件失败: " + e.getMessage();
+            return StrinovaText.str("config.strinova.io.write_failed", e.getMessage());
         }
         Minecraft client = Minecraft.getInstance();
         if (client != null && client.keyboardHandler != null) {
             client.keyboardHandler.setClipboard(json);
         }
-        return (select ? "选角界面" : "增幅网络界面") + "配置已导出（已复制到剪贴板）: " + path;
+        return StrinovaText.str("config.strinova.io.exported",
+                StrinovaText.str(select ? "config.strinova.interface.select" : "config.strinova.interface.growth"), path);
     }
 
     public static String importSelect() {
@@ -51,18 +52,17 @@ public final class StrinovaUiConfigActions {
 
     private static String importFromClipboard(boolean select) {
         String clip = readClipboard();
-        String label = select ? "选角界面" : "增幅网络界面";
+        String label = StrinovaText.str(select ? "config.strinova.interface.select" : "config.strinova.interface.growth");
         if (clip == null || clip.isBlank()) {
-            return "剪贴板为空：先执行 /strinova_client " + (select ? "agent" : "growth")
-                    + " export，或粘贴导出的 JSON 到剪贴板";
+            return StrinovaText.str("config.strinova.io.clipboard_empty", select ? "agent" : "growth");
         }
         StrinovaHudConfig config = StrinovaHudConfig.get();
         boolean ok = select ? config.agentSelectImportJson(clip) : config.growthImportJson(clip);
         if (!ok) {
-            return "导入失败：剪贴板内容不是有效的" + label + "配置 JSON";
+            return StrinovaText.str("config.strinova.io.import_invalid", label);
         }
         config.save();
-        return "已导入并保存" + label + "配置";
+        return StrinovaText.str("config.strinova.io.imported", label);
     }
 
     public static String valuesSelect() {

@@ -294,10 +294,14 @@ public final class StrinovaScoreboardOverlay {
             return "?";
         }
         return switch (reasonKey) {
-            case "hud.strinova.match.reason.explode" -> "爆";
-            case "hud.strinova.match.reason.defuse" -> "拆";
-            case "hud.strinova.match.reason.elimination" -> "灭";
-            case "hud.strinova.match.reason.timeout" -> "时";
+            case "hud.strinova.match.reason.explode" -> com.hhdxcz.strinova.client.StrinovaText.str(
+                    "hud.strinova.match.reason.explode.short");
+            case "hud.strinova.match.reason.defuse" -> com.hhdxcz.strinova.client.StrinovaText.str(
+                    "hud.strinova.match.reason.defuse.short");
+            case "hud.strinova.match.reason.elimination" -> com.hhdxcz.strinova.client.StrinovaText.str(
+                    "hud.strinova.match.reason.elimination.short");
+            case "hud.strinova.match.reason.timeout" -> com.hhdxcz.strinova.client.StrinovaText.str(
+                    "hud.strinova.match.reason.timeout.short");
             default -> "?";
         };
     }

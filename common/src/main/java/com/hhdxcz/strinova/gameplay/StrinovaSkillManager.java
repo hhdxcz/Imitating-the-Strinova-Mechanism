@@ -235,11 +235,20 @@ public final class StrinovaSkillManager {
 
     private static SkillSpec fallback(int slot) {
         return switch (slot) {
-            case 0 -> new SkillSpec("战术技能", "通用近似战术技能", 18, 6.0F,
+            case 0 -> new SkillSpec(
+                    net.minecraft.network.chat.Component.translatable("skill.strinova.fallback.tactical").getString(),
+                    net.minecraft.network.chat.Component.translatable("skill.strinova.fallback.tactical.desc").getString(),
+                    18, 6.0F,
                     8.0F, 0.0F, 0.0F, 0, 0, 0);
-            case 1 -> new SkillSpec("绝招", "通用近似绝招", 0, 10.0F,
+            case 1 -> new SkillSpec(
+                    net.minecraft.network.chat.Component.translatable("skill.strinova.fallback.ultimate").getString(),
+                    net.minecraft.network.chat.Component.translatable("skill.strinova.fallback.ultimate.desc").getString(),
+                    0, 10.0F,
                     14.0F, 8.0F, 8.0F, 2, 0, 5);
-            default -> new SkillSpec("主动技能", "通用近似主动技能", 22, 8.0F,
+            default -> new SkillSpec(
+                    net.minecraft.network.chat.Component.translatable("skill.strinova.fallback.active").getString(),
+                    net.minecraft.network.chat.Component.translatable("skill.strinova.fallback.active.desc").getString(),
+                    22, 8.0F,
                     0.0F, 8.0F, 6.0F, 0, 0, 0);
         };
     }

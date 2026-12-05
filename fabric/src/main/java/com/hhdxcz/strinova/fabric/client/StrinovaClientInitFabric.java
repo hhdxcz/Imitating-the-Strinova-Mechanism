@@ -93,7 +93,7 @@ public class StrinovaClientInitFabric implements ClientModInitializer {
                                             .executes(ctx -> {
                                                 String key = StringArgumentType.getString(ctx, "key");
                                                 boolean ok = StrinovaKeyBindings.rebindWallKey(key);
-                                                ctx.getSource().sendFeedback(Component.literal(ok ? "已修改贴墙键位" : "修改失败：无效键位或未初始化"));
+                                                ctx.getSource().sendFeedback(Component.translatable(ok ? "command.strinova.wall_key_set" : "command.strinova.wall_key_invalid"));
                                                 return ok ? 1 : 0;
                                             }))))
                     .then(ClientCommandManager.literal("hud")
@@ -187,10 +187,9 @@ public class StrinovaClientInitFabric implements ClientModInitializer {
                                     }))
                             .then(ClientCommandManager.literal("points")
                                     .executes(ctx -> {
-                                        ctx.getSource().sendFeedback(Component.literal(
-                                                "当前能量点：" + com.hhdxcz.strinova.client.hud.StrinovaGrowthState.energyPoints()
-                                                        + "（重置恢复值："
-                                                        + com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get().growthEnergyPoints + "）"));
+                                        ctx.getSource().sendFeedback(Component.translatable("command.strinova.growth.energy_current",
+                                                        com.hhdxcz.strinova.client.hud.StrinovaGrowthState.energyPoints(),
+                                                        com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get().growthEnergyPoints));
                                         return 1;
                                     })
                                     .then(ClientCommandManager.argument("value",
@@ -202,16 +201,14 @@ public class StrinovaClientInitFabric implements ClientModInitializer {
                                                 config.growthEnergyPoints = value;
                                                 config.save();
                                                 com.hhdxcz.strinova.client.hud.StrinovaGrowthState.setEnergyPoints(value);
-                                                ctx.getSource().sendFeedback(Component.literal(
-                                                        "能量点已设为 " + value + "（已保存到客户端配置）"));
+                                                ctx.getSource().sendFeedback(Component.translatable("command.strinova.growth.energy_set", value));
                                                 return 1;
                                             })))
                             .then(ClientCommandManager.literal("reset")
                                     .executes(ctx -> {
                                         com.hhdxcz.strinova.client.hud.StrinovaGrowthState.reset();
-                                        ctx.getSource().sendFeedback(Component.literal(
-                                                "已重置购买记录，能量点恢复为 "
-                                                        + com.hhdxcz.strinova.client.hud.StrinovaGrowthState.energyPoints()));
+                                        ctx.getSource().sendFeedback(Component.translatable("command.strinova.growth.energy_reset",
+                                                com.hhdxcz.strinova.client.hud.StrinovaGrowthState.energyPoints()));
                                         return 1;
                                     })))
                     .then(ClientCommandManager.literal("topbar")
@@ -247,12 +244,12 @@ public class StrinovaClientInitFabric implements ClientModInitializer {
                                             java.nio.file.Files.createDirectories(path.getParent());
                                             java.nio.file.Files.writeString(path, json, java.nio.charset.StandardCharsets.UTF_8);
                                         } catch (Exception e) {
-                                            ctx.getSource().sendFeedback(Component.literal("写入文件失败: " + e.getMessage()));
+                                            ctx.getSource().sendFeedback(Component.translatable("command.strinova.scoreboard.write_failed", e.getMessage()));
                                         }
                                         if (client.keyboardHandler != null) {
                                             client.keyboardHandler.setClipboard(json);
                                         }
-                                        ctx.getSource().sendFeedback(Component.literal("已导出计分板配置（已复制到剪贴板）: " + path));
+                                        ctx.getSource().sendFeedback(Component.translatable("command.strinova.scoreboard.exported", path.toString()));
                                         return 1;
                                     }))
                             .then(ClientCommandManager.literal("import")
@@ -267,19 +264,17 @@ public class StrinovaClientInitFabric implements ClientModInitializer {
                                         } catch (Throwable ignored) {
                                         }
                                         if (clip == null || clip.isBlank()) {
-                                            ctx.getSource().sendFeedback(Component.literal(
-                                                    "剪贴板为空：先执行 /strinova_client scoreboard export，或粘贴导出的 JSON 到剪贴板"));
+                                            ctx.getSource().sendFeedback(Component.translatable("command.strinova.scoreboard.clipboard_empty"));
                                             return 0;
                                         }
                                         com.hhdxcz.strinova.client.hud.StrinovaHudConfig config =
                                                 com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get();
                                         if (config.scoreboardImportJson(clip)) {
                                             config.save();
-                                            ctx.getSource().sendFeedback(Component.literal("已导入并保存计分板配置"));
+                                            ctx.getSource().sendFeedback(Component.translatable("command.strinova.scoreboard.imported"));
                                             return 1;
                                         }
-                                        ctx.getSource().sendFeedback(Component.literal(
-                                                "导入失败：剪贴板内容不是有效的计分板配置 JSON"));
+                                        ctx.getSource().sendFeedback(Component.translatable("command.strinova.scoreboard.import_invalid"));
                                         return 0;
                                     }))
                             .then(ClientCommandManager.literal("values")
@@ -290,9 +285,9 @@ public class StrinovaClientInitFabric implements ClientModInitializer {
                                         if (client.keyboardHandler != null) {
                                             client.keyboardHandler.setClipboard(values);
                                         }
-                                        ctx.getSource().sendFeedback(Component.literal("计分板数值（已复制到剪贴板）："));
+                                        ctx.getSource().sendFeedback(Component.translatable("command.strinova.scoreboard.values_copied"));
                                         ctx.getSource().sendFeedback(Component.literal(values));
-                                        ctx.getSource().sendFeedback(Component.literal("配置文件片段：" + json));
+                                        ctx.getSource().sendFeedback(Component.translatable("command.strinova.scoreboard.values_snippet", json));
                                         return 1;
                                     })))
                     .then(ClientCommandManager.literal("status")
@@ -327,14 +322,13 @@ public class StrinovaClientInitFabric implements ClientModInitializer {
                             .then(ClientCommandManager.literal("reset")
                                     .executes(ctx -> {
                                         com.hhdxcz.strinova.client.StrinovaAnnouncements.clearSeen();
-                                        ctx.getSource().sendFeedback(Component.literal(
-                                                "已清除公告已读记录：下次进入世界会重新弹出"));
+                                        ctx.getSource().sendFeedback(Component.translatable("command.strinova.announcements.reset"));
                                         return 1;
                                     }))
                             .then(ClientCommandManager.literal("fetch")
                                     .executes(ctx -> {
                                         com.hhdxcz.strinova.client.StrinovaAnnouncements.refreshAsync();
-                                        ctx.getSource().sendFeedback(Component.literal("正在联网刷新公告…"));
+                                        ctx.getSource().sendFeedback(Component.translatable("command.strinova.announcements.fetching"));
                                         return 1;
                                     })))
                     .then(ClientCommandManager.literal("feedback")
@@ -351,9 +345,9 @@ public class StrinovaClientInitFabric implements ClientModInitializer {
                                                         com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get();
                                                 config.feedbackFormspreeUrl = url;
                                                 config.save();
-                                                ctx.getSource().sendFeedback(Component.literal(
-                                                        com.hhdxcz.strinova.client.StrinovaFeedback.isValidEndpoint(url)
-                                                                ? "已保存 Formspree 地址" : "已保存，但地址无效（需 https://）"));
+                                                ctx.getSource().sendFeedback(com.hhdxcz.strinova.client.StrinovaFeedback.isValidEndpoint(url)
+                                                                ? Component.translatable("command.strinova.feedback.endpoint_saved")
+                                                                : Component.translatable("command.strinova.feedback.endpoint_invalid"));
                                                 return 1;
                                             }))));
             dispatcher.register(root);

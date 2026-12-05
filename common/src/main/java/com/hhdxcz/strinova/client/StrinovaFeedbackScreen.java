@@ -356,7 +356,7 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
                 String time = this.formatRecordTime(record.time);
                 graphics.drawString(this.font, time, this.listLeft + 20, y + 6, COLOR_MUTED, false);
                 int titleMax = this.listRight - 18 - (this.listLeft + 20 + this.font.width(time) + 8);
-                String title = record.title == null || record.title.isBlank() ? "（无标题）" : record.title;
+                String title = record.title == null || record.title.isBlank() ? StrinovaText.str("config.strinova.feedback.untitled") : record.title;
                 String shown = this.font.plainSubstrByWidth(title, Math.max(20, titleMax));
                 graphics.drawString(this.font, shown, this.listLeft + 20 + this.font.width(time) + 8,
                         y + 6, selected ? COLOR_WHITE : COLOR_TEXT, false);
@@ -387,7 +387,7 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
         int x = this.listRight + 20;
         int width = this.panelRight - 14 - x;
         int y = this.recordsTop + 6;
-        graphics.drawString(this.font, record.title == null || record.title.isBlank() ? "（无标题）" : record.title,
+        graphics.drawString(this.font, record.title == null || record.title.isBlank() ? StrinovaText.str("config.strinova.feedback.untitled") : record.title,
                 x, y, COLOR_WHITE, false);
         y += 13;
         String meta = StrinovaFeedback.typeLabel(record.type) + " · " + this.formatRecordTime(record.time) + " · "

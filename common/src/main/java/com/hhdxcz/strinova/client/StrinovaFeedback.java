@@ -92,15 +92,15 @@ public final class StrinovaFeedback {
         }
     }
 
-    /** 反馈类型的中文展示名（也会写进 Formspree 的 type_label 字段）。 */
+    /** 反馈类型展示名（随客户端语言；也会写进 Formspree 的 type_label 字段）。 */
     public static String typeLabel(String type) {
         if (type == null) {
-            return "问题反馈";
+            return StrinovaText.str("feedback.type.bug");
         }
         return switch (type) {
-            case "suggestion" -> "功能建议";
-            case "other" -> "其他";
-            default -> "问题反馈";
+            case "suggestion" -> StrinovaText.str("feedback.type.suggestion");
+            case "other" -> StrinovaText.str("feedback.type.other");
+            default -> StrinovaText.str("feedback.type.bug");
         };
     }
 
@@ -135,7 +135,8 @@ public final class StrinovaFeedback {
     /** 界面上一行展示的自动附带信息。 */
     public static String environmentSummary() {
         Minecraft minecraft = Minecraft.getInstance();
-        String mode = minecraft != null && minecraft.hasSingleplayerServer() ? "单人" : "联机";
+        String mode = StrinovaText.str(minecraft != null && minecraft.hasSingleplayerServer()
+                ? "feedback.env.single" : "feedback.env.multiplayer");
         return "Strinova " + modVersion() + " (" + buildTag() + ") · MC " + Platform.getMinecraftVersion()
                 + " · " + loaderName() + " · " + mode + " · " + osName()
                 + " · Java " + System.getProperty("java.version", "?");
@@ -192,8 +193,9 @@ public final class StrinovaFeedback {
                 String payload = buildPayload(record, includeEnvironment);
                 result = post(endpoint, payload);
             } catch (Throwable throwable) {
-                result = new PostResult(false, "提交异常：" + throwable.getClass().getSimpleName()
-                        + (throwable.getMessage() == null ? "" : " " + throwable.getMessage()));
+                result = new PostResult(false, StrinovaText.str("feedback.status.exception",
+                        throwable.getClass().getSimpleName()
+                                + (throwable.getMessage() == null ? "" : " " + throwable.getMessage())));
             }
             PostResult finalResult = result;
             Minecraft minecraft = Minecraft.getInstance();
@@ -266,13 +268,15 @@ public final class StrinovaFeedback {
             int code = connection.getResponseCode();
             String body = readBody(code >= 400 ? connection.getErrorStream() : connection.getInputStream());
             if (code >= 200 && code < 300) {
-                return new PostResult(true, "已提交到 Formspree（HTTP " + code + "）");
+                return new PostResult(true, StrinovaText.str("feedback.status.submitted", code));
             }
-            return new PostResult(false, "HTTP " + code + (body.isBlank() ? "" : "：" + summarizeError(body)));
+            return new PostResult(false, StrinovaText.str("feedback.status.http", code,
+                    body.isBlank() ? "" : ": " + summarizeError(body)));
         } catch (Throwable throwable) {
             String message = throwable.getMessage();
-            return new PostResult(false, "网络异常：" + throwable.getClass().getSimpleName()
-                    + (message == null || message.isBlank() ? "" : "（" + message + "）"));
+            return new PostResult(false, StrinovaText.str("feedback.status.network",
+                    throwable.getClass().getSimpleName()
+                            + (message == null || message.isBlank() ? "" : " (" + message + ")")));
         } finally {
             if (connection != null) {
                 connection.disconnect();

@@ -88,7 +88,7 @@ public final class StrinovaClientInitForge {
                                         .executes(ctx -> {
                                             String key = StringArgumentType.getString(ctx, "key");
                                             boolean ok = StrinovaKeyBindingsForge.rebindWallKey(key);
-                                            ctx.getSource().sendSuccess(() -> Component.literal(ok ? "已修改贴墙键位" : "修改失败：无效键位或未初始化"), false);
+                                            ctx.getSource().sendSuccess(() -> Component.translatable(ok ? "command.strinova.wall_key_set" : "command.strinova.wall_key_invalid"), false);
                                             return ok ? 1 : 0;
                                         }))))
                 .then(Commands.literal("hud")
@@ -182,10 +182,10 @@ public final class StrinovaClientInitForge {
                                 }))
                         .then(Commands.literal("points")
                                 .executes(ctx -> {
-                                    ctx.getSource().sendSuccess(() -> Component.literal(
-                                            "当前能量点：" + com.hhdxcz.strinova.client.hud.StrinovaGrowthState.energyPoints()
-                                                    + "（重置恢复值："
-                                                    + com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get().growthEnergyPoints + "）"), false);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable(
+                                            "command.strinova.growth.energy_current",
+                                            com.hhdxcz.strinova.client.hud.StrinovaGrowthState.energyPoints(),
+                                            com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get().growthEnergyPoints), false);
                                     return 1;
                                 })
                                 .then(Commands.argument("value",
@@ -197,16 +197,14 @@ public final class StrinovaClientInitForge {
                                             config.growthEnergyPoints = value;
                                             config.save();
                                             com.hhdxcz.strinova.client.hud.StrinovaGrowthState.setEnergyPoints(value);
-                                            ctx.getSource().sendSuccess(() -> Component.literal(
-                                                    "能量点已设为 " + value + "（已保存到客户端配置）"), false);
+                                            ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.growth.energy_set", value), false);
                                             return 1;
                                         })))
                         .then(Commands.literal("reset")
                                 .executes(ctx -> {
                                     com.hhdxcz.strinova.client.hud.StrinovaGrowthState.reset();
-                                    ctx.getSource().sendSuccess(() -> Component.literal(
-                                            "已重置购买记录，能量点恢复为 "
-                                                    + com.hhdxcz.strinova.client.hud.StrinovaGrowthState.energyPoints()), false);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.growth.energy_reset",
+                                                    com.hhdxcz.strinova.client.hud.StrinovaGrowthState.energyPoints()), false);
                                     return 1;
                                 })))
                 .then(Commands.literal("topbar")
@@ -242,13 +240,12 @@ public final class StrinovaClientInitForge {
                                         java.nio.file.Files.createDirectories(path.getParent());
                                         java.nio.file.Files.writeString(path, json, java.nio.charset.StandardCharsets.UTF_8);
                                     } catch (Exception e) {
-                                        ctx.getSource().sendSuccess(() -> Component.literal("写入文件失败: " + e.getMessage()), false);
+                                        ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.scoreboard.write_failed", e.getMessage()), false);
                                     }
                                     if (client.keyboardHandler != null) {
                                         client.keyboardHandler.setClipboard(json);
                                     }
-                                    ctx.getSource().sendSuccess(() -> Component.literal(
-                                            "已导出计分板配置（已复制到剪贴板）: " + path), false);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.scoreboard.exported", path.toString()), false);
                                     return 1;
                                 }))
                         .then(Commands.literal("import")
@@ -263,19 +260,17 @@ public final class StrinovaClientInitForge {
                                     } catch (Throwable ignored) {
                                     }
                                     if (clip == null || clip.isBlank()) {
-                                        ctx.getSource().sendSuccess(() -> Component.literal(
-                                                "剪贴板为空：先执行 /strinova_client scoreboard export，或粘贴导出的 JSON 到剪贴板"), false);
+                                        ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.scoreboard.clipboard_empty"), false);
                                         return 0;
                                     }
                                     com.hhdxcz.strinova.client.hud.StrinovaHudConfig config =
                                             com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get();
                                     if (config.scoreboardImportJson(clip)) {
                                         config.save();
-                                        ctx.getSource().sendSuccess(() -> Component.literal("已导入并保存计分板配置"), false);
+                                        ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.scoreboard.imported"), false);
                                         return 1;
                                     }
-                                    ctx.getSource().sendSuccess(() -> Component.literal(
-                                            "导入失败：剪贴板内容不是有效的计分板配置 JSON"), false);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.scoreboard.import_invalid"), false);
                                     return 0;
                                 }))
                         .then(Commands.literal("values")
@@ -286,9 +281,9 @@ public final class StrinovaClientInitForge {
                                     if (client.keyboardHandler != null) {
                                         client.keyboardHandler.setClipboard(values);
                                     }
-                                    ctx.getSource().sendSuccess(() -> Component.literal("计分板数值（已复制到剪贴板）："), false);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.scoreboard.values_copied"), false);
                                     ctx.getSource().sendSuccess(() -> Component.literal(values), false);
-                                    ctx.getSource().sendSuccess(() -> Component.literal("配置文件片段：" + json), false);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.scoreboard.values_snippet", json), false);
                                     return 1;
                                 })))
                 .then(Commands.literal("status")
@@ -323,14 +318,13 @@ public final class StrinovaClientInitForge {
                         .then(Commands.literal("reset")
                                 .executes(ctx -> {
                                     com.hhdxcz.strinova.client.StrinovaAnnouncements.clearSeen();
-                                    ctx.getSource().sendSuccess(() -> Component.literal(
-                                            "已清除公告已读记录：下次进入世界会重新弹出"), false);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.announcements.reset"), false);
                                     return 1;
                                 }))
                         .then(Commands.literal("fetch")
                                 .executes(ctx -> {
                                     com.hhdxcz.strinova.client.StrinovaAnnouncements.refreshAsync();
-                                    ctx.getSource().sendSuccess(() -> Component.literal("正在联网刷新公告…"), false);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.announcements.fetching"), false);
                                     return 1;
                                 })))
                 .then(Commands.literal("feedback")
@@ -347,9 +341,9 @@ public final class StrinovaClientInitForge {
                                                     com.hhdxcz.strinova.client.hud.StrinovaHudConfig.get();
                                             config.feedbackFormspreeUrl = url;
                                             config.save();
-                                            ctx.getSource().sendSuccess(() -> Component.literal(
-                                                    com.hhdxcz.strinova.client.StrinovaFeedback.isValidEndpoint(url)
-                                                            ? "已保存 Formspree 地址" : "已保存，但地址无效（需 https://）"), false);
+                                            ctx.getSource().sendSuccess(() -> com.hhdxcz.strinova.client.StrinovaFeedback.isValidEndpoint(url)
+                                                            ? Component.translatable("command.strinova.feedback.endpoint_saved")
+                                                                : Component.translatable("command.strinova.feedback.endpoint_invalid"), false);
                                             return 1;
                                         }))));
         event.getDispatcher().register(root);

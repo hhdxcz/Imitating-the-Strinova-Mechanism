@@ -3,7 +3,7 @@
     "wiki": "https://strinova.org/wiki",
     "fetchedAt": "2026-10-31",
     "lang": "en",
-    "note": "文本覆盖层：结构/数值/成本/需求以中文主数据为准；技能描述与升级明细英文 wiki 无批量数据，留空并回退中文。"
+    "note": "文本覆盖层：结构/数值/成本/需求以中文主数据为准；英文 wiki 无批量升级明细 change 文案，network[].items[].change 留空由 UI 回退中文；role stats 从中文主数据复制；8 个缺失战术技能描述为人工英译（Trap Cat / Pulse Mine / Healing Station / Frost Pillar / Dreamfade / Corrosive Solution / Bulletproof Glass / Cloudpiercer）。"
   },
   "roleOrder": [
     "突击",
@@ -31,6 +31,14 @@
         "type": "AR",
         "desc": "Designed for dominating the battlefield, this assault rifle offers a great balance of accuracy and rate of fire. Equipped with a 1.25x scope."
       },
+      "stats": {
+        "hp": 130,
+        "armor": 80,
+        "armorRegen": 1,
+        "moveSpeed": 55,
+        "stringMove": 66,
+        "stringDr": 33
+      },
       "skills": {
         "active": {
           "name": "Pawtector",
@@ -46,7 +54,7 @@
         },
         "tactical": {
           "name": "Trap Cat",
-          "desc": ""
+          "desc": "Throw Trap Cat. It automatically activates when it detects an enemy and deals damage to nearby enemies."
         }
       },
       "awakenings": [
@@ -223,6 +231,14 @@
         "type": "DMR",
         "desc": "This automatic rifle uses high-powered rounds for superior combat effectiveness, perfect for all-weather operations. Equipped with a 1.5x scope and switchable between semi-automatic and automatic modes."
       },
+      "stats": {
+        "hp": 130,
+        "armor": 90,
+        "armorRegen": 1,
+        "moveSpeed": 54,
+        "stringMove": 66,
+        "stringDr": 33
+      },
       "skills": {
         "active": {
           "name": "Guardian Eye",
@@ -238,7 +254,7 @@
         },
         "tactical": {
           "name": "Pulse Mine",
-          "desc": ""
+          "desc": "Throw a pulse mine. It automatically activates when it detects an enemy, dealing continuous damage to all enemies in range and to yourself."
         }
       },
       "awakenings": [
@@ -415,6 +431,14 @@
         "type": "SR",
         "desc": "This tactical intervention sniper rifle perfectly combines precision, power, and stealth. Once the longest-range model among Earth's sniper rifles. Equipped with a 2.5x scope."
       },
+      "stats": {
+        "hp": 130,
+        "armor": 80,
+        "armorRegen": 1,
+        "moveSpeed": 53,
+        "stringMove": 66,
+        "stringDr": 33
+      },
       "skills": {
         "active": {
           "name": "Healing Drone",
@@ -430,7 +454,7 @@
         },
         "tactical": {
           "name": "Healing Station",
-          "desc": ""
+          "desc": "Deploy a drone that creates an area healing field. Allies inside continuously recover HP; this effect is not interrupted by damage."
         }
       },
       "awakenings": [
@@ -612,6 +636,14 @@
         "type": "SMG",
         "desc": "A light-weight submachine gun with an unusually high rate of fire and precision compared to most other weapons in its class. Equipped with a 1.25x scope."
       },
+      "stats": {
+        "hp": 130,
+        "armor": 80,
+        "armorRegen": 1,
+        "moveSpeed": 58,
+        "stringMove": 66,
+        "stringDr": 33
+      },
       "skills": {
         "active": {
           "name": "Teddy Assault",
@@ -627,7 +659,7 @@
         },
         "tactical": {
           "name": "Frost Pillar",
-          "desc": ""
+          "desc": "Throw an ice orb to create a giant ice pillar. Nearby enemies slip and become vulnerable. When destroyed, the pillar leaves an ice surface that can be destroyed manually."
         }
       },
       "awakenings": [
@@ -804,6 +836,14 @@
         "type": "SMG",
         "desc": "A light-weight submachine gun with an unusually high rate of fire and precision compared to most other weapons in its class. Equipped with a 1.25x scope."
       },
+      "stats": {
+        "hp": 130,
+        "armor": 85,
+        "armorRegen": 1,
+        "moveSpeed": 58,
+        "stringMove": 66,
+        "stringDr": 33
+      },
       "skills": {
         "active": {
           "name": "Phantom Mirage",
@@ -819,7 +859,7 @@
         },
         "tactical": {
           "name": "Dreamfade",
-          "desc": ""
+          "desc": "Create hallucinogenic smoke at your location. Enemies inside are hallucinated; you continuously regenerate armor while inside. This regeneration is not interrupted by damage."
         }
       },
       "awakenings": [
@@ -996,6 +1036,14 @@
         "type": "AR",
         "desc": "The standout bullpup rifle, known for its exceptional all-around performance. A classic from old Earth firearms. Equipped with a 1.25x scope."
       },
+      "stats": {
+        "hp": 130,
+        "armor": 80,
+        "armorRegen": 1,
+        "moveSpeed": 55,
+        "stringMove": 66,
+        "stringDr": 33
+      },
       "skills": {
         "active": {
           "name": "Corrosive Mist",
@@ -1011,7 +1059,7 @@
         },
         "tactical": {
           "name": "Corrosive Solution",
-          "desc": ""
+          "desc": "Throw a corrosive device into the target area, continuously damaging enemies inside and slowing them."
         }
       },
       "awakenings": [
@@ -1188,6 +1236,14 @@
         "type": "LMG",
         "desc": "Known for its remarkable power and performance, this general-purpose machine gun was a classic sweeper weapon from old Earth's large-scale wars. Equipped with a 1.25x scope."
       },
+      "stats": {
+        "hp": 130,
+        "armor": 85,
+        "armorRegen": 1,
+        "moveSpeed": 53,
+        "stringMove": 66,
+        "stringDr": 33
+      },
       "skills": {
         "active": {
           "name": "Kinetic Barrier",
@@ -1203,7 +1259,7 @@
         },
         "tactical": {
           "name": "Bulletproof Glass",
-          "desc": ""
+          "desc": "Consume skill points and energy to create bulletproof glass in the target area. Up to 3 panes can exist at once."
         }
       },
       "awakenings": [
@@ -1385,6 +1441,14 @@
         "type": "DMR",
         "desc": "This automatic rifle uses high-powered rounds for superior combat effectiveness, perfect for all-weather operations. Equipped with a 1.5x scope."
       },
+      "stats": {
+        "hp": 130,
+        "armor": 80,
+        "armorRegen": 1,
+        "moveSpeed": 53,
+        "stringMove": 66,
+        "stringDr": 33
+      },
       "skills": {
         "active": {
           "name": "Burst of Brilliance",
@@ -1400,7 +1464,7 @@
         },
         "tactical": {
           "name": "Cloudpiercer",
-          "desc": ""
+          "desc": "After charging, fire a sniper arrow toward the target. Deals high damage depending on the hit zone and applies a rapidly decaying slow."
         }
       },
       "awakenings": [
@@ -1576,6 +1640,14 @@
         "name": "Rebelflame",
         "type": "AR",
         "desc": "This high-performance, weather-resistant assault rifle delivers powerful firepower and unbeatable value. Equipped with a 1.25x scope."
+      },
+      "stats": {
+        "hp": 130,
+        "armor": 80,
+        "armorRegen": 1,
+        "moveSpeed": 55,
+        "stringMove": 66,
+        "stringDr": 33
       },
       "skills": {
         "active": {
@@ -1769,6 +1841,14 @@
         "type": "AR",
         "desc": "Short assault rifle with high stability and outstanding accuracy. Equipped with a 1.25x scope."
       },
+      "stats": {
+        "hp": 130,
+        "armor": 85,
+        "armorRegen": 1,
+        "moveSpeed": 55,
+        "stringMove": 66,
+        "stringDr": 33
+      },
       "skills": {
         "active": {
           "name": "Pulse Blade",
@@ -1960,6 +2040,14 @@
         "name": "Falcon",
         "type": "AR",
         "desc": "The standout bullpup assault rifle, known for its exceptional all-around performance. A classic from old Earth firearms. Equipped with a 1.25x scope."
+      },
+      "stats": {
+        "hp": 130,
+        "armor": 80,
+        "armorRegen": 1,
+        "moveSpeed": 55,
+        "stringMove": 66,
+        "stringDr": 33
       },
       "skills": {
         "active": {
@@ -2153,6 +2241,14 @@
         "type": "DMR",
         "desc": "This stable and durable marksman rifle offers excellent control. Its specially weighted rounds enhance long-range accuracy. Equipped with a 2.5x scope."
       },
+      "stats": {
+        "hp": 130,
+        "armor": 90,
+        "armorRegen": 1,
+        "moveSpeed": 53,
+        "stringMove": 66,
+        "stringDr": 33
+      },
       "skills": {
         "active": {
           "name": "Daybreak",
@@ -2344,6 +2440,14 @@
         "name": "Finale",
         "type": "SR",
         "desc": "Utilizing a short-recoil barrel system, the anti-material sniper rifle delivers astounding power. Equipped with a 2.5x scope."
+      },
+      "stats": {
+        "hp": 130,
+        "armor": 80,
+        "armorRegen": 1,
+        "moveSpeed": 53,
+        "stringMove": 66,
+        "stringDr": 33
       },
       "skills": {
         "active": {
@@ -2537,6 +2641,14 @@
         "type": "SG",
         "desc": "Fully automatic combat shotgun. There's nothing quite like it."
       },
+      "stats": {
+        "hp": 130,
+        "armor": 80,
+        "armorRegen": 1,
+        "moveSpeed": 57,
+        "stringMove": 66,
+        "stringDr": 33
+      },
       "skills": {
         "active": {
           "name": "Purgatory",
@@ -2728,6 +2840,14 @@
         "name": "Blossom",
         "type": "AR",
         "desc": "Relentless firepower to dominate the battlefield, offering an excellent balance of accuracy and firing rate. Equipped with a 1.25x scope."
+      },
+      "stats": {
+        "hp": 130,
+        "armor": 85,
+        "armorRegen": 1,
+        "moveSpeed": 55,
+        "stringMove": 66,
+        "stringDr": 33
       },
       "skills": {
         "active": {
@@ -2926,6 +3046,14 @@
         "type": "SMG",
         "desc": "Mara's signature weapon. A streak of crimson at the end of the barrel resembles the scythe of the Grim Reaper, a harbinger of imminent death."
       },
+      "stats": {
+        "hp": 130,
+        "armor": 85,
+        "armorRegen": 1,
+        "moveSpeed": 58,
+        "stringMove": 66,
+        "stringDr": 33
+      },
       "skills": {
         "active": {
           "name": "Soulbound Prison",
@@ -3118,6 +3246,14 @@
         "type": "SMG",
         "desc": "A next-generation submachine gun designed for personal defense. Its overwhelming firepower and high operational cost have earned it the nickname \"cash sprinkler.\""
       },
+      "stats": {
+        "hp": 130,
+        "armor": 80,
+        "armorRegen": 1,
+        "moveSpeed": 58,
+        "stringMove": 66,
+        "stringDr": 33
+      },
       "skills": {
         "active": {
           "name": "Shadow Pursuit",
@@ -3309,6 +3445,14 @@
         "name": "Champion",
         "type": "LMG",
         "desc": "Known for its remarkable power and performance, this general-purpose machine gun was a classic sweeper weapon from old Earth's large-scale wars. Equipped with a 1.25x scope."
+      },
+      "stats": {
+        "hp": 130,
+        "armor": 85,
+        "armorRegen": 1,
+        "moveSpeed": 54,
+        "stringMove": 66,
+        "stringDr": 33
       },
       "skills": {
         "active": {
@@ -3507,6 +3651,14 @@
         "type": "DMR",
         "desc": "Balancing power and range perfectly, the marksman rifle excels at suppressing mid-to-long-distance targets. Comes equipped with a 1.5x scope."
       },
+      "stats": {
+        "hp": 130,
+        "armor": 80,
+        "armorRegen": 1,
+        "moveSpeed": 54,
+        "stringMove": 66,
+        "stringDr": 33
+      },
       "skills": {
         "active": {
           "name": "Pigment Bind",
@@ -3698,6 +3850,14 @@
         "name": "Sawtooth",
         "type": "AR",
         "desc": "Balancing power and stability, this battle rifle is a fine example of Earth's industrial craftsmanship. Equipped with a 1.25x scope."
+      },
+      "stats": {
+        "hp": 130,
+        "armor": 80,
+        "armorRegen": 1,
+        "moveSpeed": 55,
+        "stringMove": 66,
+        "stringDr": 33
       },
       "skills": {
         "active": {
@@ -3891,6 +4051,14 @@
         "type": "AR",
         "desc": "Built for sustained use with excellent heat dissipation, this assault rifle provides precise accuracy for close-range shots, with a smooth trigger pull and ambidextrous comfort. Equipped with a 1.25x scope and switchable between automatic and burst modes."
       },
+      "stats": {
+        "hp": 130,
+        "armor": 80,
+        "armorRegen": 1,
+        "moveSpeed": 55,
+        "stringMove": 66,
+        "stringDr": 33
+      },
       "skills": {
         "active": {
           "name": "Guardian Star",
@@ -4083,6 +4251,14 @@
         "type": "SG",
         "desc": "A highly reliable and durable semi-automatic featuring ghost ring iron sights for improved accuracy. Equipped with a 1.25x scope."
       },
+      "stats": {
+        "hp": 130,
+        "armor": 90,
+        "armorRegen": 1,
+        "moveSpeed": 57,
+        "stringMove": 66,
+        "stringDr": 33
+      },
       "skills": {
         "active": {
           "name": "Blitz Waltz",
@@ -4274,6 +4450,14 @@
         "name": "Gambit",
         "type": "AR",
         "desc": "This high-performance, weather-resistant assault rifle delivers powerful firepower and unbeatable value. Equipped with a 1.25x scope."
+      },
+      "stats": {
+        "hp": 130,
+        "armor": 85,
+        "armorRegen": 1,
+        "moveSpeed": 55,
+        "stringMove": 66,
+        "stringDr": 33
       },
       "skills": {
         "active": {
@@ -4471,6 +4655,14 @@
         "name": "Surfbreak",
         "type": "SG",
         "desc": "Lever-action shotgun with high reliability and durability. Deals massive damage at close range. Equipped with a 1.25x scope."
+      },
+      "stats": {
+        "hp": 130,
+        "armor": 80,
+        "armorRegen": 1,
+        "moveSpeed": 57,
+        "stringMove": 66,
+        "stringDr": 33
       },
       "skills": {
         "active": {

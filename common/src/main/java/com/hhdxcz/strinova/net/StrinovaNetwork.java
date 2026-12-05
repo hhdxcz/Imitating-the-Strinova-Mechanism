@@ -1279,7 +1279,7 @@ public final class StrinovaNetwork {
             float maxHealth = Math.max(1.0F, player.getMaxHealth());
             float displayHealth = player.getHealth() / maxHealth * 150.0F;
             String weaponName = player.getMainHandItem().isEmpty()
-                    ? "近战"
+                    ? net.minecraft.network.chat.Component.translatable("hud.strinova.weapon.melee").getString()
                     : player.getMainHandItem().getHoverName().getString();
             buf.writeUUID(playerId);
             buf.writeUtf(player.getGameProfile().getName(), 64);
