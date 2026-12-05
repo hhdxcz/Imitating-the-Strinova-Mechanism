@@ -1,5 +1,6 @@
 package com.hhdxcz.strinova.client.hud;
 
+import net.minecraft.network.chat.Component;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -249,14 +250,14 @@ public final class StrinovaHudConfig {
     /** 列的中文名（编辑器显示用）。 */
     public static String scoreboardColumnLabel(String key) {
         return switch (key) {
-            case "name" -> "头像+名字";
-            case "kda" -> "击败/阵亡/助攻";
-            case "ultimate" -> "绝招";
-            case "growth" -> "成长等级";
-            case "weapon" -> "主武器";
-            case "damage" -> "输出分";
-            case "skill" -> "技能分";
-            case "assist" -> "协作分";
+            case "name" -> Component.translatable("config.strinova.scoreboard.component.name").getString();
+            case "kda" -> Component.translatable("config.strinova.scoreboard.component.kda").getString();
+            case "ultimate" -> Component.translatable("config.strinova.scoreboard.component.ultimate").getString();
+            case "growth" -> Component.translatable("config.strinova.scoreboard.component.growth").getString();
+            case "weapon" -> Component.translatable("config.strinova.scoreboard.component.weapon").getString();
+            case "damage" -> Component.translatable("config.strinova.scoreboard.component.damage").getString();
+            case "skill" -> Component.translatable("config.strinova.scoreboard.component.skill").getString();
+            case "assist" -> Component.translatable("config.strinova.scoreboard.component.assist").getString();
             case "ping" -> "PING";
             default -> key;
         };
@@ -309,22 +310,22 @@ public final class StrinovaHudConfig {
     /** 部件的默认中文名（编辑器显示用）。 */
     public static String scoreboardComponentLabel(String key) {
         return switch (key) {
-            case "panel" -> "面板";
-            case "sidebar" -> "左侧竖栏";
-            case "header" -> "列头行";
-            case "name" -> "头像+名字";
-            case "kda" -> "击败/阵亡/助攻";
-            case "ultimate" -> "绝招";
-            case "growth" -> "成长等级";
-            case "weapon" -> "主武器";
-            case "damage" -> "输出分";
-            case "skill" -> "技能分";
-            case "assist" -> "协作分";
+            case "panel" -> Component.translatable("config.strinova.scoreboard.component.panel").getString();
+            case "sidebar" -> Component.translatable("config.strinova.scoreboard.component.sidebar").getString();
+            case "header" -> Component.translatable("config.strinova.scoreboard.component.header").getString();
+            case "name" -> Component.translatable("config.strinova.scoreboard.component.name").getString();
+            case "kda" -> Component.translatable("config.strinova.scoreboard.component.kda").getString();
+            case "ultimate" -> Component.translatable("config.strinova.scoreboard.component.ultimate").getString();
+            case "growth" -> Component.translatable("config.strinova.scoreboard.component.growth").getString();
+            case "weapon" -> Component.translatable("config.strinova.scoreboard.component.weapon").getString();
+            case "damage" -> Component.translatable("config.strinova.scoreboard.component.damage").getString();
+            case "skill" -> Component.translatable("config.strinova.scoreboard.component.skill").getString();
+            case "assist" -> Component.translatable("config.strinova.scoreboard.component.assist").getString();
             case "ping" -> "PING";
-            case "rows" -> "数据行";
-            case "rounds" -> "回合记录带";
-            case "roundAlly" -> "我方回合";
-            case "roundEnemy" -> "敌方回合";
+            case "rows" -> Component.translatable("config.strinova.scoreboard.component.rows").getString();
+            case "rounds" -> Component.translatable("config.strinova.scoreboard.component.rounds").getString();
+            case "roundAlly" -> Component.translatable("config.strinova.scoreboard.component.round_ally").getString();
+            case "roundEnemy" -> Component.translatable("config.strinova.scoreboard.component.round_enemy").getString();
             default -> key;
         };
     }

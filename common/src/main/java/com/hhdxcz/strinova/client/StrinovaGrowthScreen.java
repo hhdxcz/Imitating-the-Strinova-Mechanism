@@ -1022,7 +1022,7 @@ public class StrinovaGrowthScreen extends StrinovaScaledScreen {
             drawWeaponCardIcon(graphics, StrinovaWeaponCatalog.iconName(slot, entry.name()), slot,
                     rx + 5, ry + rowH - iconH - 3, iconW, iconH);
             if (isEquipped && rowH >= 20) {
-                String mark = "当前装配";
+                String mark = StrinovaText.str("config.strinova.growth.equipped");
                 int markW = this.font.width(mark);
                 int markX = rx + panelW - 4 - markW;
                 int markY = ry + rowH - 11;
@@ -1240,7 +1240,7 @@ public class StrinovaGrowthScreen extends StrinovaScaledScreen {
             return;
         }
         // 2) 「觉醒N：」+ 紧跟的圆角描边状态徽章（透明底、1px 描边、文字内边距 4~6px）
-        String label = "觉醒" + (index + 1) + "：";
+        String label = StrinovaText.str("config.strinova.growth.awakening_label", index + 1);
         String statusText = Component.translatable(active
                 ? "config.strinova.growth.activated"
                 : "config.strinova.growth.not_activated").getString();
@@ -1347,7 +1347,7 @@ public class StrinovaGrowthScreen extends StrinovaScaledScreen {
         graphics.fill(x, y, x + 1, y + height, border);
         graphics.fill(x + width - 1, y, x + width, y + height, border);
         int color = enabled ? (hovered ? 0xFF7BE8AC : COLOR_CYAN) : 0x665E6874;
-        String text = "切换激活";
+        String text = StrinovaText.str("config.strinova.growth.toggle_activation");
         int textW = this.font.width(text);
         boolean showText = width >= textW + 14;
         int iconW = 10;
@@ -1700,7 +1700,7 @@ public class StrinovaGrowthScreen extends StrinovaScaledScreen {
         if (name.isEmpty()) {
             name = Component.translatable("hud.strinova.weapon.none").getString();
         }
-        String hint = "点击更换武器";
+        String hint = StrinovaText.str("config.strinova.growth.click_change_weapon");
         int width = Math.max(this.font.width(title), Math.max(this.font.width(name), this.font.width(hint))) + 14;
         int height = LINE_STEP * 3 + 8;
         int x = clamp(mouseX + 10, 4, Math.max(4, this.width - width - 4));
@@ -1714,8 +1714,8 @@ public class StrinovaGrowthScreen extends StrinovaScaledScreen {
 
     /** 「刷新」图标提示：返还点数，重新选择。 */
     private void renderRefreshTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
-        String title = "刷新";
-        String hint = "返还点数，重新选择";
+        String title = StrinovaText.str("config.strinova.growth.refresh");
+        String hint = StrinovaText.str("config.strinova.growth.refund_hint");
         int width = Math.max(this.font.width(title), this.font.width(hint)) + 14;
         int height = LINE_STEP * 2 + 8;
         int x = clamp(mouseX + 10, 4, Math.max(4, this.width - width - 4));
@@ -1729,9 +1729,9 @@ public class StrinovaGrowthScreen extends StrinovaScaledScreen {
     /** 「切换激活」按钮提示：二觉 / 三觉二选一，点击切换激活。 */
     private void renderAwakenToggleTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
         boolean enabled = StrinovaGrowthState.canToggleAwakenings();
-        String title = "切换激活";
-        String hint = "二觉 / 三觉二选一，点击切换激活";
-        String extra = enabled ? "" : "需同时满足二觉与三觉需求";
+        String title = StrinovaText.str("config.strinova.growth.toggle_activation");
+        String hint = StrinovaText.str("config.strinova.growth.awakening_choose_hint");
+        String extra = enabled ? "" : StrinovaText.str("config.strinova.growth.awakening_need_hint");
         int width = Math.max(this.font.width(title),
                 Math.max(this.font.width(hint), this.font.width(extra))) + 14;
         int lines = enabled ? 2 : 3;
@@ -1752,7 +1752,7 @@ public class StrinovaGrowthScreen extends StrinovaScaledScreen {
     private void renderLockedItemTooltip(GuiGraphics graphics, StrinovaGrowthState.UpgradeItem item,
                                          int mouseX, int mouseY) {
         String name = item.text() == null ? "" : item.text();
-        String hint = "本类已选择，点击右上角刷新可重新选择";
+        String hint = StrinovaText.str("config.strinova.growth.category_selected_hint");
         int width = Math.max(this.font.width(name), this.font.width(hint)) + 14;
         int height = LINE_STEP * 2 + 8;
         int x = clamp(mouseX + 10, 4, Math.max(4, this.width - width - 4));

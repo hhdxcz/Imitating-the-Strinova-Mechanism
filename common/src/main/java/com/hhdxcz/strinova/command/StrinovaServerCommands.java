@@ -120,11 +120,11 @@ public final class StrinovaServerCommands {
                     try {
                         ServerPlayer self = ctx.getSource().getPlayerOrException();
                         StrinovaOutlineService.clearOutline(self);
-                        ctx.getSource().sendSuccess(() -> Component.literal("已清除描边"), false);
+                        ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.000").getString()), false);
                         return 1;
                     } catch (Exception e) {
                         StrinovaMod.LOGGER.error("Failed to clear outline (self)", e);
-                        ctx.getSource().sendFailure(Component.literal("执行失败：清除描边时发生错误"));
+                        ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.001").getString()));
                         return 0;
                     }
                 })
@@ -136,11 +136,11 @@ public final class StrinovaServerCommands {
                                 for (ServerPlayer player : players) {
                                     StrinovaOutlineService.clearOutline(player);
                                 }
-                                ctx.getSource().sendSuccess(() -> Component.literal("已清除描边：" + players.size() + " 个玩家"), true);
+                                ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.002").getString() + players.size() + Component.translatable("command.strinova.msg.003").getString()), true);
                                 return players.size();
                             } catch (Exception e) {
                                 StrinovaMod.LOGGER.error("Failed to clear outline (targets)", e);
-                                ctx.getSource().sendFailure(Component.literal("执行失败：清除描边时发生错误"));
+                                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.001").getString()));
                                 return 0;
                             }
                         })));
@@ -151,11 +151,11 @@ public final class StrinovaServerCommands {
                     try {
                         ServerPlayer self = ctx.getSource().getPlayerOrException();
                         StrinovaOutlineService.clearOutline(self);
-                        ctx.getSource().sendSuccess(() -> Component.literal("已清除描边"), false);
+                        ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.000").getString()), false);
                         return 1;
                     } catch (Exception e) {
                         StrinovaMod.LOGGER.error("Failed to clear outline via off (self)", e);
-                        ctx.getSource().sendFailure(Component.literal("执行失败：清除描边时发生错误"));
+                        ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.001").getString()));
                         return 0;
                     }
                 })
@@ -167,11 +167,11 @@ public final class StrinovaServerCommands {
                                 for (ServerPlayer player : players) {
                                     StrinovaOutlineService.clearOutline(player);
                                 }
-                                ctx.getSource().sendSuccess(() -> Component.literal("已清除描边：" + players.size() + " 个玩家"), true);
+                                ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.002").getString() + players.size() + Component.translatable("command.strinova.msg.003").getString()), true);
                                 return players.size();
                             } catch (Exception e) {
                                 StrinovaMod.LOGGER.error("Failed to clear outline via off (targets)", e);
-                                ctx.getSource().sendFailure(Component.literal("执行失败：清除描边时发生错误"));
+                                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.001").getString()));
                                 return 0;
                             }
                         })));
@@ -195,14 +195,14 @@ public final class StrinovaServerCommands {
                         String color = StringArgumentType.getString(ctx, "color");
                         boolean ok = StrinovaOutlineService.setOutline(self, color);
                         if (!ok) {
-                            ctx.getSource().sendFailure(Component.literal("设置失败：无效颜色（仅支持 16 种 ChatFormatting 颜色名，例如 red / blue / dark_purple）"));
+                            ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.004").getString()));
                             return 0;
                         }
-                        ctx.getSource().sendSuccess(() -> Component.literal("已设置描边颜色为 " + color), false);
+                        ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.005").getString() + color), false);
                         return 1;
                     } catch (Exception e) {
                         StrinovaMod.LOGGER.error("Failed to set outline (self)", e);
-                        ctx.getSource().sendFailure(Component.literal("执行失败：设置描边时发生错误"));
+                        ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.006").getString()));
                         return 0;
                     }
                 }));
@@ -232,15 +232,15 @@ public final class StrinovaServerCommands {
                             }
                         }
                         if (ok == 0) {
-                            ctx.getSource().sendFailure(Component.literal("设置失败：无效颜色（仅支持 16 种 ChatFormatting 颜色名，例如 red / blue / dark_purple）"));
+                            ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.004").getString()));
                             return 0;
                         }
                         int finalOk = ok;
-                        ctx.getSource().sendSuccess(() -> Component.literal("已设置描边颜色为 " + color + "：" + finalOk + " 个玩家"), true);
+                        ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.005").getString() + color + "：" + finalOk + Component.translatable("command.strinova.msg.003").getString()), true);
                         return ok;
                     } catch (Exception e) {
                         StrinovaMod.LOGGER.error("Failed to set outline (targets)", e);
-                        ctx.getSource().sendFailure(Component.literal("执行失败：设置描边时发生错误"));
+                        ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.006").getString()));
                         return 0;
                     }
                 }));
@@ -257,7 +257,7 @@ public final class StrinovaServerCommands {
                                         String raw = StringArgumentType.getString(ctx, "block");
                                         ResourceLocation id = resolveBlockId(raw);
                                         if (id == null) {
-                                            ctx.getSource().sendFailure(Component.literal("无效方块标识：" + raw + "（可用命名空间ID、路径ID或中文方块名）"));
+                                            ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.008").getString() + raw + Component.translatable("command.strinova.msg.007").getString()));
                                             return 0;
                                         }
                                         boolean changed = StrinovaWallBlacklist.get(ctx.getSource().getServer()).add(id);
@@ -265,12 +265,12 @@ public final class StrinovaServerCommands {
                                             StrinovaNetwork.broadcastBlacklist(ctx.getSource().getServer());
                                         }
                                         ctx.getSource().sendSuccess(() -> Component.literal(changed
-                                                ? "已加入禁止贴墙名单：" + id
-                                                : "已在禁止贴墙名单中：" + id), true);
+                                                ? Component.translatable("command.strinova.msg.009").getString() + id
+                                                : Component.translatable("command.strinova.msg.010").getString() + id), true);
                                         return changed ? 1 : 0;
                                     } catch (Exception e) {
                                         StrinovaMod.LOGGER.error("Failed to add wall blacklist block", e);
-                                        ctx.getSource().sendFailure(Component.literal("执行失败：添加禁止贴墙方块时发生错误"));
+                                        ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.011").getString()));
                                         return 0;
                                     }
                                 })))
@@ -282,7 +282,7 @@ public final class StrinovaServerCommands {
                                         String raw = StringArgumentType.getString(ctx, "block");
                                         ResourceLocation id = resolveBlockId(raw);
                                         if (id == null) {
-                                            ctx.getSource().sendFailure(Component.literal("无效方块标识：" + raw + "（可用命名空间ID、路径ID或中文方块名）"));
+                                            ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.008").getString() + raw + Component.translatable("command.strinova.msg.007").getString()));
                                             return 0;
                                         }
                                         boolean changed = StrinovaWallBlacklist.get(ctx.getSource().getServer()).remove(id);
@@ -290,12 +290,12 @@ public final class StrinovaServerCommands {
                                             StrinovaNetwork.broadcastBlacklist(ctx.getSource().getServer());
                                         }
                                         ctx.getSource().sendSuccess(() -> Component.literal(changed
-                                                ? "已移除禁止贴墙名单：" + id
-                                                : "不在禁止贴墙名单中：" + id), true);
+                                                ? Component.translatable("command.strinova.msg.012").getString() + id
+                                                : Component.translatable("command.strinova.msg.013").getString() + id), true);
                                         return changed ? 1 : 0;
                                     } catch (Exception e) {
                                         StrinovaMod.LOGGER.error("Failed to remove wall blacklist block", e);
-                                        ctx.getSource().sendFailure(Component.literal("执行失败：移除禁止贴墙方块时发生错误"));
+                                        ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.014").getString()));
                                         return 0;
                                     }
                                 })))
@@ -306,11 +306,11 @@ public final class StrinovaServerCommands {
                                 if (removed > 0) {
                                     StrinovaNetwork.broadcastBlacklist(ctx.getSource().getServer());
                                 }
-                                ctx.getSource().sendSuccess(() -> Component.literal("已清空禁止贴墙名单：" + removed + " 项"), true);
+                                ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.015").getString() + removed + Component.translatable("command.strinova.msg.016").getString()), true);
                                 return removed;
                             } catch (Exception e) {
                                 StrinovaMod.LOGGER.error("Failed to clear wall blacklist", e);
-                                ctx.getSource().sendFailure(Component.literal("执行失败：清空禁止贴墙名单时发生错误"));
+                                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.017").getString()));
                                 return 0;
                             }
                         }))
@@ -319,7 +319,7 @@ public final class StrinovaServerCommands {
                             try {
                                 List<ResourceLocation> list = StrinovaWallBlacklist.get(ctx.getSource().getServer()).list();
                                 if (list.isEmpty()) {
-                                    ctx.getSource().sendSuccess(() -> Component.literal("禁止贴墙名单为空"), false);
+                                    ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.086").getString()), false);
                                     return 0;
                                 }
                                 list.sort(ResourceLocation::compareTo);
@@ -333,14 +333,14 @@ public final class StrinovaServerCommands {
                                     sb.append(list.get(i));
                                 }
                                 if (list.size() > limit) {
-                                    sb.append(" ...（共 ").append(list.size()).append(" 项）");
+                                    sb.append(Component.translatable("command.strinova.msg.018").getString()).append(list.size()).append(Component.translatable("command.strinova.msg.019").getString());
                                 }
                                 String out = sb.toString();
                                 ctx.getSource().sendSuccess(() -> Component.literal(out), false);
                                 return list.size();
                             } catch (Exception e) {
                                 StrinovaMod.LOGGER.error("Failed to list wall blacklist", e);
-                                ctx.getSource().sendFailure(Component.literal("执行失败：查询禁止贴墙名单时发生错误"));
+                                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.020").getString()));
                                 return 0;
                             }
                         }))
@@ -351,16 +351,16 @@ public final class StrinovaServerCommands {
                                         String raw = StringArgumentType.getString(ctx, "code");
                                         List<ResourceLocation> ids = StrinovaWallBlacklist.decodeShareCode(raw);
                                         if (ids == null) {
-                                            ctx.getSource().sendFailure(Component.literal("分享码无效或已损坏，未修改禁止贴墙名单"));
+                                            ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.021").getString()));
                                             return 0;
                                         }
                                         int count = StrinovaWallBlacklist.get(ctx.getSource().getServer()).replace(ids);
                                         StrinovaNetwork.broadcastBlacklist(ctx.getSource().getServer());
-                                        ctx.getSource().sendSuccess(() -> Component.literal("已导入禁止贴墙名单：" + count + " 项"), true);
+                                        ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.022").getString() + count + Component.translatable("command.strinova.msg.016").getString()), true);
                                         return count;
                                     } catch (Exception e) {
                                         StrinovaMod.LOGGER.error("Failed to import wall blacklist", e);
-                                        ctx.getSource().sendFailure(Component.literal("执行失败：导入禁止贴墙名单时发生错误"));
+                                        ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.023").getString()));
                                         return 0;
                                     }
                                 }))));
@@ -371,11 +371,11 @@ public final class StrinovaServerCommands {
                         .executes(ctx -> {
                             try {
                                 double v = StrinovaPaperDamageReduction.get();
-                                ctx.getSource().sendSuccess(() -> Component.literal("当前弦化减伤倍率：" + v), false);
+                                ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.024").getString() + v), false);
                                 return 1;
                             } catch (Exception e) {
                                 StrinovaMod.LOGGER.error("Failed to get paper damage reduction", e);
-                                ctx.getSource().sendFailure(Component.literal("执行失败：查询弦化减伤倍率时发生错误"));
+                                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.025").getString()));
                                 return 0;
                             }
                         }))
@@ -387,11 +387,11 @@ public final class StrinovaServerCommands {
                                 next.paperDamageReduction = raw;
                                 StrinovaCommonConfig.update(next);
                                 double v = StrinovaPaperDamageReduction.get();
-                                ctx.getSource().sendSuccess(() -> Component.literal("已设置弦化减伤倍率为：" + v), true);
+                                ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.026").getString() + v), true);
                                 return 1;
                             } catch (Exception e) {
                                 StrinovaMod.LOGGER.error("Failed to set paper damage reduction", e);
-                                ctx.getSource().sendFailure(Component.literal("执行失败：设置弦化减伤倍率时发生错误"));
+                                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.027").getString()));
                                 return 0;
                             }
                         })));
@@ -403,15 +403,15 @@ public final class StrinovaServerCommands {
                         ServerPlayer self = ctx.getSource().getPlayerOrException();
                         int extra = StrinovaAirJumpSettings.get(ctx.getSource().getServer()).getExtraJumps(self.getUUID());
                         if (extra == StrinovaAirJumpSettings.INFINITE_EXTRA_JUMPS) {
-                            ctx.getSource().sendSuccess(() -> Component.literal("当前段跳次数：无限（额外空中跳：无限）"), false);
+                            ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.028").getString()), false);
                             return 1;
                         }
                         int segments = extra + 1;
-                        ctx.getSource().sendSuccess(() -> Component.literal("当前段跳次数：" + segments + "（额外空中跳：" + extra + "）"), false);
+                        ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.029").getString() + segments + Component.translatable("command.strinova.msg.030").getString() + extra + "）"), false);
                         return 1;
                     } catch (Exception e) {
                         StrinovaMod.LOGGER.error("Failed to get air jump segments", e);
-                        ctx.getSource().sendFailure(Component.literal("执行失败：查询段跳次数时发生错误"));
+                        ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.031").getString()));
                         return 0;
                     }
                 }));
@@ -429,11 +429,11 @@ public final class StrinovaServerCommands {
                                 StrinovaAirJumpSettings.get(server).setExtraJumps(self.getUUID(), extra);
                                 StrinovaAirJumpRuntime.reset(self.getUUID());
                                 StrinovaNetwork.sendAirJumpSync(self, self.getUUID(), extra);
-                                ctx.getSource().sendSuccess(() -> Component.literal("已设置段跳次数为：" + segments), false);
+                                ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.032").getString() + segments), false);
                                 return 1;
                             } catch (Exception e) {
                                 StrinovaMod.LOGGER.error("Failed to set air jump segments (self)", e);
-                                ctx.getSource().sendFailure(Component.literal("执行失败：设置段跳次数时发生错误"));
+                                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.033").getString()));
                                 return 0;
                             }
                         }))
@@ -454,11 +454,11 @@ public final class StrinovaServerCommands {
                                             affected++;
                                         }
                                         int finalAffected = affected;
-                                        ctx.getSource().sendSuccess(() -> Component.literal("已设置段跳次数为：无限（影响 " + finalAffected + " 个玩家）"), true);
+                                        ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.034").getString() + finalAffected + Component.translatable("command.strinova.msg.035").getString()), true);
                                         return affected;
                                     } catch (Exception e) {
                                         StrinovaMod.LOGGER.error("Failed to set air jump segments ALL (targets)", e);
-                                        ctx.getSource().sendFailure(Component.literal("执行失败：设置段跳次数时发生错误"));
+                                        ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.033").getString()));
                                         return 0;
                                     }
                                 }))
@@ -480,11 +480,11 @@ public final class StrinovaServerCommands {
                                             }
                                         }
                                         int finalChanged = changed;
-                                        ctx.getSource().sendSuccess(() -> Component.literal("已设置段跳次数为：" + segments + "（影响 " + finalChanged + " 个玩家）"), true);
+                                        ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.032").getString() + segments + Component.translatable("command.strinova.msg.036").getString() + finalChanged + Component.translatable("command.strinova.msg.035").getString()), true);
                                         return changed;
                                     } catch (Exception e) {
                                         StrinovaMod.LOGGER.error("Failed to set air jump segments (targets)", e);
-                                        ctx.getSource().sendFailure(Component.literal("执行失败：设置段跳次数时发生错误"));
+                                        ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.033").getString()));
                                         return 0;
                                     }
                                 }))));
@@ -501,11 +501,11 @@ public final class StrinovaServerCommands {
                         StrinovaCollisionBoxTuning.setFlyOffset(self.getUUID(), 0.0D, 0.0D, 0.0D);
                         self.refreshDimensions();
                         StrinovaNetwork.broadcastCollisionConfig(ctx.getSource().getServer(), self.getUUID());
-                        ctx.getSource().sendSuccess(() -> Component.literal("已恢复默认位置（同步/飘飞）"), false);
+                        ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.037").getString()), false);
                         return 1;
                     } catch (Exception e) {
                         StrinovaMod.LOGGER.error("Failed to reset collision box offsets (self)", e);
-                        ctx.getSource().sendFailure(Component.literal("执行失败：恢复默认位置时发生错误"));
+                        ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.038").getString()));
                         return 0;
                     }
                 })
@@ -516,11 +516,11 @@ public final class StrinovaServerCommands {
                                 StrinovaCollisionBoxTuning.setSyncOffset(self.getUUID(), 0.0D, 0.0D, 0.0D);
                                 self.refreshDimensions();
                                 StrinovaNetwork.broadcastCollisionConfig(ctx.getSource().getServer(), self.getUUID());
-                                ctx.getSource().sendSuccess(() -> Component.literal("已恢复默认位置（同步）"), false);
+                                ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.039").getString()), false);
                                 return 1;
                             } catch (Exception e) {
                                 StrinovaMod.LOGGER.error("Failed to reset collision box sync offset (self)", e);
-                                ctx.getSource().sendFailure(Component.literal("执行失败：恢复默认位置（同步）时发生错误"));
+                                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.040").getString()));
                                 return 0;
                             }
                         }))
@@ -531,11 +531,11 @@ public final class StrinovaServerCommands {
                                 StrinovaCollisionBoxTuning.setFlyOffset(self.getUUID(), 0.0D, 0.0D, 0.0D);
                                 self.refreshDimensions();
                                 StrinovaNetwork.broadcastCollisionConfig(ctx.getSource().getServer(), self.getUUID());
-                                ctx.getSource().sendSuccess(() -> Component.literal("已恢复默认位置（飘飞）"), false);
+                                ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.041").getString()), false);
                                 return 1;
                             } catch (Exception e) {
                                 StrinovaMod.LOGGER.error("Failed to reset collision box fly offset (self)", e);
-                                ctx.getSource().sendFailure(Component.literal("执行失败：恢复默认位置（飘飞）时发生错误"));
+                                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.042").getString()));
                                 return 0;
                             }
                         })));
@@ -555,14 +555,14 @@ public final class StrinovaServerCommands {
                                                 StrinovaCollisionBoxTuning.Tuning t = StrinovaCollisionBoxTuning.getSync(self.getUUID());
                                                 self.refreshDimensions();
                                                 StrinovaNetwork.broadcastCollisionConfig(ctx.getSource().getServer(), self.getUUID());
-                                                ctx.getSource().sendSuccess(() -> Component.literal("已设置同步碰撞箱位置偏移为：("
+                                                ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.043").getString()
                                                         + String.format(java.util.Locale.ROOT, "%.2f", t.offsetX()) + ", "
                                                         + String.format(java.util.Locale.ROOT, "%.2f", t.offsetY()) + ", "
                                                         + String.format(java.util.Locale.ROOT, "%.2f", t.offsetZ()) + ")"), false);
                                                 return 1;
                                             } catch (Exception e) {
                                                 StrinovaMod.LOGGER.error("Failed to set collision box sync offset (self)", e);
-                                                ctx.getSource().sendFailure(Component.literal("执行失败：设置同步碰撞箱位置偏移时发生错误"));
+                                                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.044").getString()));
                                                 return 0;
                                             }
                                         })))));
@@ -581,14 +581,14 @@ public final class StrinovaServerCommands {
                                 StrinovaCollisionBoxTuning.Tuning t = StrinovaCollisionBoxTuning.getFly(self.getUUID());
                                 self.refreshDimensions();
                                 StrinovaNetwork.broadcastCollisionConfig(ctx.getSource().getServer(), self.getUUID());
-                                ctx.getSource().sendSuccess(() -> Component.literal("已设置飘飞碰撞箱位置偏移为：("
+                                ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.045").getString()
                                         + String.format(java.util.Locale.ROOT, "%.2f", t.offsetX()) + ", "
                                         + String.format(java.util.Locale.ROOT, "%.2f", t.offsetY()) + ", "
                                         + String.format(java.util.Locale.ROOT, "%.2f", t.offsetZ()) + ")"), false);
                                 return 1;
                             } catch (Exception e) {
                                 StrinovaMod.LOGGER.error("Failed to set collision box fly offset (self)", e);
-                                ctx.getSource().sendFailure(Component.literal("执行失败：设置飘飞碰撞箱位置偏移时发生错误"));
+                                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.046").getString()));
                                 return 0;
                             }
                         })));
@@ -604,14 +604,14 @@ public final class StrinovaServerCommands {
                                 StrinovaCollisionBoxTuning.Tuning t = StrinovaCollisionBoxTuning.getFly(self.getUUID());
                                 self.refreshDimensions();
                                 StrinovaNetwork.broadcastCollisionConfig(ctx.getSource().getServer(), self.getUUID());
-                                ctx.getSource().sendSuccess(() -> Component.literal("已设置飘飞碰撞箱位置偏移为：("
+                                ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.045").getString()
                                         + String.format(java.util.Locale.ROOT, "%.2f", t.offsetX()) + ", "
                                         + String.format(java.util.Locale.ROOT, "%.2f", t.offsetY()) + ", "
                                         + String.format(java.util.Locale.ROOT, "%.2f", t.offsetZ()) + ")"), false);
                                 return 1;
                             } catch (Exception e) {
                                 StrinovaMod.LOGGER.error("Failed to set collision box fly offset (self)", e);
-                                ctx.getSource().sendFailure(Component.literal("执行失败：设置飘飞碰撞箱位置偏移时发生错误"));
+                                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.046").getString()));
                                 return 0;
                             }
                         })));
@@ -633,14 +633,14 @@ public final class StrinovaServerCommands {
                                                 StrinovaCollisionBoxTuning.Tuning t = StrinovaCollisionBoxTuning.getSync(self.getUUID());
                                                 self.refreshDimensions();
                                                 StrinovaNetwork.broadcastCollisionConfig(ctx.getSource().getServer(), self.getUUID());
-                                                ctx.getSource().sendSuccess(() -> Component.literal("已设置同步碰撞箱长度增量为：("
+                                                ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.047").getString()
                                                         + String.format(java.util.Locale.ROOT, "%.2f", t.sizeX()) + ", "
                                                         + String.format(java.util.Locale.ROOT, "%.2f", t.sizeY()) + ", "
                                                         + String.format(java.util.Locale.ROOT, "%.2f", t.sizeZ()) + ")"), false);
                                                 return 1;
                                             } catch (Exception e) {
                                                 StrinovaMod.LOGGER.error("Failed to set collision box sync size (self)", e);
-                                                ctx.getSource().sendFailure(Component.literal("执行失败：设置同步碰撞箱长度增量时发生错误"));
+                                                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.048").getString()));
                                                 return 0;
                                             }
                                         })))));
@@ -659,14 +659,14 @@ public final class StrinovaServerCommands {
                                 StrinovaCollisionBoxTuning.Tuning t = StrinovaCollisionBoxTuning.getFly(self.getUUID());
                                 self.refreshDimensions();
                                 StrinovaNetwork.broadcastCollisionConfig(ctx.getSource().getServer(), self.getUUID());
-                                ctx.getSource().sendSuccess(() -> Component.literal("已设置飘飞碰撞箱长度增量为：("
+                                ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.049").getString()
                                         + String.format(java.util.Locale.ROOT, "%.2f", t.sizeX()) + ", "
                                         + String.format(java.util.Locale.ROOT, "%.2f", t.sizeY()) + ", "
                                         + String.format(java.util.Locale.ROOT, "%.2f", t.sizeZ()) + ")"), false);
                                 return 1;
                             } catch (Exception e) {
                                 StrinovaMod.LOGGER.error("Failed to set collision box fly size (self)", e);
-                                ctx.getSource().sendFailure(Component.literal("执行失败：设置飘飞碰撞箱长度增量时发生错误"));
+                                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.050").getString()));
                                 return 0;
                             }
                         })));
@@ -682,14 +682,14 @@ public final class StrinovaServerCommands {
                                 StrinovaCollisionBoxTuning.Tuning t = StrinovaCollisionBoxTuning.getFly(self.getUUID());
                                 self.refreshDimensions();
                                 StrinovaNetwork.broadcastCollisionConfig(ctx.getSource().getServer(), self.getUUID());
-                                ctx.getSource().sendSuccess(() -> Component.literal("已设置飘飞碰撞箱长度增量为：("
+                                ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.049").getString()
                                         + String.format(java.util.Locale.ROOT, "%.2f", t.sizeX()) + ", "
                                         + String.format(java.util.Locale.ROOT, "%.2f", t.sizeY()) + ", "
                                         + String.format(java.util.Locale.ROOT, "%.2f", t.sizeZ()) + ")"), false);
                                 return 1;
                             } catch (Exception e) {
                                 StrinovaMod.LOGGER.error("Failed to set collision box fly size (self)", e);
-                                ctx.getSource().sendFailure(Component.literal("执行失败：设置飘飞碰撞箱长度增量时发生错误"));
+                                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.050").getString()));
                                 return 0;
                             }
                         })));
@@ -710,27 +710,27 @@ public final class StrinovaServerCommands {
                             int breakSeconds = com.hhdxcz.strinova.config.StrinovaCommonConfig.getMatchBreakSeconds();
                             int targetWins = com.hhdxcz.strinova.config.StrinovaCommonConfig.getMatchTargetWins();
                             int half = com.hhdxcz.strinova.config.StrinovaCommonConfig.getMatchRoundsPerHalf();
-                            ctx.getSource().sendSuccess(() -> Component.literal("对局已开始：选角 " + select + " 秒 → 预备 "
-                                    + prep + " 秒 → 战斗 " + combat + " 秒 → 休整 " + breakSeconds
-                                    + " 秒；先赢 " + targetWins + " 回合，半场 " + half + " 回合换边"), true);
+                            ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.051").getString() + select + Component.translatable("command.strinova.msg.052").getString()
+                                    + prep + Component.translatable("command.strinova.msg.054").getString() + combat + Component.translatable("command.strinova.msg.053").getString() + breakSeconds
+                                    + Component.translatable("command.strinova.msg.056").getString() + targetWins + Component.translatable("command.strinova.msg.055").getString() + half + Component.translatable("command.strinova.msg.057").getString()), true);
                             return 1;
                         }))
                         .then(Commands.literal("stop").executes(ctx -> {
                             StrinovaMatchManager.stop(ctx.getSource().getServer());
                             StrinovaNetwork.forceBroadcastMatchState(ctx.getSource().getServer());
-                            ctx.getSource().sendSuccess(() -> Component.literal("对局已结束"), true);
+                            ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.058").getString()), true);
                             return 1;
                         }))
                         .then(Commands.literal("status").executes(ctx -> {
                             boolean active = StrinovaMatchManager.isActive();
                             String message = active
-                                    ? "对局进行中：第 " + StrinovaMatchManager.round() + " 回合（阶段 "
+                                    ? Component.translatable("command.strinova.msg.059").getString() + StrinovaMatchManager.round() + Component.translatable("command.strinova.msg.060").getString()
                                             + StrinovaMatchManager.phase().name().toLowerCase(java.util.Locale.ROOT)
-                                            + "），比分 " + StrinovaMatchManager.alliesScore()
+                                            + Component.translatable("command.strinova.msg.061").getString() + StrinovaMatchManager.alliesScore()
                                             + ":" + StrinovaMatchManager.enemiesScore()
-                                            + "，当前阶段剩余 " + StrinovaMatchManager.secondsLeft() + " 秒"
-                                            + "，进攻方：" + (StrinovaMatchManager.alliesAttacking() ? "我方" : "敌方")
-                                    : "当前没有进行中的对局（/strinova match start 开始）";
+                                            + Component.translatable("command.strinova.msg.062").getString() + StrinovaMatchManager.secondsLeft() + Component.translatable("command.strinova.msg.063").getString()
+                                            + Component.translatable("command.strinova.msg.064").getString() + (StrinovaMatchManager.alliesAttacking() ? Component.translatable("command.strinova.msg.065").getString() : Component.translatable("command.strinova.msg.066").getString())
+                                    : Component.translatable("command.strinova.msg.067").getString();
                             ctx.getSource().sendSuccess(() -> Component.literal(message), false);
                             return 1;
                         }))
@@ -738,7 +738,7 @@ public final class StrinovaServerCommands {
                             // 调试：让当前阶段立即结束（下一秒进入下一阶段）
                             StrinovaMatchManager.skipPhase();
                             StrinovaNetwork.forceBroadcastMatchState(ctx.getSource().getServer());
-                            ctx.getSource().sendSuccess(() -> Component.literal("已跳过当前阶段"), true);
+                            ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.068").getString()), true);
                             return 1;
                         }))
                         .then(Commands.literal("spawn")
@@ -751,7 +751,7 @@ public final class StrinovaServerCommands {
                                     StrinovaMatchManager.clearSpawn(false);
                                     StrinovaMatchManager.clearRoleSpawn(true);
                                     StrinovaMatchManager.clearRoleSpawn(false);
-                                    ctx.getSource().sendSuccess(() -> Component.literal("已清除全部出生点"), true);
+                                    ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.069").getString()), true);
                                     return 1;
                                 })))
                         .then(Commands.literal("site")
@@ -765,13 +765,13 @@ public final class StrinovaServerCommands {
                                                 .executes(ctx -> removeMatchSite(ctx))))
                                 .then(Commands.literal("list").executes(ctx -> {
                                     var names = StrinovaMatchManager.bombSiteNames();
-                                    ctx.getSource().sendSuccess(() -> Component.literal("包点（" + names.size() + "）："
-                                            + (names.isEmpty() ? "无" : String.join(", ", names))), false);
+                                    ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.070").getString() + names.size() + "）："
+                                            + (names.isEmpty() ? Component.translatable("command.strinova.msg.071").getString() : String.join(", ", names))), false);
                                     return 1;
                                 }))
                                 .then(Commands.literal("clear").executes(ctx -> {
                                     StrinovaMatchManager.clearBombSites();
-                                    ctx.getSource().sendSuccess(() -> Component.literal("已清空全部包点"), true);
+                                    ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.072").getString()), true);
                                     return 1;
                                 }))))
                 .then(Commands.literal("enable").requires(src -> src.hasPermission(2)).executes(ctx -> {
@@ -795,12 +795,12 @@ public final class StrinovaServerCommands {
         try {
             ServerPlayer player = ctx.getSource().getPlayerOrException();
             StrinovaMatchManager.setRoleSpawn(player, attacker);
-            ctx.getSource().sendSuccess(() -> Component.literal("已设置" + (attacker ? "进攻方" : "防守方")
-                    + "出生点：" + String.format(java.util.Locale.ROOT, "%.1f %.1f %.1f",
+            ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.073").getString() + (attacker ? Component.translatable("command.strinova.msg.074").getString() : Component.translatable("command.strinova.msg.075").getString())
+                    + Component.translatable("command.strinova.msg.076").getString() + String.format(java.util.Locale.ROOT, "%.1f %.1f %.1f",
                     player.getX(), player.getY(), player.getZ())), true);
             return 1;
         } catch (Exception exception) {
-            ctx.getSource().sendFailure(Component.literal("只有玩家可以设置出生点"));
+            ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.077").getString()));
             return 0;
         }
     }
@@ -812,14 +812,14 @@ public final class StrinovaServerCommands {
             ServerPlayer player = ctx.getSource().getPlayerOrException();
             String name = StringArgumentType.getString(ctx, "name");
             if (!StrinovaMatchManager.addBombSite(name, player, radius)) {
-                ctx.getSource().sendFailure(Component.literal("添加包点失败"));
+                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.078").getString()));
                 return 0;
             }
-            ctx.getSource().sendSuccess(() -> Component.literal("已添加包点 " + name + "（半径 "
+            ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.079").getString() + name + Component.translatable("command.strinova.msg.080").getString()
                     + String.format(java.util.Locale.ROOT, "%.1f", radius) + "）"), true);
             return 1;
         } catch (Exception exception) {
-            ctx.getSource().sendFailure(Component.literal("只有玩家可以添加包点"));
+            ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.081").getString()));
             return 0;
         }
     }
@@ -828,10 +828,10 @@ public final class StrinovaServerCommands {
     private static int removeMatchSite(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx) {
         String name = StringArgumentType.getString(ctx, "name");
         if (StrinovaMatchManager.removeBombSite(name)) {
-            ctx.getSource().sendSuccess(() -> Component.literal("已删除包点 " + name), true);
+            ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.082").getString() + name), true);
             return 1;
         }
-        ctx.getSource().sendFailure(Component.literal("没有找到包点 " + name));
+        ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.083").getString() + name));
         return 0;
     }
 
@@ -840,15 +840,15 @@ public final class StrinovaServerCommands {
         try {
             ServerPlayer player = ctx.getSource().getPlayerOrException();
             if (!StrinovaMatchManager.setSpawn(player, ally)) {
-                ctx.getSource().sendFailure(Component.literal("设置出生点失败"));
+                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.084").getString()));
                 return 0;
             }
-            ctx.getSource().sendSuccess(() -> Component.literal("已设置" + (ally ? "我方" : "敌方")
-                    + "出生点：" + String.format(java.util.Locale.ROOT, "%.1f %.1f %.1f",
+            ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.073").getString() + (ally ? Component.translatable("command.strinova.msg.065").getString() : Component.translatable("command.strinova.msg.066").getString())
+                    + Component.translatable("command.strinova.msg.076").getString() + String.format(java.util.Locale.ROOT, "%.1f %.1f %.1f",
                     player.getX(), player.getY(), player.getZ())), true);
             return 1;
         } catch (Exception exception) {
-            ctx.getSource().sendFailure(Component.literal("只有玩家可以设置出生点"));
+            ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.077").getString()));
             return 0;
         }
     }
@@ -859,14 +859,14 @@ public final class StrinovaServerCommands {
             ServerPlayer self = ctx.getSource().getPlayerOrException();
             boolean ok = StrinovaOutlineService.setOutline(self, color);
             if (!ok) {
-                ctx.getSource().sendFailure(Component.literal("设置失败：无效颜色"));
+                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.085").getString()));
                 return 0;
             }
-            ctx.getSource().sendSuccess(() -> Component.literal("已设置描边颜色为 " + zh + "（" + color + "）"), false);
+            ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.005").getString() + zh + "（" + color + "）"), false);
             return 1;
         } catch (Exception e) {
             StrinovaMod.LOGGER.error("Failed to set outline (self)", e);
-            ctx.getSource().sendFailure(Component.literal("执行失败：设置描边时发生错误"));
+            ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.006").getString()));
             return 0;
         }
     }
@@ -882,15 +882,15 @@ public final class StrinovaServerCommands {
                 }
             }
             if (ok == 0) {
-                ctx.getSource().sendFailure(Component.literal("设置失败：无效颜色"));
+                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.085").getString()));
                 return 0;
             }
             int finalOk = ok;
-            ctx.getSource().sendSuccess(() -> Component.literal("已设置描边颜色为 " + zh + "（" + color + "）：" + finalOk + " 个玩家"), true);
+            ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.005").getString() + zh + "（" + color + "）：" + finalOk + Component.translatable("command.strinova.msg.003").getString()), true);
             return ok;
         } catch (Exception e) {
             StrinovaMod.LOGGER.error("Failed to set outline (targets)", e);
-            ctx.getSource().sendFailure(Component.literal("执行失败：设置描边时发生错误"));
+            ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.006").getString()));
             return 0;
         }
     }

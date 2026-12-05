@@ -30,7 +30,13 @@ public final class StrinovaAmmoWidget implements StrinovaHudWidget {
     private static final int HEIGHT = ICON_H + 4 * SLOT_STEP + 3;
     private static final int AMMO_BLUE = 0xFF6FB6FF;
 
-    private static final String[] DEFAULT_SLOT_NAMES = {"主武器", "副武器", "近战", "战术道具", "战术道具"};
+    private static final String[] DEFAULT_SLOT_NAMES = {
+            com.hhdxcz.strinova.client.StrinovaText.str("config.strinova.ammo.slot.primary"),
+            com.hhdxcz.strinova.client.StrinovaText.str("config.strinova.ammo.slot.secondary"),
+            com.hhdxcz.strinova.client.StrinovaText.str("config.strinova.ammo.slot.melee"),
+            com.hhdxcz.strinova.client.StrinovaText.str("config.strinova.ammo.slot.tactical"),
+            com.hhdxcz.strinova.client.StrinovaText.str("config.strinova.ammo.slot.tactical")
+    };
 
     @Override
     public StrinovaHudLayout.Element element() {
@@ -183,7 +189,8 @@ public final class StrinovaAmmoWidget implements StrinovaHudWidget {
         // 武器名：主武器/副武器/刀写在灰框左下角；投掷物写在自己贴图的正下方（按贴图实际中心对齐）
         String selectedName = names[selected];
         if (selectedName == null || selectedName.isEmpty()) {
-            selectedName = mock ? DEFAULT_SLOT_NAMES[selected] : "未装备";
+            selectedName = mock ? DEFAULT_SLOT_NAMES[selected]
+                    : com.hhdxcz.strinova.client.StrinovaText.str("config.strinova.ammo.unarmed");
         }
         if (throwableName) {
             int nameX = selectedIconLeft + selectedIconW / 2 - painter.textWidth(selectedName) / 2;
