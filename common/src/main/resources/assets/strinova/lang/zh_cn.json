@@ -198,6 +198,8 @@
   "config.strinova.feedback.endpoint_field": "Formspree 表单地址",
   "config.strinova.feedback.endpoint_hint": "https://formspree.io/f/xxxxxxxx",
   "config.strinova.feedback.endpoint_example": "例：https://formspree.io/f/xxxxxxxx（在 formspree.io 创建表单后获得）",
+  "config.strinova.feedback.endpoint_default_hint": "留空 = 使用内置默认地址（模组作者的表单）；填自己的表单地址可改为发到你的后台",
+  "config.strinova.feedback.default_used": "已恢复内置默认地址",
   "config.strinova.feedback.save": "保存",
   "config.strinova.feedback.saved": "已保存",
   "config.strinova.feedback.saved_invalid": "已保存，但地址无效（需 https:// 开头）",

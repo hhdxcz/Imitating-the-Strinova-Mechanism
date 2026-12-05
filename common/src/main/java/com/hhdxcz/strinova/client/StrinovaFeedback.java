@@ -32,6 +32,9 @@ import java.util.Map;
  */
 public final class StrinovaFeedback {
 
+    /** 内置默认 Formspree 表单地址（可在设置页/配置里覆盖）。 */
+    public static final String DEFAULT_ENDPOINT = "https://formspree.io/f/xbgyjjnz";
+
     private static final Gson GSON = new GsonBuilder().create();
     private static final int CONNECT_TIMEOUT_MS = 10_000;
     private static final int READ_TIMEOUT_MS = 15_000;
@@ -63,6 +66,15 @@ public final class StrinovaFeedback {
         if (minecraft != null) {
             minecraft.setScreen(new StrinovaFeedbackScreen(parent));
         }
+    }
+
+    /** 当前生效的 Formspree 地址：配置里填了就用配置的，否则用内置默认地址。 */
+    public static String effectiveEndpoint() {
+        String configured = StrinovaHudConfig.get().feedbackFormspreeUrl;
+        if (configured != null && !configured.isBlank()) {
+            return configured.trim();
+        }
+        return DEFAULT_ENDPOINT;
     }
 
     /** Formspree 地址是否可用（只接受 https，避免明文提交）。 */

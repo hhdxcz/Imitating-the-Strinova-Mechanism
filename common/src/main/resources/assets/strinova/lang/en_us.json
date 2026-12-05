@@ -198,6 +198,8 @@
   "config.strinova.feedback.endpoint_field": "Formspree endpoint",
   "config.strinova.feedback.endpoint_hint": "https://formspree.io/f/xxxxxxxx",
   "config.strinova.feedback.endpoint_example": "e.g. https://formspree.io/f/xxxxxxxx (from your Formspree form)",
+  "config.strinova.feedback.endpoint_default_hint": "Leave empty = built-in default (mod author's form); use your own to receive reports in your dashboard",
+  "config.strinova.feedback.default_used": "Restored built-in default endpoint",
   "config.strinova.feedback.save": "Save",
   "config.strinova.feedback.saved": "Saved",
   "config.strinova.feedback.saved_invalid": "Saved, but the URL looks invalid (must start with https://)",

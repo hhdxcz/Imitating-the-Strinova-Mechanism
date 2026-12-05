@@ -181,7 +181,7 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
         int endpointWidth = this.panelRight - 24 - 110 - 8 - (this.panelLeft + 24);
         this.endpointBox = this.addBox(this.panelLeft + 24, this.contentTop + 16,
                 endpointWidth, 300, Component.translatable("config.strinova.feedback.endpoint_hint"));
-        this.endpointBox.setValue(StrinovaHudConfig.get().feedbackFormspreeUrl);
+        this.endpointBox.setValue(StrinovaFeedback.effectiveEndpoint());
         this.saveEndpointButton = this.addButton(this.panelRight - 24 - 110, this.contentTop + 16, 110,
                 Component.translatable("config.strinova.feedback.save"), this::saveEndpoint);
         this.toggleInfoButton = this.addButton(this.panelLeft + 24, this.contentTop + 64, 230,
@@ -223,7 +223,7 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
             }
         }
         if (newTab == 2) {
-            this.endpointBox.setValue(StrinovaHudConfig.get().feedbackFormspreeUrl);
+            this.endpointBox.setValue(StrinovaFeedback.effectiveEndpoint());
             this.settingsStatus = "";
         }
         this.tab = newTab;
@@ -466,6 +466,8 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
                 x, this.contentTop + 2, COLOR_WHITE, false);
         graphics.drawString(this.font, Component.translatable("config.strinova.feedback.endpoint_example").getString(),
                 x, this.contentTop + 42, COLOR_MUTED, false);
+        graphics.drawString(this.font, Component.translatable("config.strinova.feedback.endpoint_default_hint").getString(),
+                x, this.contentTop + 54, 0x8A8A8A, false);
 
         // 说明
         int y = this.contentTop + 100;
@@ -529,7 +531,8 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
             return;
         }
         StrinovaHudConfig config = StrinovaHudConfig.get();
-        if (!StrinovaFeedback.isValidEndpoint(config.feedbackFormspreeUrl)) {
+        String endpoint = StrinovaFeedback.effectiveEndpoint();
+        if (!StrinovaFeedback.isValidEndpoint(endpoint)) {
             this.switchTab(2);
             this.settingsStatus = Component.translatable("config.strinova.feedback.need_endpoint").getString();
             this.settingsStatusColor = COLOR_ERR;
@@ -563,7 +566,7 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
         }
         this.submitStatus = Component.translatable("config.strinova.feedback.submitting").getString();
         this.submitStatusColor = COLOR_WARN;
-        StrinovaFeedback.submitAsync(record, config.feedbackFormspreeUrl, config.feedbackIncludeSystemInfo,
+        StrinovaFeedback.submitAsync(record, endpoint, config.feedbackIncludeSystemInfo,
                 (success, detail) -> {
                     this.submitting = false;
                     if (this.submitButton != null) {
@@ -704,7 +707,8 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
             return;
         }
         StrinovaHudConfig config = StrinovaHudConfig.get();
-        if (!StrinovaFeedback.isValidEndpoint(config.feedbackFormspreeUrl)) {
+        String endpoint = StrinovaFeedback.effectiveEndpoint();
+        if (!StrinovaFeedback.isValidEndpoint(endpoint)) {
             this.switchTab(2);
             this.settingsStatus = Component.translatable("config.strinova.feedback.need_endpoint").getString();
             this.settingsStatusColor = COLOR_ERR;
@@ -715,7 +719,7 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
         this.recordStatus = Component.translatable("config.strinova.feedback.resubmitting").getString();
         this.recordStatusColor = COLOR_WARN;
         this.refreshRecords();
-        StrinovaFeedback.submitAsync(record, config.feedbackFormspreeUrl, config.feedbackIncludeSystemInfo,
+        StrinovaFeedback.submitAsync(record, endpoint, config.feedbackIncludeSystemInfo,
                 (success, detail) -> {
                     this.submitting = false;
                     record.success = success;
@@ -764,9 +768,14 @@ public class StrinovaFeedbackScreen extends StrinovaScaledScreen {
 
     private void saveEndpoint() {
         StrinovaHudConfig config = StrinovaHudConfig.get();
-        config.feedbackFormspreeUrl = this.endpointBox.getValue().trim();
+        String value = this.endpointBox.getValue().trim();
+        config.feedbackFormspreeUrl = value;
         config.save();
-        if (StrinovaFeedback.isValidEndpoint(config.feedbackFormspreeUrl)) {
+        if (value.isBlank()) {
+            this.settingsStatus = Component.translatable("config.strinova.feedback.default_used").getString();
+            this.settingsStatusColor = COLOR_OK;
+            this.endpointBox.setValue(StrinovaFeedback.DEFAULT_ENDPOINT);
+        } else if (StrinovaFeedback.isValidEndpoint(value)) {
             this.settingsStatus = Component.translatable("config.strinova.feedback.saved").getString();
             this.settingsStatusColor = COLOR_OK;
         } else {

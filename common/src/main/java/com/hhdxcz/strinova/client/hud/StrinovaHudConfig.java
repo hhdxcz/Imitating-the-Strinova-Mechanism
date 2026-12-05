@@ -180,7 +180,7 @@ public final class StrinovaHudConfig {
     public java.util.List<String> announcementUrls;
 
     // ==================== Bug 反馈（Formspree） ====================
-    /** Formspree 表单地址（https://formspree.io/f/xxxxxxxx；空 = 未配置）。 */
+    /** Formspree 表单地址（留空 = 使用内置默认地址；填 https://formspree.io/f/xxxxxxxx 则发到指定表单）。 */
     public String feedbackFormspreeUrl = "";
     /** 提交反馈时是否自动附带系统信息（版本/系统/玩家名等，默认附带）。 */
     public boolean feedbackIncludeSystemInfo = true;
