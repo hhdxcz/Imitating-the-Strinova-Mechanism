@@ -744,10 +744,34 @@ public final class StrinovaServerCommands {
                         .then(Commands.literal("spawn")
                                 .then(Commands.literal("ally").executes(ctx -> setMatchSpawn(ctx, true)))
                                 .then(Commands.literal("enemy").executes(ctx -> setMatchSpawn(ctx, false)))
+                                .then(Commands.literal("attack").executes(ctx -> setMatchRoleSpawn(ctx, true)))
+                                .then(Commands.literal("defend").executes(ctx -> setMatchRoleSpawn(ctx, false)))
                                 .then(Commands.literal("clear").executes(ctx -> {
                                     StrinovaMatchManager.clearSpawn(true);
                                     StrinovaMatchManager.clearSpawn(false);
-                                    ctx.getSource().sendSuccess(() -> Component.literal("已清除双方出生点"), true);
+                                    StrinovaMatchManager.clearRoleSpawn(true);
+                                    StrinovaMatchManager.clearRoleSpawn(false);
+                                    ctx.getSource().sendSuccess(() -> Component.literal("已清除全部出生点"), true);
+                                    return 1;
+                                })))
+                        .then(Commands.literal("site")
+                                .then(Commands.literal("add")
+                                        .then(Commands.argument("name", StringArgumentType.word())
+                                                .executes(ctx -> addMatchSite(ctx, 6.0D))
+                                                .then(Commands.argument("radius", DoubleArgumentType.doubleArg(1.0D, 32.0D))
+                                                        .executes(ctx -> addMatchSite(ctx, DoubleArgumentType.getDouble(ctx, "radius"))))))
+                                .then(Commands.literal("remove")
+                                        .then(Commands.argument("name", StringArgumentType.word())
+                                                .executes(ctx -> removeMatchSite(ctx))))
+                                .then(Commands.literal("list").executes(ctx -> {
+                                    var names = StrinovaMatchManager.bombSiteNames();
+                                    ctx.getSource().sendSuccess(() -> Component.literal("包点（" + names.size() + "）："
+                                            + (names.isEmpty() ? "无" : String.join(", ", names))), false);
+                                    return 1;
+                                }))
+                                .then(Commands.literal("clear").executes(ctx -> {
+                                    StrinovaMatchManager.clearBombSites();
+                                    ctx.getSource().sendSuccess(() -> Component.literal("已清空全部包点"), true);
                                     return 1;
                                 }))))
                 .then(Commands.literal("enable").requires(src -> src.hasPermission(2)).executes(ctx -> {
@@ -763,6 +787,52 @@ public final class StrinovaServerCommands {
                     ctx.getSource().sendSuccess(() -> Component.literal("Strinova mod disabled"), true);
                     return 1;
                 })));
+    }
+
+    // 设置进攻/防守方出生点（/strinova match spawn attack|defend）
+    private static int setMatchRoleSpawn(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx,
+                                         boolean attacker) {
+        try {
+            ServerPlayer player = ctx.getSource().getPlayerOrException();
+            StrinovaMatchManager.setRoleSpawn(player, attacker);
+            ctx.getSource().sendSuccess(() -> Component.literal("已设置" + (attacker ? "进攻方" : "防守方")
+                    + "出生点：" + String.format(java.util.Locale.ROOT, "%.1f %.1f %.1f",
+                    player.getX(), player.getY(), player.getZ())), true);
+            return 1;
+        } catch (Exception exception) {
+            ctx.getSource().sendFailure(Component.literal("只有玩家可以设置出生点"));
+            return 0;
+        }
+    }
+
+    // 添加包点（/strinova match site add <name> [radius]）
+    private static int addMatchSite(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx,
+                                    double radius) {
+        try {
+            ServerPlayer player = ctx.getSource().getPlayerOrException();
+            String name = StringArgumentType.getString(ctx, "name");
+            if (!StrinovaMatchManager.addBombSite(name, player, radius)) {
+                ctx.getSource().sendFailure(Component.literal("添加包点失败"));
+                return 0;
+            }
+            ctx.getSource().sendSuccess(() -> Component.literal("已添加包点 " + name + "（半径 "
+                    + String.format(java.util.Locale.ROOT, "%.1f", radius) + "）"), true);
+            return 1;
+        } catch (Exception exception) {
+            ctx.getSource().sendFailure(Component.literal("只有玩家可以添加包点"));
+            return 0;
+        }
+    }
+
+    // 删除包点（/strinova match site remove <name>）
+    private static int removeMatchSite(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx) {
+        String name = StringArgumentType.getString(ctx, "name");
+        if (StrinovaMatchManager.removeBombSite(name)) {
+            ctx.getSource().sendSuccess(() -> Component.literal("已删除包点 " + name), true);
+            return 1;
+        }
+        ctx.getSource().sendFailure(Component.literal("没有找到包点 " + name));
+        return 0;
     }
 
     // 设置对局出生点（/strinova match spawn ally|enemy）：把当前玩家坐标存为对应队伍出生点

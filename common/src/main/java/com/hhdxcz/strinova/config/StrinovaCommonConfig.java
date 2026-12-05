@@ -131,6 +131,21 @@ public final class StrinovaCommonConfig {
         return data.matchSingleLife;
     }
 
+    /** 炸弹引爆倒计时（秒）。 */
+    public static synchronized int getMatchBombSeconds() {
+        return data.matchBombSeconds;
+    }
+
+    /** 下包所需秒数。 */
+    public static synchronized int getMatchPlantSeconds() {
+        return data.matchPlantSeconds;
+    }
+
+    /** 拆包所需秒数。 */
+    public static synchronized int getMatchDefuseSeconds() {
+        return data.matchDefuseSeconds;
+    }
+
     // 获取默认的同步碰撞箱偏移/尺寸参数
     public static synchronized StrinovaCollisionBoxTuning.Tuning getDefaultSyncTuning() {
         return new StrinovaCollisionBoxTuning.Tuning(
@@ -238,6 +253,9 @@ public final class StrinovaCommonConfig {
         out.matchBreakSeconds = clampInt(out.matchBreakSeconds, 1, 120);
         out.matchEndSeconds = clampInt(out.matchEndSeconds, 3, 120);
         out.matchMaxPlayers = clampInt(out.matchMaxPlayers, 2, 64);
+        out.matchBombSeconds = clampInt(out.matchBombSeconds, 5, 300);
+        out.matchPlantSeconds = clampInt(out.matchPlantSeconds, 1, 10);
+        out.matchDefuseSeconds = clampInt(out.matchDefuseSeconds, 1, 20);
         return out;
     }
 
@@ -338,6 +356,12 @@ public final class StrinovaCommonConfig {
         public int matchMaxPlayers = 10;
         /** 单局生命：阵亡后转观战，等下一回合复活。 */
         public boolean matchSingleLife = true;
+        /** 炸弹引爆倒计时（秒）。 */
+        public int matchBombSeconds = 40;
+        /** 下包所需秒数。 */
+        public int matchPlantSeconds = 3;
+        /** 拆包所需秒数。 */
+        public int matchDefuseSeconds = 5;
         public boolean taczForceFirstPerson = true;
         public boolean taczExitStatesOnAction = true;
         public boolean thirdPersonCompatBypass = true;
@@ -378,6 +402,9 @@ public final class StrinovaCommonConfig {
             out.matchEndSeconds = this.matchEndSeconds;
             out.matchMaxPlayers = this.matchMaxPlayers;
             out.matchSingleLife = this.matchSingleLife;
+            out.matchBombSeconds = this.matchBombSeconds;
+            out.matchPlantSeconds = this.matchPlantSeconds;
+            out.matchDefuseSeconds = this.matchDefuseSeconds;
             out.taczForceFirstPerson = this.taczForceFirstPerson;
             out.taczExitStatesOnAction = this.taczExitStatesOnAction;
             out.thirdPersonCompatBypass = this.thirdPersonCompatBypass;

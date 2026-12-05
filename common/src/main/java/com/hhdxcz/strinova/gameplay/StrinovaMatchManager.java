@@ -7,6 +7,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -112,9 +118,33 @@ public final class StrinovaMatchManager {
     private static volatile SpawnPoint allySpawn;
     /** 敌方队伍出生点（/strinova match spawn enemy 设置）。 */
     private static volatile SpawnPoint enemySpawn;
+    /** 进攻方出生点（/strinova match spawn attack 设置，中场换边后仍按进攻方使用）。 */
+    private static volatile SpawnPoint attackSpawn;
+    /** 防守方出生点（/strinova match spawn defend 设置）。 */
+    private static volatile SpawnPoint defendSpawn;
+
+    /** 可安放炸弹的包点。 */
+    private static final List<BombSite> BOMB_SITES = new CopyOnWriteArrayList<>();
+    /** 自定义炸弹物品的 NBT 标记。 */
+    private static final String BOMB_TAG = "strinova_bomb";
+    /** 已安放炸弹：坐标/维度/实体/倒计时。 */
+    private static volatile boolean bombPlanted;
+    private static volatile ResourceKey<Level> bombDimension;
+    private static volatile Vec3 bombPosition;
+    private static volatile UUID bombEntityId;
+    private static volatile int bombSecondsLeft;
+    /** 正在下包/拆包的玩家与已进行秒数。 */
+    private static volatile UUID plantingPlayer;
+    private static volatile int plantingSeconds;
+    private static volatile UUID defusingPlayer;
+    private static volatile int defusingSeconds;
 
     /** 一个队伍出生点（维度 + 坐标 + 朝向）。 */
     public record SpawnPoint(ResourceKey<Level> dimension, Vec3 position, float yaw, float pitch) {
+    }
+
+    /** 一个可下包的包点（名字 + 维度 + 圆心 + 半径）。 */
+    public record BombSite(String name, ResourceKey<Level> dimension, Vec3 center, double radius) {
     }
 
     private StrinovaMatchManager() {
@@ -202,6 +232,8 @@ public final class StrinovaMatchManager {
                 player.removeTag("strinova$death_recorded");
             }
         }
+        clearBomb(server);
+        removeBombItemsFromOnline(server);
         ELIMINATED.clear();
         ORIGINAL_GAME_MODES.clear();
         active = false;
@@ -252,9 +284,19 @@ public final class StrinovaMatchManager {
             }
             return;
         }
-        // 战斗阶段：灭队判定优先
-        if (phase == Phase.COMBAT && checkTeamWipe(server)) {
-            return;
+        // 战斗阶段：已下包时只走炸弹倒计时；未下包时才判灭队/走战斗超时
+        if (phase == Phase.COMBAT) {
+            if (bombPlanted) {
+                tickBomb(server);
+                return;
+            }
+            if (checkTeamWipe(server)) {
+                return;
+            }
+            tickPlantProgress(server);
+            if (bombPlanted) {
+                return;
+            }
         }
 
         int remaining = phaseSecondsLeft - 1;
@@ -303,9 +345,10 @@ public final class StrinovaMatchManager {
         phaseSecondsLeft = StrinovaCommonConfig.getMatchSelectSeconds();
     }
 
-    /** 回合开始前重置：清阵亡标记、恢复游戏模式、满血满饱食、回满护甲并传送到出生点。 */
+    /** 回合开始前重置：清阵亡/炸弹标记、恢复游戏模式、满血满饱食、回满护甲、传送并重新发炸弹。 */
     private static void resetRound(MinecraftServer server) {
         ELIMINATED.clear();
+        clearBomb(server);
         if (server == null) {
             return;
         }
@@ -323,12 +366,21 @@ public final class StrinovaMatchManager {
             player.clearFire();
             player.removeAllEffects();
             teleportToSpawn(server, player, ALLIES.contains(playerId));
+            // 每回合重新发炸弹：进攻方每人一把 C4，防守方清掉旧炸弹物品
+            removeBombItems(player);
+            if (ALLIES.contains(playerId) == alliesAttacking) {
+                giveBombItem(player);
+            }
         }
     }
 
-    /** 传送到对应队伍出生点（未设置出生点则不传送）。 */
+    /** 传送到对应出生点：优先用进攻/防守方出生点，未设置时退回队伍出生点。 */
     private static void teleportToSpawn(MinecraftServer server, ServerPlayer player, boolean ally) {
-        SpawnPoint spawn = ally ? allySpawn : enemySpawn;
+        boolean attacker = ally == alliesAttacking;
+        SpawnPoint spawn = attacker ? attackSpawn : defendSpawn;
+        if (spawn == null) {
+            spawn = ally ? allySpawn : enemySpawn;
+        }
         if (spawn == null) {
             return;
         }
@@ -369,6 +421,312 @@ public final class StrinovaMatchManager {
         return ally ? allySpawn != null : enemySpawn != null;
     }
 
+    /** 设置进攻/防守方出生点（中场换边后仍按进攻/防守方使用）。 */
+    public static boolean setRoleSpawn(ServerPlayer player, boolean attacker) {
+        if (player == null) {
+            return false;
+        }
+        SpawnPoint spawn = new SpawnPoint(player.level().dimension(),
+                new Vec3(player.getX(), player.getY(), player.getZ()),
+                player.getYRot(), player.getXRot());
+        if (attacker) {
+            attackSpawn = spawn;
+        } else {
+            defendSpawn = spawn;
+        }
+        return true;
+    }
+
+    /** 清除进攻/防守方出生点。 */
+    public static void clearRoleSpawn(boolean attacker) {
+        if (attacker) {
+            attackSpawn = null;
+        } else {
+            defendSpawn = null;
+        }
+    }
+
+    // ==================== 爆破目标点 ====================
+
+    /** 添加包点：以玩家当前位置为圆心（重复名字会覆盖）。 */
+    public static boolean addBombSite(String name, ServerPlayer player, double radius) {
+        if (name == null || name.isBlank() || player == null) {
+            return false;
+        }
+        String key = name.trim().toLowerCase(java.util.Locale.ROOT);
+        BOMB_SITES.removeIf(site -> site.name().equals(key));
+        BOMB_SITES.add(new BombSite(key, player.level().dimension(),
+                new Vec3(player.getX(), player.getY(), player.getZ()),
+                Math.max(1.0D, Math.min(32.0D, radius))));
+        return true;
+    }
+
+    /** 删除包点。 */
+    public static boolean removeBombSite(String name) {
+        if (name == null) {
+            return false;
+        }
+        return BOMB_SITES.removeIf(site -> site.name().equals(name.trim().toLowerCase(java.util.Locale.ROOT)));
+    }
+
+    /** 当前包点名字（按添加顺序）。 */
+    public static List<String> bombSiteNames() {
+        return BOMB_SITES.stream().map(BombSite::name).toList();
+    }
+
+    /** 清空全部包点。 */
+    public static void clearBombSites() {
+        BOMB_SITES.clear();
+    }
+
+    /** 玩家所在包点；不在任何包点返回 null。 */
+    private static BombSite siteAt(ServerPlayer player) {
+        for (BombSite site : BOMB_SITES) {
+            if (!site.dimension().equals(player.level().dimension())) {
+                continue;
+            }
+            if (site.center().distanceToSqr(player.position()) <= site.radius() * site.radius()) {
+                return site;
+            }
+        }
+        return null;
+    }
+
+    /** 玩家是否属于进攻方（按当前攻防关系）。 */
+    private static boolean inAttackerTeam(UUID playerId) {
+        return playerId != null && (ALLIES.contains(playerId) == alliesAttacking);
+    }
+
+    /** 自定义炸弹物品判断（原版 TNT + NBT 标记）。 */
+    public static boolean isBombItem(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && stack.getItem() == Items.TNT
+                && stack.hasTag() && stack.getTag() != null && stack.getTag().getBoolean(BOMB_TAG);
+    }
+
+    /** 发一把 C4 给玩家。 */
+    private static void giveBombItem(ServerPlayer player) {
+        if (player == null) {
+            return;
+        }
+        ItemStack stack = new ItemStack(Items.TNT);
+        stack.setHoverName(Component.translatable("item.strinova.bomb"));
+        stack.getOrCreateTag().putBoolean(BOMB_TAG, true);
+        if (!player.getInventory().add(stack)) {
+            player.drop(stack, false);
+        }
+    }
+
+    /** 清掉玩家背包里的 C4（防止跨回合/跨对局残留）。 */
+    private static void removeBombItems(ServerPlayer player) {
+        if (player == null) {
+            return;
+        }
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            if (isBombItem(player.getInventory().getItem(slot))) {
+                player.getInventory().setItem(slot, ItemStack.EMPTY);
+            }
+        }
+    }
+
+    /** 清掉全部在线玩家的 C4。 */
+    private static void removeBombItemsFromOnline(MinecraftServer server) {
+        if (server == null) {
+            return;
+        }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            removeBombItems(player);
+        }
+    }
+
+    /**
+     * 处理右键（下包/拆包）。调用方（Fabric/Forge 交互事件）在返回 true 时应取消原版交互，
+     * 防止炸弹物品被当成 TNT 放置。
+     */
+    public static boolean handleBombInteraction(ServerPlayer player) {
+        if (player == null || player.level().isClientSide) {
+            return false;
+        }
+        ItemStack held = player.getMainHandItem();
+        if (isBombItem(held)) {
+            if (active && phase == Phase.COMBAT && plantingPlayer == null && !bombPlanted
+                    && inAttackerTeam(player.getUUID())) {
+                if (siteAt(player) == null) {
+                    player.displayClientMessage(Component.translatable("hud.strinova.match.need_site"), true);
+                } else {
+                    plantingPlayer = player.getUUID();
+                    plantingSeconds = 0;
+                    player.displayClientMessage(Component.translatable("hud.strinova.match.planting",
+                            StrinovaCommonConfig.getMatchPlantSeconds()), true);
+                }
+            }
+            return true;
+        }
+        if (bombPlanted && active && phase == Phase.COMBAT && defusingPlayer == null
+                && !inAttackerTeam(player.getUUID()) && player.isShiftKeyDown()
+                && isNearBomb(player, 4.5D)) {
+            defusingPlayer = player.getUUID();
+            defusingSeconds = 0;
+            player.displayClientMessage(Component.translatable("hud.strinova.match.defusing",
+                    StrinovaCommonConfig.getMatchDefuseSeconds()), true);
+            return true;
+        }
+        return false;
+    }
+
+    /** 每 second 推进下包进度。 */
+    private static void tickPlantProgress(MinecraftServer server) {
+        if (plantingPlayer == null) {
+            return;
+        }
+        ServerPlayer planter = server.getPlayerList().getPlayer(plantingPlayer);
+        if (planter == null || planter.isSpectator() || planter.isDeadOrDying() || siteAt(planter) == null) {
+            plantingPlayer = null;
+            plantingSeconds = 0;
+            return;
+        }
+        plantingSeconds++;
+        int need = StrinovaCommonConfig.getMatchPlantSeconds();
+        if (plantingSeconds >= need) {
+            completePlant(server, planter);
+        } else {
+            planter.displayClientMessage(Component.translatable("hud.strinova.match.planting",
+                    need - plantingSeconds), true);
+        }
+    }
+
+    /** 下包完成：生成炸弹物品实体、启动引爆倒计时。 */
+    private static void completePlant(MinecraftServer server, ServerPlayer planter) {
+        plantingPlayer = null;
+        plantingSeconds = 0;
+        ServerLevel level = (ServerLevel) planter.level();
+        removeBombItemsFromOnline(server);
+        bombPlanted = true;
+        bombDimension = level.dimension();
+        bombPosition = planter.position();
+        bombEntityId = null;
+        bombSecondsLeft = StrinovaCommonConfig.getMatchBombSeconds();
+        phaseSecondsLeft = bombSecondsLeft;
+        ItemStack visual = new ItemStack(Items.TNT);
+        visual.setHoverName(Component.translatable("item.strinova.bomb"));
+        visual.getOrCreateTag().putBoolean(BOMB_TAG, true);
+        ItemEntity entity = new ItemEntity(level, planter.getX(), planter.getY() + 0.1D, planter.getZ(), visual);
+        entity.setPickUpDelay(32767);
+        level.addFreshEntity(entity);
+        bombEntityId = entity.getUUID();
+        broadcastToParticipants(server, Component.translatable("hud.strinova.match.bomb_planted", bombSecondsLeft));
+    }
+
+    /** 每 second 推进炸弹倒计时/拆包进度。调用前 phase 必为 COMBAT 且已下包。 */
+    private static void tickBomb(MinecraftServer server) {
+        if (!bombPlanted) {
+            return;
+        }
+        if (defusingPlayer != null) {
+            ServerPlayer defuser = server.getPlayerList().getPlayer(defusingPlayer);
+            boolean valid = defuser != null && !defuser.isSpectator() && !defuser.isDeadOrDying()
+                    && !inAttackerTeam(defuser.getUUID()) && isNearBomb(defuser, 4.5D);
+            if (!valid) {
+                defusingPlayer = null;
+                defusingSeconds = 0;
+            } else {
+                defusingSeconds++;
+                int need = StrinovaCommonConfig.getMatchDefuseSeconds();
+                if (defusingSeconds >= need) {
+                    completeDefuse(server);
+                    return;
+                }
+                defuser.displayClientMessage(Component.translatable("hud.strinova.match.defusing",
+                        need - defusingSeconds), true);
+            }
+        }
+        bombSecondsLeft--;
+        phaseSecondsLeft = Math.max(0, bombSecondsLeft);
+        for (UUID playerId : allParticipants()) {
+            ServerPlayer player = server.getPlayerList().getPlayer(playerId);
+            if (player != null && bombSecondsLeft > 0) {
+                player.displayClientMessage(Component.translatable("hud.strinova.match.bomb_timer",
+                        bombSecondsLeft), true);
+            }
+        }
+        if (bombSecondsLeft <= 0) {
+            explodeBomb(server);
+        }
+    }
+
+    /** 拆包完成：防守方赢下回合。 */
+    private static void completeDefuse(MinecraftServer server) {
+        clearBomb(server);
+        broadcastToParticipants(server, Component.translatable("hud.strinova.match.bomb_defused"));
+        finishRound(!alliesAttacking, "hud.strinova.match.reason.defuse");
+    }
+
+    /** 炸弹爆炸：进攻方赢下回合（只做特效+胜负，不破坏地形，避免毁坏服务器地图）。 */
+    private static void explodeBomb(MinecraftServer server) {
+        ServerLevel level = bombDimension == null ? null : server.getLevel(bombDimension);
+        Vec3 position = bombPosition;
+        clearBomb(server);
+        broadcastToParticipants(server, Component.translatable("hud.strinova.match.bomb_exploded"));
+        finishRound(alliesAttacking, "hud.strinova.match.reason.explode");
+        if (level != null && position != null) {
+            level.sendParticles(ParticleTypes.EXPLOSION, position.x, position.y, position.z,
+                    6, 1.2D, 1.2D, 1.2D, 0.0D);
+            level.playSound(null, position.x, position.y, position.z,
+                    SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 4.0F, 1.0F);
+        }
+    }
+
+    /** 清除炸弹状态与视觉实体。 */
+    private static void clearBomb(MinecraftServer server) {
+        if (server != null && bombEntityId != null && bombDimension != null) {
+            ServerLevel level = server.getLevel(bombDimension);
+            if (level != null) {
+                net.minecraft.world.entity.Entity entity = level.getEntity(bombEntityId);
+                if (entity != null) {
+                    entity.discard();
+                }
+            }
+        }
+        bombPlanted = false;
+        bombDimension = null;
+        bombPosition = null;
+        bombEntityId = null;
+        bombSecondsLeft = 0;
+        plantingPlayer = null;
+        plantingSeconds = 0;
+        defusingPlayer = null;
+        defusingSeconds = 0;
+    }
+
+    private static boolean isNearBomb(ServerPlayer player, double radius) {
+        if (!bombPlanted || bombPosition == null || player == null) {
+            return false;
+        }
+        if (!player.level().dimension().equals(bombDimension)) {
+            return false;
+        }
+        return player.position().distanceToSqr(bombPosition) <= radius * radius;
+    }
+
+    private static void broadcastToParticipants(MinecraftServer server, Component message) {
+        if (server == null) {
+            return;
+        }
+        for (UUID playerId : allParticipants()) {
+            ServerPlayer player = server.getPlayerList().getPlayer(playerId);
+            if (player != null) {
+                player.sendSystemMessage(message);
+            }
+        }
+    }
+
+    public static boolean isBombPlanted() {
+        return bombPlanted;
+    }
+
+    public static int bombSecondsLeft() {
+        return bombSecondsLeft;
+    }
+
     // 回合结束：记录赢家/赢法、加分；达到目标回合数直接宣判胜负，否则进入休整阶段
     private static void finishRound(boolean allyWon, String reasonKey) {
         if (phase == Phase.MATCH_END) {
@@ -394,6 +752,10 @@ public final class StrinovaMatchManager {
 
     /** 灭队判定：某队在线且未阵亡的玩家为 0、另一队还有存活时直接结束回合。 */
     private static boolean checkTeamWipe(MinecraftServer server) {
+        // 炸弹已安放：回合由炸弹倒计时决定，不再因灭队提前结束
+        if (bombPlanted) {
+            return false;
+        }
         if (ALLIES.isEmpty() || ENEMIES.isEmpty()) {
             return false;
         }

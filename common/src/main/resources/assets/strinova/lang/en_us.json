@@ -341,5 +341,13 @@
   "hud.strinova.match.victory.enemy": "Enemy team wins",
   "hud.strinova.match.eliminated": "[Strinova] You are eliminated this round; spectating until the next round respawn",
   "hud.strinova.match.join_spectate": "[Strinova] Match in progress: spectating until the next round, then placed on a team",
+  "item.strinova.bomb": "C4 Bomb",
+  "hud.strinova.match.planting": "Planting… %s s",
+  "hud.strinova.match.defusing": "Defusing… %s s",
+  "hud.strinova.match.bomb_planted": "Bomb planted! %s s until detonation",
+  "hud.strinova.match.bomb_defused": "Bomb defused",
+  "hud.strinova.match.bomb_exploded": "Bomb exploded",
+  "hud.strinova.match.bomb_timer": "Bomb timer %s s",
+  "hud.strinova.match.need_site": "Not inside a bomb site, cannot plant",
   "key.strinova.change_agent": "Change Agent (next round)"
 }

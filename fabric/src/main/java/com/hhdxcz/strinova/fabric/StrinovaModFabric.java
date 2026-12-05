@@ -29,6 +29,23 @@ public class StrinovaModFabric implements ModInitializer {
     public void onInitialize() {
         StrinovaMod.init();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> StrinovaServerCommands.register(dispatcher));
+        // M3：右键下包/拆包（拦截原版交互，防止 C4 被当 TNT 放置）
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, world, hand) -> {
+            if (player instanceof ServerPlayer serverPlayer
+                    && hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                    && StrinovaMatchManager.handleBombInteraction(serverPlayer)) {
+                return net.minecraft.world.InteractionResultHolder.success(player.getItemInHand(hand));
+            }
+            return net.minecraft.world.InteractionResultHolder.pass(player.getItemInHand(hand));
+        });
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
+            if (player instanceof ServerPlayer serverPlayer
+                    && hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                    && StrinovaMatchManager.handleBombInteraction(serverPlayer)) {
+                return net.minecraft.world.InteractionResult.SUCCESS;
+            }
+            return net.minecraft.world.InteractionResult.PASS;
+        });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayer target = handler.getPlayer();
             int extraJumps = StrinovaAirJumpSettings.get(server).getExtraJumps(target.getUUID());

@@ -43,6 +43,9 @@ public class StrinovaModForge {
         // M1：服务端 tick 驱动对局倒计时/护甲回复，LivingDeathEvent 作为死亡记录兜底
         MinecraftForge.EVENT_BUS.addListener(StrinovaModForge::onServerTick);
         MinecraftForge.EVENT_BUS.addListener(StrinovaModForge::onLivingDeath);
+        // M3：右键下包/拆包（拦截原版交互，防止 C4 被当 TNT 放置）
+        MinecraftForge.EVENT_BUS.addListener(StrinovaModForge::onRightClickItem);
+        MinecraftForge.EVENT_BUS.addListener(StrinovaModForge::onRightClickBlock);
         DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> StrinovaClientInitForge::init);
     }
 
@@ -125,6 +128,29 @@ public class StrinovaModForge {
         WaPaperState.setFly(id, false);
         StrinovaFlyRuntime.clearPlayer(id);
         StrinovaAirJumpRuntime.clearPlayer(id);
+    }
+
+    // M3：右键物品/方块 → 下包或拆包；返回 true 时取消原版交互
+    private static void onRightClickItem(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem event) {
+        if (event.getEntity() == null || event.getEntity().level().isClientSide) {
+            return;
+        }
+        if (event.getEntity() instanceof ServerPlayer player
+                && StrinovaMatchManager.handleBombInteraction(player)) {
+            event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        }
+    }
+
+    private static void onRightClickBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (event.getEntity() == null || event.getEntity().level().isClientSide) {
+            return;
+        }
+        if (event.getEntity() instanceof ServerPlayer player
+                && StrinovaMatchManager.handleBombInteraction(player)) {
+            event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        }
     }
 
     @SubscribeEvent
