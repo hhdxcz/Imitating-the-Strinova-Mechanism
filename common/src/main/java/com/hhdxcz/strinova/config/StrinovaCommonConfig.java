@@ -89,6 +89,48 @@ public final class StrinovaCommonConfig {
         return data.growthKeyYieldToTacz;
     }
 
+    // ==================== 对局规则（/strinova match） ====================
+
+    /** 先赢多少回合获胜。 */
+    public static synchronized int getMatchTargetWins() {
+        return data.matchTargetWins;
+    }
+
+    /** 半场回合数（打满后中场换边）。 */
+    public static synchronized int getMatchRoundsPerHalf() {
+        return data.matchRoundsPerHalf;
+    }
+
+    public static synchronized int getMatchSelectSeconds() {
+        return data.matchSelectSeconds;
+    }
+
+    public static synchronized int getMatchPrepSeconds() {
+        return data.matchPrepSeconds;
+    }
+
+    public static synchronized int getMatchCombatSeconds() {
+        return data.matchCombatSeconds;
+    }
+
+    public static synchronized int getMatchBreakSeconds() {
+        return data.matchBreakSeconds;
+    }
+
+    public static synchronized int getMatchEndSeconds() {
+        return data.matchEndSeconds;
+    }
+
+    /** 对局最多参与人数（超出者不进队伍，可当观战者）。 */
+    public static synchronized int getMatchMaxPlayers() {
+        return data.matchMaxPlayers;
+    }
+
+    /** 是否启用单局生命：阵亡后转观战，等下一回合复活。 */
+    public static synchronized boolean isMatchSingleLife() {
+        return data.matchSingleLife;
+    }
+
     // 获取默认的同步碰撞箱偏移/尺寸参数
     public static synchronized StrinovaCollisionBoxTuning.Tuning getDefaultSyncTuning() {
         return new StrinovaCollisionBoxTuning.Tuning(
@@ -188,6 +230,14 @@ public final class StrinovaCommonConfig {
         out.defaultFlySizeX = clampBox(out.defaultFlySizeX);
         out.defaultFlySizeZ = clampBox(out.defaultFlySizeZ);
         out.wallBlacklistCsv = normalizeWallBlacklistCsv(parseWallBlacklist(out.wallBlacklistCsv));
+        out.matchTargetWins = clampInt(out.matchTargetWins, 1, 30);
+        out.matchRoundsPerHalf = clampInt(out.matchRoundsPerHalf, 1, 20);
+        out.matchSelectSeconds = clampInt(out.matchSelectSeconds, 5, 600);
+        out.matchPrepSeconds = clampInt(out.matchPrepSeconds, 3, 600);
+        out.matchCombatSeconds = clampInt(out.matchCombatSeconds, 10, 3600);
+        out.matchBreakSeconds = clampInt(out.matchBreakSeconds, 1, 120);
+        out.matchEndSeconds = clampInt(out.matchEndSeconds, 3, 120);
+        out.matchMaxPlayers = clampInt(out.matchMaxPlayers, 2, 64);
         return out;
     }
 
@@ -195,6 +245,11 @@ public final class StrinovaCommonConfig {
     private static void applyRuntime(ConfigData cfg) {
         StrinovaPaperDamageReduction.set(cfg.paperDamageReduction);
         StrinovaWallBlacklist.replaceServerList(parseWallBlacklist(cfg.wallBlacklistCsv));
+    }
+
+    // 将整数配置限制在合法区间
+    private static int clampInt(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
     }
 
     // 将碰撞箱参数限制在 [-8, 8] 范围内，并四舍五入到两位小数
@@ -264,6 +319,25 @@ public final class StrinovaCommonConfig {
         public boolean autoEnableOnStart = true;
         public int defaultExtraJumps = 1;
         public double paperDamageReduction = 0.4D;
+        // ---- 对局规则（/strinova match start 读取） ----
+        /** 先赢多少回合获胜。 */
+        public int matchTargetWins = 9;
+        /** 半场回合数（打满后中场换边）。 */
+        public int matchRoundsPerHalf = 8;
+        /** 选角阶段秒数。 */
+        public int matchSelectSeconds = 40;
+        /** 预备阶段秒数。 */
+        public int matchPrepSeconds = 30;
+        /** 战斗阶段秒数。 */
+        public int matchCombatSeconds = 120;
+        /** 休整阶段秒数。 */
+        public int matchBreakSeconds = 8;
+        /** 对局结束展示秒数。 */
+        public int matchEndSeconds = 15;
+        /** 对局最多参与人数（超出者观战）。 */
+        public int matchMaxPlayers = 10;
+        /** 单局生命：阵亡后转观战，等下一回合复活。 */
+        public boolean matchSingleLife = true;
         public boolean taczForceFirstPerson = true;
         public boolean taczExitStatesOnAction = true;
         public boolean thirdPersonCompatBypass = true;
@@ -295,6 +369,15 @@ public final class StrinovaCommonConfig {
             out.autoEnableOnStart = this.autoEnableOnStart;
             out.defaultExtraJumps = this.defaultExtraJumps;
             out.paperDamageReduction = this.paperDamageReduction;
+            out.matchTargetWins = this.matchTargetWins;
+            out.matchRoundsPerHalf = this.matchRoundsPerHalf;
+            out.matchSelectSeconds = this.matchSelectSeconds;
+            out.matchPrepSeconds = this.matchPrepSeconds;
+            out.matchCombatSeconds = this.matchCombatSeconds;
+            out.matchBreakSeconds = this.matchBreakSeconds;
+            out.matchEndSeconds = this.matchEndSeconds;
+            out.matchMaxPlayers = this.matchMaxPlayers;
+            out.matchSingleLife = this.matchSingleLife;
             out.taczForceFirstPerson = this.taczForceFirstPerson;
             out.taczExitStatesOnAction = this.taczExitStatesOnAction;
             out.thirdPersonCompatBypass = this.thirdPersonCompatBypass;

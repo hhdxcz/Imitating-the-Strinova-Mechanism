@@ -2,6 +2,7 @@ package com.hhdxcz.strinova.mixin;
 
 import com.hhdxcz.strinova.client.StrinovaCollisionPreviewFlyContext;
 import com.hhdxcz.strinova.gameplay.StrinovaCombatManager;
+import com.hhdxcz.strinova.gameplay.StrinovaMatchManager;
 import com.hhdxcz.strinova.gameplay.StrinovaDoubleJump;
 import com.hhdxcz.strinova.gameplay.StrinovaAirJumpRuntime;
 import com.hhdxcz.strinova.gameplay.StrinovaFlyRuntime;
@@ -110,6 +111,8 @@ public abstract class PlayerMixin {
         // 用致命伤害的 DamageSource 反射探测爆头（探测失败返回 false，不影响 KDA 结算）
         StrinovaCombatManager.recordDeath(self, source == null ? null : source.getEntity(),
                 StrinovaCombatManager.isHeadshotDamageSource(source));
+        // M2：战斗阶段阵亡 → 标记观战（重生钩子会保持旁观，下一回合复活）
+        StrinovaMatchManager.onCombatDeath(self);
     }
 
     @Inject(method = "isFallFlying()Z", at = @At("RETURN"), cancellable = true)

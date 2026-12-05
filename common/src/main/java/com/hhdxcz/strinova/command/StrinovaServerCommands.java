@@ -704,11 +704,19 @@ public final class StrinovaServerCommands {
                             var server = ctx.getSource().getServer();
                             StrinovaMatchManager.start(server);
                             StrinovaNetwork.forceBroadcastMatchState(server);
-                            ctx.getSource().sendSuccess(() -> Component.literal("对局已开始：选角阶段 40 秒（客户端自动弹选角界面）→ 预备 30 秒 → 战斗 2 分钟 → 休整 8 秒，先赢 9 回合获胜，8 回合后中场换边"), true);
+                            int select = com.hhdxcz.strinova.config.StrinovaCommonConfig.getMatchSelectSeconds();
+                            int prep = com.hhdxcz.strinova.config.StrinovaCommonConfig.getMatchPrepSeconds();
+                            int combat = com.hhdxcz.strinova.config.StrinovaCommonConfig.getMatchCombatSeconds();
+                            int breakSeconds = com.hhdxcz.strinova.config.StrinovaCommonConfig.getMatchBreakSeconds();
+                            int targetWins = com.hhdxcz.strinova.config.StrinovaCommonConfig.getMatchTargetWins();
+                            int half = com.hhdxcz.strinova.config.StrinovaCommonConfig.getMatchRoundsPerHalf();
+                            ctx.getSource().sendSuccess(() -> Component.literal("对局已开始：选角 " + select + " 秒 → 预备 "
+                                    + prep + " 秒 → 战斗 " + combat + " 秒 → 休整 " + breakSeconds
+                                    + " 秒；先赢 " + targetWins + " 回合，半场 " + half + " 回合换边"), true);
                             return 1;
                         }))
                         .then(Commands.literal("stop").executes(ctx -> {
-                            StrinovaMatchManager.stop();
+                            StrinovaMatchManager.stop(ctx.getSource().getServer());
                             StrinovaNetwork.forceBroadcastMatchState(ctx.getSource().getServer());
                             ctx.getSource().sendSuccess(() -> Component.literal("对局已结束"), true);
                             return 1;
@@ -732,7 +740,16 @@ public final class StrinovaServerCommands {
                             StrinovaNetwork.forceBroadcastMatchState(ctx.getSource().getServer());
                             ctx.getSource().sendSuccess(() -> Component.literal("已跳过当前阶段"), true);
                             return 1;
-                        })))
+                        }))
+                        .then(Commands.literal("spawn")
+                                .then(Commands.literal("ally").executes(ctx -> setMatchSpawn(ctx, true)))
+                                .then(Commands.literal("enemy").executes(ctx -> setMatchSpawn(ctx, false)))
+                                .then(Commands.literal("clear").executes(ctx -> {
+                                    StrinovaMatchManager.clearSpawn(true);
+                                    StrinovaMatchManager.clearSpawn(false);
+                                    ctx.getSource().sendSuccess(() -> Component.literal("已清除双方出生点"), true);
+                                    return 1;
+                                }))))
                 .then(Commands.literal("enable").requires(src -> src.hasPermission(2)).executes(ctx -> {
                     StrinovaMod.setEnabled(true);
                     // 启用状态由服务端权威下发，客户端据此同步门控按键逻辑
@@ -746,6 +763,24 @@ public final class StrinovaServerCommands {
                     ctx.getSource().sendSuccess(() -> Component.literal("Strinova mod disabled"), true);
                     return 1;
                 })));
+    }
+
+    // 设置对局出生点（/strinova match spawn ally|enemy）：把当前玩家坐标存为对应队伍出生点
+    private static int setMatchSpawn(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx, boolean ally) {
+        try {
+            ServerPlayer player = ctx.getSource().getPlayerOrException();
+            if (!StrinovaMatchManager.setSpawn(player, ally)) {
+                ctx.getSource().sendFailure(Component.literal("设置出生点失败"));
+                return 0;
+            }
+            ctx.getSource().sendSuccess(() -> Component.literal("已设置" + (ally ? "我方" : "敌方")
+                    + "出生点：" + String.format(java.util.Locale.ROOT, "%.1f %.1f %.1f",
+                    player.getX(), player.getY(), player.getZ())), true);
+            return 1;
+        } catch (Exception exception) {
+            ctx.getSource().sendFailure(Component.literal("只有玩家可以设置出生点"));
+            return 0;
+        }
     }
 
     // 设置自己的描边颜色（通过预设颜色常量）

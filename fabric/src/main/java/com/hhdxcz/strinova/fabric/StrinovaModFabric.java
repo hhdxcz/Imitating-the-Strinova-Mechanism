@@ -38,6 +38,8 @@ public class StrinovaModFabric implements ModInitializer {
             StrinovaNetwork.sendWallBlacklist(target);
             // M1：登录初始化战斗状态，并下发当前对局状态（进入服务端后立即同步）
             StrinovaCombatManager.ensure(target.getUUID());
+            // M2：对局进行中中途加入 → 补到人数较少的队伍（战斗阶段先观战到下一回合）
+            StrinovaMatchManager.onPlayerJoin(target);
             target.removeTag(STRINOVA_DEATH_TAG);
             StrinovaNetwork.sendMatchState(target);
             // H4：新玩家登录时同步所有在线玩家（含自身）的完整碰撞配置
@@ -64,10 +66,11 @@ public class StrinovaModFabric implements ModInitializer {
             }
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-            UUID playerId = handler.getPlayer().getUUID();
+            ServerPlayer player = handler.getPlayer();
+            UUID playerId = player.getUUID();
             // M1：移除战斗/对局状态（避免状态泄漏）
             StrinovaCombatManager.remove(playerId);
-            StrinovaMatchManager.onPlayerQuit(playerId);
+            StrinovaMatchManager.onPlayerQuit(player);
             WaPaperState.clearPlayer(playerId);
             StrinovaCollisionBoxTuning.clearPlayer(playerId);
             StrinovaCompoundCollision.clearPlayer(playerId);
@@ -82,6 +85,8 @@ public class StrinovaModFabric implements ModInitializer {
             cleanPlayerState(newPlayer);
             // M1：重生后护甲回满（保留 KDA），并清除死亡去重标记
             StrinovaCombatManager.respawn(newPlayer);
+            // M2：本回合已阵亡的玩家重生后保持观战，等下一回合复活
+            StrinovaMatchManager.handleRespawn(newPlayer);
             newPlayer.removeTag(STRINOVA_DEATH_TAG);
         });
         // M1：服务端 tick 驱动对局倒计时与护甲回复（CombatManager 内部 1 秒节流）

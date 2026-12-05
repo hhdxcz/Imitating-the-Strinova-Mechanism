@@ -339,5 +339,7 @@
   "hud.strinova.match.round_wins": "回合胜利",
   "hud.strinova.match.victory.ally": "我方胜利",
   "hud.strinova.match.victory.enemy": "对方胜利",
+  "hud.strinova.match.eliminated": "【Strinova】你已阵亡，本回合进入观战，下一回合自动复活并回到出生点",
+  "hud.strinova.match.join_spectate": "【Strinova】对局进行中：你已加入观战，下一回合自动加入队伍",
   "key.strinova.change_agent": "更换角色（下回合生效）"
 }

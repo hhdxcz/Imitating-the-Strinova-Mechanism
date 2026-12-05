@@ -1,25 +1,37 @@
 package com.hhdxcz.strinova.gameplay;
 
+import com.hhdxcz.strinova.config.StrinovaCommonConfig;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * 对局状态管理器（服务端）：回合制爆破流程 + 比分 + 回合记录，供 HUD / 命令 / 网络层读取。
  *
- * <p>完整流程（对齐真实界面）：</p>
+ * <p>完整流程（时长/胜场可在 config/strinova.json 的 match* 字段调整）：</p>
  * <ol>
- *   <li>对局开始 → 选角阶段 40 秒（客户端自动弹出选角界面）；</li>
- *   <li>预备阶段 30 秒 → 战斗阶段 120 秒 → 休整阶段 8 秒；</li>
- *   <li>每回合结束记一分，先赢 {@link #TARGET_WINS} 回合的一方获胜；</li>
- *   <li>打满 {@link #ROUNDS_PER_HALF} 回合进入中场：攻防互换 + 再弹一次选角界面（20 秒）。</li>
+ *   <li>对局开始 → 选角阶段（默认 40 秒，客户端自动弹出选角界面）；</li>
+ *   <li>预备阶段（30 秒）→ 战斗阶段（120 秒）→ 休整阶段（8 秒）；</li>
+ *   <li>每回合结束记一分，先赢目标回合数的一方获胜；</li>
+ *   <li>打满半场回合数进入中场：攻防互换 + 再弹一次选角界面。</li>
  * </ol>
  *
- * <p>演示规则：倒计时归零时防守方得分；某队灭队时另一队得分。</p>
+ * <p>阵亡规则：单局生命开启时，战斗阶段致命伤害不会真死，而是转为观战（保留物品），
+ * 下一回合预备阶段统一复活并传送到队伍出生点；关闭单局生命则走原版死亡/重生。</p>
  * <p>并发约定：名单/回合记录使用 CopyOnWriteArrayList（读多写少），比分使用 AtomicInteger，标量字段 volatile。</p>
  */
 public final class StrinovaMatchManager {
@@ -92,6 +104,19 @@ public final class StrinovaMatchManager {
     /** 倒计时节流：上次处理所在的 server 秒（server tick / 20）。 */
     private static volatile int lastCountdownSecond = Integer.MIN_VALUE;
 
+    /** 本回合已阵亡、正在观战的玩家（下一回合预备阶段复活）。 */
+    private static final Set<UUID> ELIMINATED = ConcurrentHashMap.newKeySet();
+    /** 对局开始前各玩家的原版游戏模式（回合开始/对局结束恢复）。 */
+    private static final Map<UUID, GameType> ORIGINAL_GAME_MODES = new ConcurrentHashMap<>();
+    /** 我方队伍出生点（/strinova match spawn ally 设置）。 */
+    private static volatile SpawnPoint allySpawn;
+    /** 敌方队伍出生点（/strinova match spawn enemy 设置）。 */
+    private static volatile SpawnPoint enemySpawn;
+
+    /** 一个队伍出生点（维度 + 坐标 + 朝向）。 */
+    public record SpawnPoint(ResourceKey<Level> dimension, Vec3 position, float yaw, float pitch) {
+    }
+
     private StrinovaMatchManager() {
     }
 
@@ -105,21 +130,47 @@ public final class StrinovaMatchManager {
         ALLIES.clear();
         ENEMIES.clear();
         ROUND_RESULTS.clear();
-        int index = 0;
+        ELIMINATED.clear();
+        ORIGINAL_GAME_MODES.clear();
+        int maxPlayers = StrinovaCommonConfig.getMatchMaxPlayers();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (player == null) {
+            if (player == null || player.isSpectator()) {
                 continue;
+            }
+            if (ALLIES.size() + ENEMIES.size() >= maxPlayers) {
+                break;
             }
             UUID playerId = player.getUUID();
             if (playerId == null) {
                 continue;
             }
-            if ((index & 1) == 0) {
+            GameType mode = player.gameMode.getGameModeForPlayer();
+            if (mode == GameType.SPECTATOR) {
+                continue;
+            }
+            ORIGINAL_GAME_MODES.put(playerId, mode);
+            if (ALLIES.size() <= ENEMIES.size()) {
                 ALLIES.add(playerId);
             } else {
                 ENEMIES.add(playerId);
             }
-            index++;
+        }
+        // 超出人数上限/未编队的在线玩家统一观战，避免干扰对局；对局结束后恢复原游戏模式
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (player == null || player.isSpectator()) {
+                continue;
+            }
+            UUID playerId = player.getUUID();
+            if (playerId == null || ALLIES.contains(playerId) || ENEMIES.contains(playerId)) {
+                continue;
+            }
+            GameType mode = player.gameMode.getGameModeForPlayer();
+            if (mode == GameType.SPECTATOR) {
+                continue;
+            }
+            ORIGINAL_GAME_MODES.putIfAbsent(playerId, mode);
+            player.setGameMode(GameType.SPECTATOR);
+            player.sendSystemMessage(Component.translatable("hud.strinova.match.join_spectate"));
         }
         ALLIES_SCORE.set(0);
         ENEMIES_SCORE.set(0);
@@ -128,14 +179,31 @@ public final class StrinovaMatchManager {
         halftimeDone = false;
         winner = 0;
         phase = Phase.SELECT;
-        phaseSecondsLeft = SELECT_SECONDS;
+        phaseSecondsLeft = StrinovaCommonConfig.getMatchSelectSeconds();
         // 以开始对局时的 server 秒为基准，避免 start 后首个 tick 立刻扣掉 1 秒
         lastCountdownSecond = server.getTickCount() / 20;
         active = true;
     }
 
-    // 停止对局并清空队伍/比分/回合记录，回到初始状态
+    // 停止对局并清空队伍/比分/回合记录，回到初始状态（不带服务器时只清状态，不恢复游戏模式）
     public static void stop() {
+        stop(null);
+    }
+
+    // 停止对局：恢复所有参与者的原版游戏模式，再清空队伍/比分/回合记录
+    public static void stop(MinecraftServer server) {
+        if (server != null) {
+            for (Map.Entry<UUID, GameType> entry : ORIGINAL_GAME_MODES.entrySet()) {
+                ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+                if (player == null) {
+                    continue;
+                }
+                player.setGameMode(entry.getValue());
+                player.removeTag("strinova$death_recorded");
+            }
+        }
+        ELIMINATED.clear();
+        ORIGINAL_GAME_MODES.clear();
         active = false;
         ALLIES.clear();
         ENEMIES.clear();
@@ -147,7 +215,7 @@ public final class StrinovaMatchManager {
         halftimeDone = false;
         winner = 0;
         phase = Phase.SELECT;
-        phaseSecondsLeft = SELECT_SECONDS;
+        phaseSecondsLeft = StrinovaCommonConfig.getMatchSelectSeconds();
         lastCountdownSecond = Integer.MIN_VALUE;
     }
 
@@ -179,7 +247,7 @@ public final class StrinovaMatchManager {
             if (phaseSecondsLeft > 0) {
                 phaseSecondsLeft--;
                 if (phaseSecondsLeft <= 0) {
-                    stop();
+                    stop(server);
                 }
             }
             return;
@@ -195,18 +263,18 @@ public final class StrinovaMatchManager {
             return;
         }
         switch (phase) {
-            case SELECT -> startPrep();
+            case SELECT -> startPrep(server);
             case PREP -> startCombat();
             case COMBAT -> {
                 // 时间耗尽：本回合防守方获胜
                 finishRound(!alliesAttacking, "hud.strinova.match.reason.timeout");
             }
             case BREAK -> {
-                // 半场：打满 ROUNDS_PER_HALF 回合后中场换边并重新选角
-                if (round > ROUNDS_PER_HALF && !halftimeDone) {
+                // 半场：打满半场回合数后中场换边并重新选角
+                if (round > StrinovaCommonConfig.getMatchRoundsPerHalf() && !halftimeDone) {
                     enterHalftime();
                 } else {
-                    startPrep();
+                    startPrep(server);
                 }
             }
             default -> {
@@ -214,16 +282,17 @@ public final class StrinovaMatchManager {
         }
     }
 
-    /** 进入预备阶段。 */
-    private static void startPrep() {
+    /** 进入预备阶段：复活上一回合阵亡的观战玩家并传送到队伍出生点。 */
+    private static void startPrep(MinecraftServer server) {
+        resetRound(server);
         phase = Phase.PREP;
-        phaseSecondsLeft = PREP_SECONDS;
+        phaseSecondsLeft = StrinovaCommonConfig.getMatchPrepSeconds();
     }
 
     /** 进入战斗阶段。 */
     private static void startCombat() {
         phase = Phase.COMBAT;
-        phaseSecondsLeft = COMBAT_SECONDS;
+        phaseSecondsLeft = StrinovaCommonConfig.getMatchCombatSeconds();
     }
 
     /** 中场：攻防互换 + 重新选角。 */
@@ -231,7 +300,73 @@ public final class StrinovaMatchManager {
         halftimeDone = true;
         alliesAttacking = !alliesAttacking;
         phase = Phase.SELECT;
-        phaseSecondsLeft = SELECT_SECONDS;
+        phaseSecondsLeft = StrinovaCommonConfig.getMatchSelectSeconds();
+    }
+
+    /** 回合开始前重置：清阵亡标记、恢复游戏模式、满血满饱食、回满护甲并传送到出生点。 */
+    private static void resetRound(MinecraftServer server) {
+        ELIMINATED.clear();
+        if (server == null) {
+            return;
+        }
+        for (UUID playerId : allParticipants()) {
+            ServerPlayer player = server.getPlayerList().getPlayer(playerId);
+            if (player == null) {
+                continue;
+            }
+            GameType original = ORIGINAL_GAME_MODES.getOrDefault(playerId, GameType.SURVIVAL);
+            player.setGameMode(original);
+            player.removeTag("strinova$death_recorded");
+            StrinovaCombatManager.respawn(player);
+            player.setHealth(player.getMaxHealth());
+            player.getFoodData().setFoodLevel(20);
+            player.clearFire();
+            player.removeAllEffects();
+            teleportToSpawn(server, player, ALLIES.contains(playerId));
+        }
+    }
+
+    /** 传送到对应队伍出生点（未设置出生点则不传送）。 */
+    private static void teleportToSpawn(MinecraftServer server, ServerPlayer player, boolean ally) {
+        SpawnPoint spawn = ally ? allySpawn : enemySpawn;
+        if (spawn == null) {
+            return;
+        }
+        ServerLevel level = server.getLevel(spawn.dimension());
+        if (level == null) {
+            return;
+        }
+        player.teleportTo(level, spawn.position().x, spawn.position().y, spawn.position().z,
+                spawn.yaw(), spawn.pitch());
+    }
+
+    /** 设置某队出生点到玩家当前位置（/strinova match spawn ally|enemy）。 */
+    public static boolean setSpawn(ServerPlayer player, boolean ally) {
+        if (player == null) {
+            return false;
+        }
+        SpawnPoint spawn = new SpawnPoint(player.level().dimension(),
+                new Vec3(player.getX(), player.getY(), player.getZ()),
+                player.getYRot(), player.getXRot());
+        if (ally) {
+            allySpawn = spawn;
+        } else {
+            enemySpawn = spawn;
+        }
+        return true;
+    }
+
+    /** 清除某队出生点。 */
+    public static void clearSpawn(boolean ally) {
+        if (ally) {
+            allySpawn = null;
+        } else {
+            enemySpawn = null;
+        }
+    }
+
+    public static boolean hasSpawn(boolean ally) {
+        return ally ? allySpawn != null : enemySpawn != null;
     }
 
     // 回合结束：记录赢家/赢法、加分；达到目标回合数直接宣判胜负，否则进入休整阶段
@@ -245,18 +380,19 @@ public final class StrinovaMatchManager {
         }
         int allyScore = allyWon ? ALLIES_SCORE.incrementAndGet() : ALLIES_SCORE.get();
         int enemyScore = allyWon ? ENEMIES_SCORE.get() : ENEMIES_SCORE.incrementAndGet();
-        if (allyScore >= TARGET_WINS || enemyScore >= TARGET_WINS) {
-            winner = allyScore >= TARGET_WINS ? 1 : 2;
+        int targetWins = StrinovaCommonConfig.getMatchTargetWins();
+        if (allyScore >= targetWins || enemyScore >= targetWins) {
+            winner = allyScore >= targetWins ? 1 : 2;
             phase = Phase.MATCH_END;
-            phaseSecondsLeft = MATCH_END_SECONDS;
+            phaseSecondsLeft = StrinovaCommonConfig.getMatchEndSeconds();
             return;
         }
         round++;
         phase = Phase.BREAK;
-        phaseSecondsLeft = BREAK_SECONDS;
+        phaseSecondsLeft = StrinovaCommonConfig.getMatchBreakSeconds();
     }
 
-    /** 灭队判定：某队全部阵亡、另一队还有存活时直接结束回合。 */
+    /** 灭队判定：某队在线且未阵亡的玩家为 0、另一队还有存活时直接结束回合。 */
     private static boolean checkTeamWipe(MinecraftServer server) {
         if (ALLIES.isEmpty() || ENEMIES.isEmpty()) {
             return false;
@@ -264,28 +400,179 @@ public final class StrinovaMatchManager {
         int alliesAlive = 0;
         int enemiesAlive = 0;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (player == null || player.isDeadOrDying()) {
+            if (player == null) {
                 continue;
             }
             UUID playerId = player.getUUID();
             if (playerId == null) {
                 continue;
             }
+            boolean alive = !player.isSpectator() && !player.isDeadOrDying()
+                    && !ELIMINATED.contains(playerId);
             if (ALLIES.contains(playerId)) {
-                alliesAlive++;
+                if (alive) {
+                    alliesAlive++;
+                }
             } else if (ENEMIES.contains(playerId)) {
-                enemiesAlive++;
+                if (alive) {
+                    enemiesAlive++;
+                }
             }
         }
-        if (alliesAlive == 0 && enemiesAlive > 0) {
+        if (alliesAlive == 0 && enemiesAlive == 0) {
+            boolean anyOnline = false;
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                if (player == null) {
+                    continue;
+                }
+                UUID playerId = player.getUUID();
+                if (playerId != null && (ALLIES.contains(playerId) || ENEMIES.contains(playerId))) {
+                    anyOnline = true;
+                    break;
+                }
+            }
+            if (anyOnline) {
+                // 极端情况双方同时全灭：按时间耗尽处理，避免对局直接中断
+                finishRound(!alliesAttacking, "hud.strinova.match.reason.timeout");
+            } else {
+                // 参与者全部离线：直接收掉对局
+                stop(server);
+            }
+            return true;
+        }
+        if (alliesAlive == 0) {
             finishRound(false, "hud.strinova.match.reason.elimination");
             return true;
         }
-        if (enemiesAlive == 0 && alliesAlive > 0) {
+        if (enemiesAlive == 0) {
             finishRound(true, "hud.strinova.match.reason.elimination");
             return true;
         }
         return false;
+    }
+
+    /** 战斗阶段致命伤害拦截：满足单局生命规则时把玩家转为观战，返回 true 表示伤害应被取消。 */
+    public static boolean tryEliminate(ServerPlayer victim, Entity killer, net.minecraft.world.damagesource.DamageSource source,
+                                       float actualDamage) {
+        if (victim == null || !active || phase != Phase.COMBAT
+                || !StrinovaCommonConfig.isMatchSingleLife()) {
+            return false;
+        }
+        UUID playerId = victim.getUUID();
+        if (playerId == null || ELIMINATED.contains(playerId)) {
+            return false;
+        }
+        if (!ALLIES.contains(playerId) && !ENEMIES.contains(playerId)) {
+            return false;
+        }
+        float health = victim.getHealth() + victim.getAbsorptionAmount();
+        if (actualDamage < health) {
+            return false;
+        }
+        ELIMINATED.add(playerId);
+        // 伤害被取消、玩家不算真正死亡：这里手动结算击杀/阵亡与击杀播报
+        StrinovaCombatManager.recordDeath(victim, killer,
+                StrinovaCombatManager.isHeadshotDamageSource(source));
+        if (!victim.isSpectator()) {
+            victim.setGameMode(GameType.SPECTATOR);
+        }
+        victim.sendSystemMessage(Component.translatable("hud.strinova.match.eliminated"));
+        return true;
+    }
+
+    /** 兜底：绕过伤害路径的阵亡（/kill 等）标记为观战，重生时再切成旁观。 */
+    public static void onCombatDeath(ServerPlayer player) {
+        if (player == null || !active || phase != Phase.COMBAT
+                || !StrinovaCommonConfig.isMatchSingleLife()) {
+            return;
+        }
+        UUID playerId = player.getUUID();
+        if (playerId != null && (ALLIES.contains(playerId) || ENEMIES.contains(playerId))) {
+            ELIMINATED.add(playerId);
+        }
+    }
+
+    /** 重生钩子：本回合已阵亡的玩家重生后保持观战，等下一回合复活。 */
+    public static void handleRespawn(ServerPlayer player) {
+        if (player == null || !active || !StrinovaCommonConfig.isMatchSingleLife()) {
+            return;
+        }
+        if (phase != Phase.COMBAT && phase != Phase.BREAK && phase != Phase.MATCH_END) {
+            return;
+        }
+        UUID playerId = player.getUUID();
+        if (playerId != null && ELIMINATED.contains(playerId) && !player.isSpectator()) {
+            player.setGameMode(GameType.SPECTATOR);
+        }
+    }
+
+    /** 对局中中途加入：按人数较少的一队补位；战斗/结算阶段先观战到下一回合。 */
+    public static void onPlayerJoin(ServerPlayer player) {
+        if (player == null || !active || player.isSpectator()) {
+            return;
+        }
+        UUID playerId = player.getUUID();
+        if (playerId == null || ALLIES.contains(playerId) || ENEMIES.contains(playerId)) {
+            return;
+        }
+        if (ALLIES.size() + ENEMIES.size() >= StrinovaCommonConfig.getMatchMaxPlayers()) {
+            if (!player.isSpectator()) {
+                GameType mode = player.gameMode.getGameModeForPlayer();
+                if (mode != GameType.SPECTATOR) {
+                    ORIGINAL_GAME_MODES.putIfAbsent(playerId, mode);
+                }
+                player.setGameMode(GameType.SPECTATOR);
+            }
+            player.sendSystemMessage(Component.translatable("hud.strinova.match.join_spectate"));
+            return;
+        }
+        GameType mode = player.gameMode.getGameModeForPlayer();
+        if (mode == GameType.SPECTATOR) {
+            return;
+        }
+        ORIGINAL_GAME_MODES.put(playerId, mode);
+        if (ALLIES.size() <= ENEMIES.size()) {
+            ALLIES.add(playerId);
+        } else {
+            ENEMIES.add(playerId);
+        }
+        boolean waiting = phase == Phase.COMBAT || phase == Phase.BREAK || phase == Phase.MATCH_END;
+        if (waiting) {
+            ELIMINATED.add(playerId);
+            player.setGameMode(GameType.SPECTATOR);
+            player.sendSystemMessage(Component.translatable("hud.strinova.match.join_spectate"));
+        } else {
+            resetSinglePlayer(player, ALLIES.contains(playerId));
+        }
+    }
+
+    /** 对局中单个玩家的重置（中途加入时用）：满状态并传送到队伍出生点。 */
+    private static void resetSinglePlayer(ServerPlayer player, boolean ally) {
+        if (player == null) {
+            return;
+        }
+        StrinovaCombatManager.respawn(player);
+        player.setHealth(player.getMaxHealth());
+        player.getFoodData().setFoodLevel(20);
+        player.clearFire();
+        player.removeAllEffects();
+        if (active) {
+            MinecraftServer server = player.getServer();
+            if (server != null) {
+                teleportToSpawn(server, player, ally);
+            }
+        }
+    }
+
+    /** 当前对局所有参与者快照（两队合并）。 */
+    public static List<UUID> allParticipants() {
+        List<UUID> result = new java.util.ArrayList<>(ALLIES);
+        result.addAll(ENEMIES);
+        return result;
+    }
+
+    public static boolean isEliminated(UUID playerId) {
+        return playerId != null && ELIMINATED.contains(playerId);
     }
 
     // 查询某玩家是否属于我方（服务端视角的 ALLIES 队伍）；null/不在名单内返回 false
@@ -347,7 +634,7 @@ public final class StrinovaMatchManager {
     }
 
     public static int targetWins() {
-        return TARGET_WINS;
+        return StrinovaCommonConfig.getMatchTargetWins();
     }
 
     /** 胜者：0 = 未决出，1 = 我方，2 = 敌方。 */
@@ -370,12 +657,28 @@ public final class StrinovaMatchManager {
         return List.copyOf(ROUND_RESULTS);
     }
 
-    // 玩家退出：从两队名单中移除（不补位，演示用）
+    /** 玩家退出（带实体）：先把对局中切成的观战模式还原，避免下次登录还是旁观者。 */
+    public static void onPlayerQuit(ServerPlayer player) {
+        if (player != null) {
+            UUID playerId = player.getUUID();
+            if (playerId != null) {
+                GameType original = ORIGINAL_GAME_MODES.get(playerId);
+                if (original != null && player.gameMode.getGameModeForPlayer() != original) {
+                    player.setGameMode(original);
+                }
+            }
+            onPlayerQuit(player.getUUID());
+        }
+    }
+
+    // 玩家退出：从两队名单中移除（其余玩家继续，人数为 0 的队伍会在下一 tick 判负）
     public static void onPlayerQuit(UUID playerId) {
         if (playerId == null) {
             return;
         }
         ALLIES.remove(playerId);
         ENEMIES.remove(playerId);
+        ELIMINATED.remove(playerId);
+        ORIGINAL_GAME_MODES.remove(playerId);
     }
 }

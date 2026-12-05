@@ -366,12 +366,12 @@ public final class StrinovaNetwork {
         LifecycleEvent.SERVER_STOPPING.register(server -> {
             StrinovaPlayerProfile.removeAll();
             // 对局/战斗状态是静态字段：服务端停止时不清会漏到下一个存档（单机切世界尤其明显）
-            StrinovaMatchManager.stop();
+            StrinovaMatchManager.stop(server);
             StrinovaCombatManager.clearAll();
         });
         LifecycleEvent.SERVER_STARTED.register(server -> {
             // 同一 JVM 启动新服务端时也做一次兜底清理
-            StrinovaMatchManager.stop();
+            StrinovaMatchManager.stop(server);
             StrinovaCombatManager.clearAll();
         });
     }

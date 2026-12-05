@@ -339,5 +339,7 @@
   "hud.strinova.match.round_wins": "Round Wins",
   "hud.strinova.match.victory.ally": "Your team wins",
   "hud.strinova.match.victory.enemy": "Enemy team wins",
+  "hud.strinova.match.eliminated": "[Strinova] You are eliminated this round; spectating until the next round respawn",
+  "hud.strinova.match.join_spectate": "[Strinova] Match in progress: spectating until the next round, then placed on a team",
   "key.strinova.change_agent": "Change Agent (next round)"
 }

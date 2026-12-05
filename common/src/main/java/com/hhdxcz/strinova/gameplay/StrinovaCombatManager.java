@@ -272,6 +272,11 @@ public final class StrinovaCombatManager {
                 }
             }
         }
+        // 单局生命：战斗阶段致命伤害不真正致死，改为观战并结算击杀（返回 0 取消本次伤害）
+        if (actualDamage > 0.0F
+                && StrinovaMatchManager.tryEliminate(victim, attackerEntity, source, actualDamage)) {
+            return 0.0F;
+        }
         return actualDamage;
     }
 
