@@ -193,6 +193,25 @@ public final class StrinovaCombatManager {
         return state(playerId).ultimateMax();
     }
 
+    /** 消耗一次满绝招点（释放绝招）；点数不足返回 false。 */
+    public static boolean consumeUltimate(UUID playerId) {
+        if (playerId == null) {
+            return false;
+        }
+        Holder holder = STATES.get(playerId);
+        if (holder == null) {
+            return false;
+        }
+        synchronized (holder) {
+            if (holder.ultimatePoints < holder.ultimateMax) {
+                return false;
+            }
+            holder.ultimatePoints = 0;
+            holder.ultimateDamage = 0.0F;
+            return true;
+        }
+    }
+
     // ==================== 战斗结算 ====================
 
     // 受击结算：护甲承担 50% 伤害（按 1 MC 伤害 = 7.5 护甲点换算），返回扣甲后应实际造成的 MC 伤害；

@@ -13,6 +13,7 @@ import com.hhdxcz.strinova.gameplay.StrinovaDoubleJump;
 import com.hhdxcz.strinova.gameplay.StrinovaFlyRuntime;
 import com.hhdxcz.strinova.gameplay.StrinovaMatchManager;
 import com.hhdxcz.strinova.gameplay.StrinovaPlayerProfile;
+import com.hhdxcz.strinova.gameplay.StrinovaSkillManager;
 import com.hhdxcz.strinova.paper.WaPaperState;
 import com.hhdxcz.strinova.paper.StrinovaWallBlacklist;
 import dev.architectury.event.events.common.LifecycleEvent;
@@ -47,6 +48,8 @@ public final class StrinovaNetwork {
     public static final ResourceLocation C2S_IMPORT_WALL_BLACKLIST = new ResourceLocation(StrinovaMod.MOD_ID, "c2s_import_wall_blacklist");
     public static final ResourceLocation C2S_COLLISION_CONFIG = new ResourceLocation(StrinovaMod.MOD_ID, "c2s_collision_config");
     public static final ResourceLocation C2S_PROFILE = new ResourceLocation(StrinovaMod.MOD_ID, "c2s_profile");
+    /** 客户端请求释放技能（slot：0=Q 1=X 2=C）。 */
+    public static final ResourceLocation C2S_CAST_SKILL = new ResourceLocation(StrinovaMod.MOD_ID, "c2s_cast_skill");
 
     // 服务端到客户端数据包标识
     public static final ResourceLocation S2C_WALL_SYNC = new ResourceLocation(StrinovaMod.MOD_ID, "s2c_wall_sync");
@@ -57,12 +60,14 @@ public final class StrinovaNetwork {
     public static final ResourceLocation S2C_COLLISION_CONFIG = new ResourceLocation(StrinovaMod.MOD_ID, "s2c_collision_config");
     public static final ResourceLocation S2C_MOD_ENABLED = new ResourceLocation(StrinovaMod.MOD_ID, "s2c_mod_enabled");
     public static final ResourceLocation S2C_MATCH_STATE = new ResourceLocation(StrinovaMod.MOD_ID, "s2c_match_state");
+    /** 服务端下发技能冷却/绝招点（HUD 技能栏）。 */
+    public static final ResourceLocation S2C_SKILL_STATE = new ResourceLocation(StrinovaMod.MOD_ID, "s2c_skill_state");
 
     /**
      * 客户端/服务端网络协议版本：任何数据包字段增删都要 +1。
      * 客户端与服务端不一致时会在聊天栏提示，避免"旧版本 jar 静默错乱"。
      */
-    public static final int PROTOCOL_VERSION = 2;
+    public static final int PROTOCOL_VERSION = 3;
 
     // 对局状态广播节流（服务端）：500ms 一次，避免每 tick 发包
     private static long strinova$lastMatchBroadcastMs;
@@ -355,6 +360,19 @@ public final class StrinovaNetwork {
                             agentId, player.getName().getString());
                 }
             });
+        });
+
+        // 释放技能请求（Q/X/C）：服务端校验角色/冷却/绝招点后结算
+        NetworkManager.registerReceiver(NetworkManager.Side.C2S, C2S_CAST_SKILL, (buf, context) -> {
+            var p = context.getPlayer();
+            if (!(p instanceof ServerPlayer player)) {
+                return;
+            }
+            if (!StrinovaMod.isEnabled()) {
+                return;
+            }
+            int slot = buf.readInt();
+            context.queue(() -> StrinovaSkillManager.cast(player, slot));
         });
 
         // 玩家退出时清理其档案；服务器停止时整体清空（避免同一 JVM 切换存档后残留旧档案）
@@ -733,6 +751,21 @@ public final class StrinovaNetwork {
                 }
             });
         });
+
+        // 技能冷却/绝招点同步：驱动 HUD 技能栏 Q/X/C
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, S2C_SKILL_STATE, (buf, context) -> {
+            float qCooldown = buf.readFloat();
+            float cCooldown = buf.readFloat();
+            boolean qReady = buf.readBoolean();
+            boolean cReady = buf.readBoolean();
+            int ultimatePoints = buf.readInt();
+            int ultimateMax = buf.readInt();
+            context.queue(() -> {
+                StrinovaHudState.setSkills(new float[]{qCooldown, 0.0F, cCooldown},
+                        new boolean[]{qReady, true, cReady});
+                StrinovaHudState.setUltimate(ultimatePoints, ultimateMax);
+            });
+        });
     }
 
     // 刷新客户端本地玩家的碰撞箱尺寸
@@ -941,6 +974,29 @@ public final class StrinovaNetwork {
         buf.writeInt(StrinovaPlayerProfile.clampGrowthPoints(defensePoints));
         buf.writeInt(awakeningMask & 0x7);
         NetworkManager.sendToServer(C2S_PROFILE, buf);
+    }
+
+    /** 客户端：请求释放技能（slot：0=Q 战术 / 1=X 绝招 / 2=C 主动）。 */
+    public static void sendCastSkill(int slot) {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        buf.writeInt(slot);
+        NetworkManager.sendToServer(C2S_CAST_SKILL, buf);
+    }
+
+    /** 服务端：下发技能冷却与绝招点（冷却用「剩余秒数 / 30」的 HUD 约定值）。 */
+    public static void sendSkillState(ServerPlayer target, float qCooldown, float cCooldown,
+                                      boolean qReady, boolean cReady, int ultimatePoints, int ultimateMax) {
+        if (target == null) {
+            return;
+        }
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        buf.writeFloat(qCooldown);
+        buf.writeFloat(cCooldown);
+        buf.writeBoolean(qReady);
+        buf.writeBoolean(cReady);
+        buf.writeInt(ultimatePoints);
+        buf.writeInt(ultimateMax);
+        NetworkManager.sendToPlayer(target, S2C_SKILL_STATE, buf);
     }
 
     // 向所有在线玩家广播某玩家的完整碰撞配置

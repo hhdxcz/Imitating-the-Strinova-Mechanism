@@ -30,6 +30,9 @@ public final class StrinovaKeyBindings {
     private static KeyMapping growthKey;
     private static KeyMapping growthAltKey;
     private static KeyMapping changeAgentKey;
+    private static KeyMapping skillQKey;
+    private static KeyMapping skillXKey;
+    private static KeyMapping skillCKey;
     private static String wallKeyName = "key.keyboard.r";
     private static boolean lastCtrlDown;
     private static boolean lastFly;
@@ -75,6 +78,22 @@ public final class StrinovaKeyBindings {
         changeAgentKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.strinova.change_agent",
                 GLFW.GLFW_KEY_H,
+                "key.categories.strinova"
+        ));
+        // Q/X/C：战术/绝招/主动技能（默认键位对齐 HUD；Q 与原版丢弃物品冲突，可在按键设置里改）
+        skillQKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.strinova.skill_q",
+                GLFW.GLFW_KEY_Q,
+                "key.categories.strinova"
+        ));
+        skillXKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.strinova.skill_x",
+                GLFW.GLFW_KEY_X,
+                "key.categories.strinova"
+        ));
+        skillCKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.strinova.skill_c",
+                GLFW.GLFW_KEY_C,
                 "key.categories.strinova"
         ));
 
@@ -136,6 +155,24 @@ public final class StrinovaKeyBindings {
         if (changeAgentKey != null) {
             while (changeAgentKey.consumeClick()) {
                 com.hhdxcz.strinova.client.StrinovaMatchClientFlow.tryOpenChangeAgent(client);
+            }
+        }
+        // Q/X/C：释放技能（服务端校验冷却/绝招点/角色）
+        if (client.screen == null) {
+            if (skillQKey != null) {
+                while (skillQKey.consumeClick()) {
+                    StrinovaNetwork.sendCastSkill(0);
+                }
+            }
+            if (skillXKey != null) {
+                while (skillXKey.consumeClick()) {
+                    StrinovaNetwork.sendCastSkill(1);
+                }
+            }
+            if (skillCKey != null) {
+                while (skillCKey.consumeClick()) {
+                    StrinovaNetwork.sendCastSkill(2);
+                }
             }
         }
         var player = client.player;

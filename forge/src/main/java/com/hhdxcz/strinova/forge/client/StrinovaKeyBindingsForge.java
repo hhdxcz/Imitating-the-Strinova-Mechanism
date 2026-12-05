@@ -35,6 +35,9 @@ public final class StrinovaKeyBindingsForge {
     private static KeyMapping growthKey;
     private static KeyMapping growthAltKey;
     private static KeyMapping changeAgentKey;
+    private static KeyMapping skillQKey;
+    private static KeyMapping skillXKey;
+    private static KeyMapping skillCKey;
     private static String wallKeyName = "key.keyboard.r";
     private static boolean lastCtrlDown;
     private static boolean lastJumpDown;
@@ -79,11 +82,30 @@ public final class StrinovaKeyBindingsForge {
                 GLFW.GLFW_KEY_H,
                 "key.categories.strinova"
         );
+        // Q/X/C：战术/绝招/主动技能
+        skillQKey = new KeyMapping(
+                "key.strinova.skill_q",
+                GLFW.GLFW_KEY_Q,
+                "key.categories.strinova"
+        );
+        skillXKey = new KeyMapping(
+                "key.strinova.skill_x",
+                GLFW.GLFW_KEY_X,
+                "key.categories.strinova"
+        );
+        skillCKey = new KeyMapping(
+                "key.strinova.skill_c",
+                GLFW.GLFW_KEY_C,
+                "key.categories.strinova"
+        );
         event.register(stringifyKey);
         event.register(wallKey);
         event.register(growthKey);
         event.register(growthAltKey);
         event.register(changeAgentKey);
+        event.register(skillQKey);
+        event.register(skillXKey);
+        event.register(skillCKey);
     }
 
     public static boolean rebindWallKey(String rawKey) {
@@ -428,5 +450,27 @@ public final class StrinovaKeyBindingsForge {
         player.setDeltaMovement(motion.x, newY, motion.z);
         player.hasImpulse = true;
         player.fallDistance = 0.0F;
+    }
+
+    /** 客户端 tick：处理 Q/X/C 技能按键（发送释放请求，服务端校验）。 */
+    public static void handleSkillKeys(net.minecraft.client.Minecraft client) {
+        if (client == null || client.screen != null) {
+            return;
+        }
+        if (skillQKey != null) {
+            while (skillQKey.consumeClick()) {
+                com.hhdxcz.strinova.net.StrinovaNetwork.sendCastSkill(0);
+            }
+        }
+        if (skillXKey != null) {
+            while (skillXKey.consumeClick()) {
+                com.hhdxcz.strinova.net.StrinovaNetwork.sendCastSkill(1);
+            }
+        }
+        if (skillCKey != null) {
+            while (skillCKey.consumeClick()) {
+                com.hhdxcz.strinova.net.StrinovaNetwork.sendCastSkill(2);
+            }
+        }
     }
 }

@@ -382,6 +382,7 @@ public final class StrinovaClientInitForge {
             com.hhdxcz.strinova.client.StrinovaMatchClientFlow.tick(Minecraft.getInstance());
             // 公告中心：进入世界后联网检查，有未读公告时自动弹出
             com.hhdxcz.strinova.client.StrinovaAnnouncements.tick(Minecraft.getInstance());
+            StrinovaKeyBindingsForge.handleSkillKeys(Minecraft.getInstance());
         }
     }
 }

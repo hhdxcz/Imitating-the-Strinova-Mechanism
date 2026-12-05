@@ -349,5 +349,14 @@
   "hud.strinova.match.bomb_exploded": "炸弹爆炸",
   "hud.strinova.match.bomb_timer": "炸弹倒计时 %s 秒",
   "hud.strinova.match.need_site": "不在包点范围内，无法下包",
-  "key.strinova.change_agent": "更换角色（下回合生效）"
+  "key.strinova.change_agent": "更换角色（下回合生效）",
+  "key.strinova.skill_q": "技能 Q（战术）",
+  "key.strinova.skill_x": "技能 X（绝招）",
+  "key.strinova.skill_c": "技能 C（主动）",
+  "hud.strinova.skill.need_combat": "只能在战斗阶段使用技能",
+  "hud.strinova.skill.need_agent": "请先在选角界面选择角色",
+  "hud.strinova.skill.ult_not_ready": "绝招点不足",
+  "hud.strinova.skill.cooldown": "技能冷却中：%s 秒",
+  "hud.strinova.skill.cast": "已释放：%s",
+  "hud.strinova.skill.generic": "技能"
 }

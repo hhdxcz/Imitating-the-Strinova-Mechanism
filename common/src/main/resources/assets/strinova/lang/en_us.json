@@ -349,5 +349,14 @@
   "hud.strinova.match.bomb_exploded": "Bomb exploded",
   "hud.strinova.match.bomb_timer": "Bomb timer %s s",
   "hud.strinova.match.need_site": "Not inside a bomb site, cannot plant",
-  "key.strinova.change_agent": "Change Agent (next round)"
+  "key.strinova.change_agent": "Change Agent (next round)",
+  "key.strinova.skill_q": "Skill Q (Tactical)",
+  "key.strinova.skill_x": "Skill X (Ultimate)",
+  "key.strinova.skill_c": "Skill C (Active)",
+  "hud.strinova.skill.need_combat": "Skills can only be used during combat",
+  "hud.strinova.skill.need_agent": "Pick an agent first",
+  "hud.strinova.skill.ult_not_ready": "Not enough ultimate points",
+  "hud.strinova.skill.cooldown": "Skill cooling down: %s s",
+  "hud.strinova.skill.cast": "Cast: %s",
+  "hud.strinova.skill.generic": "Skill"
 }

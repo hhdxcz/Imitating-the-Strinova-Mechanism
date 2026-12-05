@@ -9,6 +9,7 @@ import com.hhdxcz.strinova.gameplay.StrinovaAirJumpSettings;
 import com.hhdxcz.strinova.gameplay.StrinovaCombatManager;
 import com.hhdxcz.strinova.gameplay.StrinovaFlyRuntime;
 import com.hhdxcz.strinova.gameplay.StrinovaMatchManager;
+import com.hhdxcz.strinova.gameplay.StrinovaSkillManager;
 import com.hhdxcz.strinova.net.StrinovaNetwork;
 import com.hhdxcz.strinova.paper.WaPaperState;
 import net.fabricmc.api.ModInitializer;
@@ -110,6 +111,7 @@ public class StrinovaModFabric implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             StrinovaMatchManager.tick(server);
             StrinovaCombatManager.tick(server);
+            StrinovaSkillManager.tick(server);
             // 广播对局状态（网络层内部 500ms 节流；驱动 HUD 倒计时/比分/击杀播报刷新）
             StrinovaNetwork.broadcastMatchState(server);
         });

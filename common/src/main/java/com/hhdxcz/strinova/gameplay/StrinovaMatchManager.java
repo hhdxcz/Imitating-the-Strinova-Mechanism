@@ -157,6 +157,7 @@ public final class StrinovaMatchManager {
         }
         // 新对局从头开始：清掉上一局的 KDA/护甲/绝招点/延迟伤害事件
         StrinovaCombatManager.clearAll();
+        StrinovaSkillManager.clearAll();
         ALLIES.clear();
         ENEMIES.clear();
         ROUND_RESULTS.clear();
@@ -234,6 +235,7 @@ public final class StrinovaMatchManager {
         }
         clearBomb(server);
         removeBombItemsFromOnline(server);
+        StrinovaSkillManager.clearAll();
         ELIMINATED.clear();
         ORIGINAL_GAME_MODES.clear();
         active = false;
@@ -372,6 +374,7 @@ public final class StrinovaMatchManager {
                 giveBombItem(player);
             }
         }
+        StrinovaSkillManager.resetRound(server);
     }
 
     /** 传送到对应出生点：优先用进攻/防守方出生点，未设置时退回队伍出生点。 */
@@ -937,6 +940,11 @@ public final class StrinovaMatchManager {
         return playerId != null && ELIMINATED.contains(playerId);
     }
 
+    /** 是否为本局参与者（两队之一）。 */
+    public static boolean isParticipant(UUID playerId) {
+        return playerId != null && (ALLIES.contains(playerId) || ENEMIES.contains(playerId));
+    }
+
     // 查询某玩家是否属于我方（服务端视角的 ALLIES 队伍）；null/不在名单内返回 false
     public static boolean isAlly(UUID playerId) {
         return playerId != null && ALLIES.contains(playerId);
@@ -1042,5 +1050,6 @@ public final class StrinovaMatchManager {
         ENEMIES.remove(playerId);
         ELIMINATED.remove(playerId);
         ORIGINAL_GAME_MODES.remove(playerId);
+        StrinovaSkillManager.clearPlayer(playerId);
     }
 }
