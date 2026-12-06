@@ -291,6 +291,24 @@ public abstract class EntitySetBoundingBoxMixin {
         return new AABB(box.minX, minY, box.minZ, box.maxX, maxY, box.maxZ);
     }
 
+    // 弦化/飘飞移动：用自定义 OBB 替换原版 AABB collide，实现任意角度移动碰撞
+    @Inject(method = "collide(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;",
+            at = @At("HEAD"), cancellable = true, require = 0)
+    private void strinova$obbCollide(Vec3 movement, CallbackInfoReturnable<Vec3> cir) {
+        Object selfObj = this;
+        if (!(selfObj instanceof Player player)) {
+            return;
+        }
+        UUID playerId = player.getUUID();
+        if (!WaPaperState.isPaper(playerId) && !WaPaperState.isFly(playerId)) {
+            return;
+        }
+        if (player.isSpectator() || player.isPassenger() || player.noPhysics) {
+            return;
+        }
+        cir.setReturnValue(com.hhdxcz.strinova.paper.StrinovaObbCollision.collide(player, movement));
+    }
+
     // 弦化/飘飞时视角改变也立即刷新 AABB，否则站着转动视角 F3+B 框不会跟随
     @Inject(method = "setYRot(F)V", at = @At("TAIL"), require = 0)
     private void strinova$refreshRotatedBoxOnYaw(float yaw, CallbackInfo ci) {

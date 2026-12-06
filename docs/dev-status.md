@@ -2,7 +2,7 @@
 
 > 目的：新会话只需读本文件即可恢复上下文，不必携带历史对话。
 > 仓库：`F:\xiangmu\2dai\Imitating-the-Strinova-Mechanism`
-> 当前版本：2.1.3（Minecraft 1.20.1 / Fabric + Forge / Architectury）
+> 当前版本：2.1.4（Minecraft 1.20.1 / Fabric + Forge / Architectury）
 
 ## 构建
 
@@ -10,7 +10,7 @@
 .\gradlew.bat --offline --console=plain build -x test
 ```
 
-产物：`fabric/build/libs/...-fabric-2.1.3.jar`、`forge/build/libs/...-forge-2.1.3.jar`。
+产物：`fabric/build/libs/...-fabric-2.1.4.jar`、`forge/build/libs/...-forge-2.1.4.jar`。
 提交前注意：仓库已配置 git 用户；推送 `git push origin main`。
 
 ## 已完成的模块
@@ -236,6 +236,16 @@
 - 子弹/投掷物命中接入 OBB 过滤：伤害来源为 Projectile 或类名含 bullet、且 victim 处于弦化/飘飞时，
   用线段与 OBB 相交检测（0.35 格容差）判定，原版 AABB 斜角误命中会被取消；
 - **仍未实现**：玩家移动/方块碰撞仍使用外接 AABB；要真正任意角度参与移动，需要替换原版 `Entity.collide` 引擎。
+
+## 增量更新：2.1.4 真正的 OBB 移动碰撞（2026-12-06）
+
+- 新增 `StrinovaObbCollision`，并在 `Entity.collide(Vec3)` 头部 Mixin：弦化/飘飞玩家的移动不再走原版 AABB，
+  改用旋转 OBB 对周围方块/实体 AABB 做 SAT 相交检测；
+- 采用 Y→X→Z 逐轴二分（12 次）求最大可移动距离，保留贴墙滑动；
+- 广相收集 `getBlockCollisions` + `getEntityCollisions`，OBB 与 AABB 做 3+3+9 分离轴检测；
+- 新增 JUnit `ObbCollisionTest`，验证薄片中心命中、斜角不命中；
+- **限制**：未实现自动台阶抬升（需要手动跳上台阶）、液体等特殊移动；其他原版系统仍可能直接读 AABB；
+  当前 OBB 外的原版 AABB 仅作 broad phase/兜底。
 
 ## 已知限制 / 近似实现
 

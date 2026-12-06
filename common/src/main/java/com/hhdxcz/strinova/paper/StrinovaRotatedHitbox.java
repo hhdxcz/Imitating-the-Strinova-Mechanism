@@ -72,6 +72,12 @@ public record StrinovaRotatedHitbox(Vec3 center, Vec3 right, Vec3 up, Vec3 forwa
                 width * 0.5D + extraX * 0.5D, thickness * 0.5D, length * 0.5D);
     }
 
+    /** 平移中心，保持朝向/尺寸。 */
+    public StrinovaRotatedHitbox translate(Vec3 offset) {
+        return new StrinovaRotatedHitbox(center.add(offset), right, up, forward,
+                halfRight, halfUp, halfForward);
+    }
+
     /** 8 个角点（底面 4 个在前）。 */
     public Vec3[] corners() {
         Vec3 r = right.scale(halfRight);
