@@ -1,6 +1,7 @@
 package com.hhdxcz.strinova.gameplay;
 
 import com.hhdxcz.strinova.client.hud.StrinovaTaczCompat;
+import com.hhdxcz.strinova.paper.StrinovaRotatedHitbox;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -9,6 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -260,6 +262,28 @@ public final class StrinovaCombatManager {
         UUID victimId = victim.getUUID();
         if (victimId == null) {
             return mcDamage;
+        }
+        // 弦化/飘飞：用自定义 OBB 过滤子弹/投掷物命中（原版 AABB 的角落不再算命中）
+        if (source != null) {
+            Entity direct = source.getDirectEntity();
+            boolean projectileLike = direct != null
+                    && (direct instanceof Projectile
+                    || direct.getClass().getName().toLowerCase(Locale.ROOT).contains("bullet"));
+            if (projectileLike && direct != victim && !(direct instanceof LivingEntity)) {
+                StrinovaRotatedHitbox box = StrinovaRotatedHitbox.forPlayer(victim);
+                if (box != null) {
+                    Vec3 to = direct.position();
+                    Vec3 from = to.subtract(direct.getDeltaMovement().scale(2.0D));
+                    boolean hit = box.intersectsSegment(from, to);
+                    if (!hit) {
+                        // 高速子弹/同步延迟容差：轨迹端点距 OBB 0.35 格内也算擦中
+                        hit = box.distanceToPoint(to) <= 0.35D || box.distanceToPoint(from) <= 0.35D;
+                    }
+                    if (!hit) {
+                        return 0.0F;
+                    }
+                }
+            }
         }
         long now = System.currentTimeMillis();
         // 命中部位：TACZ 等模组可能把爆头信息挂在 DamageSource/直接实体/NBT 上；反射探测失败一律 false

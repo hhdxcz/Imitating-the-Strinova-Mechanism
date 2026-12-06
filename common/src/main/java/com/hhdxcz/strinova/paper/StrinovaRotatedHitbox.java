@@ -1,5 +1,6 @@
 package com.hhdxcz.strinova.paper;
 
+import com.hhdxcz.strinova.collision.StrinovaCollisionBoxTuning;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -27,28 +28,48 @@ public record StrinovaRotatedHitbox(Vec3 center, Vec3 right, Vec3 up, Vec3 forwa
             return null;
         }
         EntityDimensions dims = player.getDimensions(player.getPose());
-        double yawRad = Math.toRadians(player.getYRot());
-        double cos = Math.cos(yawRad);
-        double sin = Math.sin(yawRad);
-        Vec3 up = new Vec3(0.0D, 1.0D, 0.0D);
-        // 弦化薄片的长轴沿玩家左右方向；飘飞长条的长轴沿视线水平方向⁠​‌​​​‍​‌​​‍​​​‍‍‌‍​​‌‍‌‌​‌‌‌‌‌​‍​‌‌‍​‍‍‍‍​​​‌‍‌‍​​‌‌‌​‌​​​‍‌​‍‍​‍​​​‌‌‌‌‌​​​‌‍​​​​​‍​‌‍‍​‌​​‌‍‌‍​​​‌​‍​​​‍‌‍​‌‍‍‌‍​‍‍‌‌‌​‍‌‌‌‌​‌‍​‌​⁡
-        Vec3 right = new Vec3(cos, 0.0D, sin);
-        Vec3 forward = new Vec3(-sin, 0.0D, cos);
+        // 关联“自定义碰撞箱”界面的偏移/尺寸设置（弦化用 sync，飘飞用 fly）⁠​‌​​​‍​‌​​‍​​​‍‍‌‍​​‌‍‌‌​‌‌‌‌‌​‍​‌‌‍​‍‍‍‍​​​‌‍‌‍​​‌‌‌​‌​​​‍‌​‍‍​‍​​​‌‌‌‌‌​​​‌‍​​​​​‍​‌‍‍​‌​​‌‍‌‍​​​‌​‍​​​‍‌‍​‌‍‍‌‍​‍‍‌‌‌​‍‌‌‌‌​‌‍​‌​⁡
+        StrinovaCollisionBoxTuning.Tuning tuning = paper
+                ? StrinovaCollisionBoxTuning.getSync(id) : StrinovaCollisionBoxTuning.getFly(id);
+        double offsetX = tuning.offsetX();
+        double offsetY = tuning.offsetY();
+        double offsetZ = tuning.offsetZ();
+        double extraX = tuning.sizeX();
+        double extraY = tuning.sizeY();
+        double extraZ = tuning.sizeZ();
 
+        double yawRad = Math.toRadians(player.getYRot());
+        Vec3 up = new Vec3(0.0D, 1.0D, 0.0D);
         double width = Math.max(0.05D, dims.width);
         if (paper) {
-            double height = Math.max(0.1D, dims.height);
+            // 纸片模型视觉平面相对正前方有 45° 朝向；碰撞盒同步旋转，贴合身体
+            double planeYaw = yawRad - Math.PI / 4.0D;
+            double cos = Math.cos(planeYaw);
+            double sin = Math.sin(planeYaw);
+            Vec3 right = new Vec3(cos, 0.0D, sin);
+            Vec3 forward = new Vec3(-sin, 0.0D, cos);
+            double height = Math.max(0.1D, dims.height + extraY);
             double thickness = Math.max(0.02D, width * 0.06D);
-            Vec3 center = new Vec3(player.getX(), player.getY() + height * 0.5D, player.getZ());
+            Vec3 center = new Vec3(player.getX() + offsetX,
+                    player.getY() + offsetY + height * 0.5D,
+                    player.getZ() + offsetZ);
             return new StrinovaRotatedHitbox(center, right, up, forward,
-                    width * 0.5D, height * 0.5D, thickness * 0.5D);
+                    Math.max(0.05D, width * 0.5D + extraX * 0.5D), height * 0.5D,
+                    Math.max(0.02D, thickness * 0.5D + extraZ * 0.5D));
         }
 
-        double height = Math.max(0.02D, width * 0.2D);
-        double length = Math.max(0.1D, dims.height);
-        Vec3 center = new Vec3(player.getX(), player.getY() + height * 0.5D, player.getZ());
+        double cos = Math.cos(yawRad);
+        double sin = Math.sin(yawRad);
+        // 飘飞长条的长轴沿视线水平方向
+        Vec3 right = new Vec3(cos, 0.0D, sin);
+        Vec3 forward = new Vec3(-sin, 0.0D, cos);
+        double thickness = Math.max(0.02D, width * 0.2D + extraY);
+        double length = Math.max(0.1D, dims.height + extraZ);
+        Vec3 center = new Vec3(player.getX() + offsetX,
+                player.getY() + offsetY + thickness * 0.5D,
+                player.getZ() + offsetZ);
         return new StrinovaRotatedHitbox(center, right, up, forward,
-                width * 0.5D, height * 0.5D, length * 0.5D);
+                width * 0.5D + extraX * 0.5D, thickness * 0.5D, length * 0.5D);
     }
 
     /** 8 个角点（底面 4 个在前）。 */
@@ -66,6 +87,15 @@ public record StrinovaRotatedHitbox(Vec3 center, Vec3 right, Vec3 up, Vec3 forwa
                 center.subtract(r).subtract(u).subtract(f),
                 center.subtract(r).subtract(u).add(f)
         };
+    }
+
+    /** 点到旋转盒表面的距离（在盒内为 0）。 */
+    public double distanceToPoint(Vec3 point) {
+        Vec3 delta = point.subtract(center);
+        double dx = Math.max(0.0D, Math.abs(delta.dot(right)) - halfRight);
+        double dy = Math.max(0.0D, Math.abs(delta.dot(up)) - halfUp);
+        double dz = Math.max(0.0D, Math.abs(delta.dot(forward)) - halfForward);
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
     /** 点是否在旋转盒内（局部坐标绝对值比较）。 */

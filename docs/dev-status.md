@@ -2,7 +2,7 @@
 
 > 目的：新会话只需读本文件即可恢复上下文，不必携带历史对话。
 > 仓库：`F:\xiangmu\2dai\Imitating-the-Strinova-Mechanism`
-> 当前版本：2.1.2（Minecraft 1.20.1 / Fabric + Forge / Architectury）
+> 当前版本：2.1.3（Minecraft 1.20.1 / Fabric + Forge / Architectury）
 
 ## 构建
 
@@ -10,7 +10,7 @@
 .\gradlew.bat --offline --console=plain build -x test
 ```
 
-产物：`fabric/build/libs/...-fabric-2.1.2.jar`、`forge/build/libs/...-forge-2.1.2.jar`。
+产物：`fabric/build/libs/...-fabric-2.1.3.jar`、`forge/build/libs/...-forge-2.1.3.jar`。
 提交前注意：仓库已配置 git 用户；推送 `git push origin main`。
 
 ## 已完成的模块
@@ -228,6 +228,14 @@
   绘制旋转盒线框（白色，含斜边辅助线）；
 - **限制**：目前 OBB 用于 F3+B 显示；玩家移动/方块碰撞仍使用外接 AABB，因为替换原版移动碰撞引擎风险大；
   伤害命中判定也仍走原版 AABB（后续可用 `intersectsSegment` 接入自定义命中）。
+
+## 增量更新：2.1.3 旋转碰撞体对齐与命中过滤（2026-12-06）
+
+- 弦化 OBB 按纸片模型的实际视觉朝向旋转 **-45°**，贴合角色身体，不再横平竖直；
+- 飘飞/弦化 OBB 关联“自定义碰撞箱”界面设置：`offsetX/Y/Z`、`sizeX/Y/Z` 都参与旋转盒尺寸/位置；
+- 子弹/投掷物命中接入 OBB 过滤：伤害来源为 Projectile 或类名含 bullet、且 victim 处于弦化/飘飞时，
+  用线段与 OBB 相交检测（0.35 格容差）判定，原版 AABB 斜角误命中会被取消；
+- **仍未实现**：玩家移动/方块碰撞仍使用外接 AABB；要真正任意角度参与移动，需要替换原版 `Entity.collide` 引擎。
 
 ## 已知限制 / 近似实现
 
