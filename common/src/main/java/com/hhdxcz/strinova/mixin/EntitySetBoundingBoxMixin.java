@@ -313,6 +313,27 @@ public abstract class EntitySetBoundingBoxMixin {
         cir.setReturnValue(com.hhdxcz.strinova.paper.StrinovaObbCollision.collide(player, movement));
     }
 
+    // OBB collide 之后修正 onGround：否则平地弦化会被误判为空中，导致连按 Ctrl 进入飘飞
+    @Inject(method = "move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V",
+            at = @At("RETURN"), require = 0)
+    private void strinova$refreshObbOnGround(net.minecraft.world.entity.MoverType type, Vec3 movement,
+                                             CallbackInfo ci) {
+        Object selfObj = this;
+        if (!(selfObj instanceof Player player)) {
+            return;
+        }
+        UUID playerId = player.getUUID();
+        if (!WaPaperState.isPaper(playerId) && !WaPaperState.isFly(playerId)) {
+            return;
+        }
+        if (WaPaperState.isWall(playerId) || player.isSpectator() || player.isPassenger() || player.noPhysics) {
+            return;
+        }
+        if (com.hhdxcz.strinova.paper.StrinovaObbCollision.isStandingOnGround(player)) {
+            player.setOnGround(true);
+        }
+    }
+
     // 弦化/飘飞时视角改变也立即刷新 AABB，否则站着转动视角 F3+B 框不会跟随
     @Inject(method = "setYRot(F)V", at = @At("TAIL"), require = 0)
     private void strinova$refreshRotatedBoxOnYaw(float yaw, CallbackInfo ci) {

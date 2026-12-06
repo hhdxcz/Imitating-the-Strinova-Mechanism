@@ -2,7 +2,7 @@
 
 > 目的：新会话只需读本文件即可恢复上下文，不必携带历史对话。
 > 仓库：`F:\xiangmu\2dai\Imitating-the-Strinova-Mechanism`
-> 当前版本：2.1.6（Minecraft 1.20.1 / Fabric + Forge / Architectury）
+> 当前版本：2.1.7（Minecraft 1.20.1 / Fabric + Forge / Architectury）
 
 ## 构建
 
@@ -10,7 +10,7 @@
 .\gradlew.bat --offline --console=plain build -x test
 ```
 
-产物：`fabric/build/libs/...-fabric-2.1.6.jar`、`forge/build/libs/...-forge-2.1.6.jar`。
+产物：`fabric/build/libs/...-fabric-2.1.7.jar`、`forge/build/libs/...-forge-2.1.7.jar`。
 提交前注意：仓库已配置 git 用户；推送 `git push origin main`。
 
 ## 已完成的模块
@@ -259,6 +259,14 @@
 - 按反馈修正：**贴墙状态不改**，继续使用以前的碰撞箱（原版轴对齐 AABB + 原有贴墙 AABB 调整逻辑）；
 - 非贴墙弦化/飘飞仍使用自定义 OBB：F3+B 旋转显示、OBB 移动碰撞、子弹命中过滤、自定义碰撞箱参数；
 - 具体实现：`StrinovaRotatedHitbox.forPlayer` 在贴墙时返回 null；原版 hitbox 隐藏、OBB collide、OBB 命中过滤均跳过贴墙玩家。
+
+## 增量更新：2.1.7 修复 OBB 平地卡住/误飘飞（2026-12-06）
+
+- SAT 相交检测加入 `1e-5` 接触容差：OBB 底面刚好贴着地面/墙面时不再视为碰撞，
+  修复“空地上弦化被地面卡住、必须跳起才能走”；
+- 新增 OBB 落地探针 + `Entity.move` RETURN 修正 `onGround`：
+  平地弦化/飘飞不会再被误判为空中，避免连按 Ctrl 误进飘飞；
+- 贴墙状态仍沿用以前的 AABB 碰撞箱/逻辑（2.1.6 行为不变）。
 
 ## 已知限制 / 近似实现
 

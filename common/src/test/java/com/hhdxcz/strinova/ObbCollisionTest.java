@@ -30,6 +30,18 @@ class ObbCollisionTest {
     }
 
     @Test
+    void touchingGroundIsNotACollision() {
+        // OBB 底部刚好在 y=0，地面 AABB 顶部也在 y=0：接触不应阻挡水平移动
+        StrinovaRotatedHitbox standing = box(new Vec3(0.0D, 0.5D, 0.0D),
+                new Vec3(1.0D, 0.0D, 0.0D), new Vec3(0.0D, 0.0D, 1.0D), 1.0D, 0.05D);
+        assertFalse(StrinovaObbCollision.intersectsAabb(standing,
+                new AABB(-16.0D, -1.0D, -16.0D, 16.0D, 0.0D, 16.0D)));
+        // 真正下沉进地面才算碰撞
+        assertTrue(StrinovaObbCollision.intersectsAabb(standing,
+                new AABB(-16.0D, -1.0D, -16.0D, 16.0D, 0.02D, 16.0D)));
+    }
+
+    @Test
     void rotatedBoxDoesNotUseAxisAlignedCorners() {
         double angle = Math.PI / 4.0D;
         Vec3 right = new Vec3(Math.cos(angle), 0.0D, Math.sin(angle));

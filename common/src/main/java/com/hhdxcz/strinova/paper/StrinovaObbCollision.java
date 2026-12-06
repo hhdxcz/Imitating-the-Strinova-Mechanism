@@ -18,6 +18,9 @@ import java.util.List;
  */
 public final class StrinovaObbCollision {
 
+    /** 接触容差：贴着地面/墙面的 OBB 不算碰撞，否则平地会被地面 AABB 卡住。 */
+    private static final double SAT_EPSILON = 1.0E-5D;
+
     private static final Vec3 AXIS_X = new Vec3(1.0D, 0.0D, 0.0D);
     private static final Vec3 AXIS_Y = new Vec3(0.0D, 1.0D, 0.0D);
     private static final Vec3 AXIS_Z = new Vec3(0.0D, 0.0D, 1.0D);
@@ -68,6 +71,19 @@ public final class StrinovaObbCollision {
             }
         }
         return current.add(axis.scale(delta * low));
+    }
+
+    /** 站在地面检测：向下 0.02 格探针与 OBB 相交，用于修正 OBB collide 后的 onGround。 */
+    public static boolean isStandingOnGround(Player player) {
+        StrinovaRotatedHitbox box = StrinovaRotatedHitbox.forPlayer(player);
+        if (box == null) {
+            return false;
+        }
+        List<AABB> colliders = collectColliders(player, box, new Vec3(0.0D, -0.05D, 0.0D));
+        if (colliders.isEmpty()) {
+            return false;
+        }
+        return collides(box, new Vec3(0.0D, -0.02D, 0.0D), colliders);
     }
 
     private static boolean collides(StrinovaRotatedHitbox box, Vec3 offset, List<AABB> colliders) {
@@ -126,7 +142,7 @@ public final class StrinovaObbCollision {
             for (int j = 0; j < 3; j++) {
                 radius += obbHalf[j] * Math.abs(obbAxes[j].dot(axis));
             }
-            if (projection > radius) {
+            if (projection >= radius - SAT_EPSILON) {
                 return false;
             }
         }
@@ -138,7 +154,7 @@ public final class StrinovaObbCollision {
             for (int j = 0; j < 3; j++) {
                 radius += aabbHalf[j] * Math.abs(aabbAxes[j].dot(axis));
             }
-            if (projection > radius) {
+            if (projection >= radius - SAT_EPSILON) {
                 return false;
             }
         }
@@ -157,7 +173,7 @@ public final class StrinovaObbCollision {
                     radius += obbHalf[i] * Math.abs(obbAxes[i].dot(axis));
                     radius += aabbHalf[i] * Math.abs(aabbAxes[i].dot(axis));
                 }
-                if (projection > radius) {
+                if (projection >= radius - SAT_EPSILON) {
                     return false;
                 }
             }
