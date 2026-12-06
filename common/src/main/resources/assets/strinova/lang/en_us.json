@@ -726,5 +726,7 @@
   "appearance.strinova.gold": "Gilded",
   "appearance.strinova.verdant": "Verdant",
   "config.strinova.agent.appearance_hint": "Color preview (tinting approximation when official skins are unavailable)",
-  "feedback.status.rate_limited": "Too many submissions; please try again in %s s"
+  "feedback.status.rate_limited": "Too many submissions; please try again in %s s",
+  "command.strinova.site.rect_added": "Rectangular bomb site added: %s (width %s × depth %s, yaw %s°)",
+  "command.strinova.site.rect_failed": "Failed to add rectangular bomb site (player required)"
 }

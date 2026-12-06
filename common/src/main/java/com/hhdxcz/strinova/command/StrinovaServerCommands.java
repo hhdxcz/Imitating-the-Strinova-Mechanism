@@ -760,6 +760,13 @@ public final class StrinovaServerCommands {
                                                 .executes(ctx -> addMatchSite(ctx, 6.0D))
                                                 .then(Commands.argument("radius", DoubleArgumentType.doubleArg(1.0D, 32.0D))
                                                         .executes(ctx -> addMatchSite(ctx, DoubleArgumentType.getDouble(ctx, "radius"))))))
+                                .then(Commands.literal("addrect")
+                                        .then(Commands.argument("name", StringArgumentType.word())
+                                                .then(Commands.argument("width", DoubleArgumentType.doubleArg(1.0D, 64.0D))
+                                                        .then(Commands.argument("depth", DoubleArgumentType.doubleArg(1.0D, 64.0D))
+                                                                .executes(ctx -> addMatchRectSite(ctx,
+                                                                        DoubleArgumentType.getDouble(ctx, "width"),
+                                                                        DoubleArgumentType.getDouble(ctx, "depth")))))))
                                 .then(Commands.literal("remove")
                                         .then(Commands.argument("name", StringArgumentType.word())
                                                 .executes(ctx -> removeMatchSite(ctx))))
@@ -771,6 +778,7 @@ public final class StrinovaServerCommands {
                                 }))
                                 .then(Commands.literal("clear").executes(ctx -> {
                                     StrinovaMatchManager.clearBombSites();
+                                    StrinovaNetwork.broadcastBombSites(ctx.getSource().getServer());
                                     ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.072").getString()), true);
                                     return 1;
                                 }))))
@@ -815,6 +823,7 @@ public final class StrinovaServerCommands {
                 ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.msg.078").getString()));
                 return 0;
             }
+            StrinovaNetwork.broadcastBombSites(ctx.getSource().getServer());
             ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.079").getString() + name + Component.translatable("command.strinova.msg.080").getString()
                     + String.format(java.util.Locale.ROOT, "%.1f", radius) + "）"), true);
             return 1;
@@ -824,10 +833,33 @@ public final class StrinovaServerCommands {
         }
     }
 
+    // 添加矩形包点（/strinova match site addrect <name> <width> <depth>）
+    private static int addMatchRectSite(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx,
+                                        double width, double depth) {
+        try {
+            ServerPlayer player = ctx.getSource().getPlayerOrException();
+            String name = StringArgumentType.getString(ctx, "name");
+            if (!StrinovaMatchManager.addRectBombSite(name, player, width, depth)) {
+                ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.site.rect_failed").getString()));
+                return 0;
+            }
+            StrinovaNetwork.broadcastBombSites(ctx.getSource().getServer());
+            String yaw = String.format(java.util.Locale.ROOT, "%.0f", player.getYRot());
+            ctx.getSource().sendSuccess(() -> Component.translatable("command.strinova.site.rect_added",
+                    name, String.format(java.util.Locale.ROOT, "%.1f", width),
+                    String.format(java.util.Locale.ROOT, "%.1f", depth), yaw), true);
+            return 1;
+        } catch (Exception exception) {
+            ctx.getSource().sendFailure(Component.literal(Component.translatable("command.strinova.site.rect_failed").getString()));
+            return 0;
+        }
+    }
+
     // 删除包点（/strinova match site remove <name>）
     private static int removeMatchSite(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx) {
         String name = StringArgumentType.getString(ctx, "name");
         if (StrinovaMatchManager.removeBombSite(name)) {
+            StrinovaNetwork.broadcastBombSites(ctx.getSource().getServer());
             ctx.getSource().sendSuccess(() -> Component.literal(Component.translatable("command.strinova.msg.082").getString() + name), true);
             return 1;
         }

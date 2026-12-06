@@ -22,7 +22,10 @@ import com.hhdxcz.strinova.client.StrinovaCombatSettingsScreen;
 import com.hhdxcz.strinova.client.StrinovaHudEditorScreen;
 import com.hhdxcz.strinova.client.hud.StrinovaHudConfig;
 import com.hhdxcz.strinova.client.hud.StrinovaHudRenderer;
+import com.hhdxcz.strinova.client.StrinovaBombSiteRenderer;
+import com.hhdxcz.strinova.client.hud.StrinovaBombSiteState;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -76,6 +79,7 @@ public final class StrinovaClientInitForge {
         // H4：客户端加入服务器时把本地完整碰撞配置上报给服务端
         MinecraftForge.EVENT_BUS.addListener(StrinovaClientInitForge::onClientLogin);
         MinecraftForge.EVENT_BUS.addListener(StrinovaClientInitForge::onClientLogout);
+        MinecraftForge.EVENT_BUS.addListener(StrinovaClientInitForge::onRenderLevel);
         // 客户端 tick：进世界首帧 / 选角或成长变化后上报 C2S_PROFILE（角色 + 成长等级）
         MinecraftForge.EVENT_BUS.addListener(StrinovaClientInitForge::onClientTick);
     }
@@ -97,6 +101,18 @@ public final class StrinovaClientInitForge {
         com.hhdxcz.strinova.client.StrinovaAnnouncements.onWorldJoin();
     }
 
+    private static void onRenderLevel(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+            return;
+        }
+        Minecraft client = Minecraft.getInstance();
+        if (client.level == null) {
+            return;
+        }
+        StrinovaBombSiteRenderer.render(event.getPoseStack(), client.renderBuffers().bufferSource(),
+                event.getCamera().getPosition());
+    }
+
     private static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         WaPaperState.clearAll();
         StrinovaAirJumpClientState.clearAll();
@@ -105,6 +121,7 @@ public final class StrinovaClientInitForge {
         StrinovaClientProfileSync.reset();
         com.hhdxcz.strinova.client.StrinovaClientNotices.reset();
         com.hhdxcz.strinova.client.StrinovaAnnouncements.reset();
+        StrinovaBombSiteState.clear();
     }
 
     // 客户端 tick（END 阶段）：档案同步只在每 tick 结束时检查一次，避免同一 tick 重复发包

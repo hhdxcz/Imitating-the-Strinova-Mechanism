@@ -726,5 +726,7 @@
   "appearance.strinova.gold": "鎏金",
   "appearance.strinova.verdant": "翠绿",
   "config.strinova.agent.appearance_hint": "配色预览（官方皮肤素材不可用时用染色近似）",
-  "feedback.status.rate_limited": "提交过于频繁，请 %s 秒后再试"
+  "feedback.status.rate_limited": "提交过于频繁，请 %s 秒后再试",
+  "command.strinova.site.rect_added": "已添加矩形包点 %s（宽 %s × 深 %s，朝向 %s°）",
+  "command.strinova.site.rect_failed": "添加矩形包点失败（需要玩家执行）"
 }

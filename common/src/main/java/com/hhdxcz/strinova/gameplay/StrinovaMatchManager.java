@@ -126,7 +126,7 @@ public final class StrinovaMatchManager {
     private static volatile SpawnPoint defendSpawn;
 
     /** 可安放炸弹的包点。 */
-    private static final List<BombSite> BOMB_SITES = new CopyOnWriteArrayList<>();
+    private static final List<StrinovaBombSite> BOMB_SITES = new CopyOnWriteArrayList<>();
     /** 自定义炸弹物品的 NBT 标记。 */
     private static final String BOMB_TAG = "strinova_bomb";
     /** 已安放炸弹：坐标/维度/实体/倒计时。 */
@@ -145,10 +145,6 @@ public final class StrinovaMatchManager {
 
     /** 一个队伍出生点（维度 + 坐标 + 朝向）。 */
     public record SpawnPoint(ResourceKey<Level> dimension, Vec3 position, float yaw, float pitch) {
-    }
-
-    /** 一个可下包的包点（名字 + 维度 + 圆心 + 半径）。 */
-    public record BombSite(String name, ResourceKey<Level> dimension, Vec3 center, double radius) {
     }
 
     private StrinovaMatchManager() {
@@ -458,16 +454,31 @@ public final class StrinovaMatchManager {
 
     // ==================== 爆破目标点 ====================
 
-    /** 添加包点：以玩家当前位置为圆心（重复名字会覆盖）。 */
+    /** 添加圆形包点：以玩家当前位置为圆心（重复名字会覆盖）。 */
     public static boolean addBombSite(String name, ServerPlayer player, double radius) {
         if (name == null || name.isBlank() || player == null) {
             return false;
         }
         String key = name.trim().toLowerCase(java.util.Locale.ROOT);
         BOMB_SITES.removeIf(site -> site.name().equals(key));
-        BOMB_SITES.add(new BombSite(key, player.level().dimension(),
+        BOMB_SITES.add(StrinovaBombSite.circle(key, player.level().dimension(),
                 new Vec3(player.getX(), player.getY(), player.getZ()),
                 Math.max(1.0D, Math.min(32.0D, radius))));
+        return true;
+    }
+
+    /** 添加矩形包点：以玩家当前位置为中心，宽/深为玩家左右/前后方向，朝向取当前 yaw。 */
+    public static boolean addRectBombSite(String name, ServerPlayer player, double width, double depth) {
+        if (name == null || name.isBlank() || player == null) {
+            return false;
+        }
+        String key = name.trim().toLowerCase(java.util.Locale.ROOT);
+        BOMB_SITES.removeIf(site -> site.name().equals(key));
+        BOMB_SITES.add(StrinovaBombSite.rectangle(key, player.level().dimension(),
+                new Vec3(player.getX(), player.getY(), player.getZ()),
+                Math.max(0.5D, Math.min(64.0D, width)) / 2.0D,
+                Math.max(0.5D, Math.min(64.0D, depth)) / 2.0D,
+                player.getYRot()));
         return true;
     }
 
@@ -481,7 +492,12 @@ public final class StrinovaMatchManager {
 
     /** 当前包点名字（按添加顺序）。 */
     public static List<String> bombSiteNames() {
-        return BOMB_SITES.stream().map(BombSite::name).toList();
+        return BOMB_SITES.stream().map(StrinovaBombSite::name).toList();
+    }
+
+    /** 当前包点快照（供网络层同步给客户端做高亮框）。 */
+    public static List<StrinovaBombSite> bombSites() {
+        return List.copyOf(BOMB_SITES);
     }
 
     /** 清空全部包点。 */
@@ -490,12 +506,12 @@ public final class StrinovaMatchManager {
     }
 
     /** 玩家所在包点；不在任何包点返回 null。 */
-    private static BombSite siteAt(ServerPlayer player) {
-        for (BombSite site : BOMB_SITES) {
+    private static StrinovaBombSite siteAt(ServerPlayer player) {
+        for (StrinovaBombSite site : BOMB_SITES) {
             if (!site.dimension().equals(player.level().dimension())) {
                 continue;
             }
-            if (site.center().distanceToSqr(player.position()) <= site.radius() * site.radius()) {
+            if (site.contains(player.position())) {
                 return site;
             }
         }

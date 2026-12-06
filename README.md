@@ -2,7 +2,7 @@
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-brightgreen)](https://www.minecraft.net)
 [![Loader](https://img.shields.io/badge/Loader-Fabric%20%7C%20Forge-orange)](https://architectury.dev)
-[![Version](https://img.shields.io/badge/Version-2.0.0-blue)](https://github.com/hhdxcz/Imitating-the-Strinova-Mechanism)
+[![Version](https://img.shields.io/badge/Version-2.1.0-blue)](https://github.com/hhdxcz/Imitating-the-Strinova-Mechanism)
 [![Java](https://img.shields.io/badge/Java-17-red)](https://adoptium.net/)
 [![License](https://img.shields.io/github/license/hhdxcz/Imitating-the-Strinova-Mechanism)](LICENSE)
 
@@ -30,6 +30,8 @@
 
 - `/strinova match start` 开始一局：选角 → 预备 → 战斗 → 休整的完整阶段循环，支持半场换边与先到 N 分获胜（默认 9 分、半场 8 回合，可在服务端配置调整）；
 - 进攻方携带 C4，到包点按右键下包（默认 3 秒），防守方按右键拆包（默认 5 秒）；C4 默认 40 秒爆炸；
+- 包点会在世界里以金色线框高亮：圆形包点画半径圆环，矩形包点按放置朝向画宽/深边框；
+  支持 `/strinova match site add <名称> <半径>` 与 `/strinova match site addrect <名称> <宽> <深>`；
 - 下包/拆包/爆炸/拆包成功都会结算回合胜负，顶部比分面板与 TAB 计分板同步；
 - 单条命模式（默认开启）：阵亡后进入观战，下一回合复活；中途加入的玩家会进入观战并在下一回合加入；
 - `/strinova match spawn ...` 设置双方/攻防出生点，`/strinova match site ...` 设置包点；对局阶段会按攻防自动选择出生点。
@@ -57,7 +59,7 @@
 
 - 中文/英文语言文件 key 完全对齐；UI、命令反馈、五个可视化编辑器、选角/成长/计分板文案均已 lang 化；
 - 英文 wiki 补全 24 角色属性与缺失的战术技能描述；英文升级明细缺失处回退中文并在数据源注明；
-- 网络协议版本 **5**，客户端与服务端需一起更新。
+- 网络协议版本 **6**，客户端与服务端需一起更新。
 
 ---
 
@@ -132,7 +134,8 @@
 | `/strinova match skip` | OP | 跳过当前阶段 |
 | `/strinova match spawn ally\|enemy\|attack\|defend` | OP | 设置双方/攻防出生点 |
 | `/strinova match spawn clear` | OP | 清除出生点 |
-| `/strinova match site add <名称> [半径]` | OP | 添加包点 |
+| `/strinova match site add <名称> [半径]` | OP | 添加圆形包点（默认半径 6） |
+| `/strinova match site addrect <名称> <宽> <深>` | OP | 添加矩形包点（以玩家位置为中心、朝向取当前 yaw） |
 | `/strinova match site remove <名称>` / `list` / `clear` | OP | 管理包点 |
 
 ### 玩家功能
@@ -175,13 +178,13 @@
 | [Mod Menu](https://modrinth.com/mod/modmenu) | Fabric | 可选，提供模组设置入口 |
 | Architectury API | 双端 | **已内嵌**，无需单独安装 |
 
-- 本模组是**双端模组**：服务器端也必须安装（协议版本需一致，当前为 5）；
+- 本模组是**双端模组**：服务器端也必须安装（协议版本需一致，当前为 6）；
 - Forge 端无需 Fabric API / Mod Menu。
 
 ### 专用服务器与跨版本
 
 - **Fabric 服务端**：Fabric Loader + Fabric API + 本模组；**Forge 服务端**：Forge 47.x + 本模组；
-- 本模组是双端模组，**服务端必须安装**；客户端/服务端协议必须一致（当前 **5**），升级时请同时替换两端 jar，
+- 本模组是双端模组，**服务端必须安装**；客户端/服务端协议必须一致（当前 **6**），升级时请同时替换两端 jar，
   旧端会收到协议不一致提示；
 - 专用服务器不需要 Mod Menu / Cloth Config；服务端在停止/切换存档时会清理对局、战斗与玩家档案状态；
 - 当前支持 Minecraft **1.20.1**；其他版本需自行移植（未保证兼容）。
@@ -249,7 +252,7 @@ CI（`.github/workflows/build.yml`）会自动执行资源校验、测试与双�
 Imitating the Strinova Mechanism/
 ├── common/          # 共享逻辑
 │   ├── gameplay/    # 对局/爆破/技能/成长/战斗数据
-│   ├── net/         # 网络协议（当前 protocol 5）
+│   ├── net/         # 网络协议（当前 protocol 6）
 │   ├── command/     # /strinova 服务端命令
 │   ├── client/      # 选角/成长/HUD/编辑器/反馈
 │   ├── mixin/       # 状态与伤害等 Mixin
@@ -282,7 +285,7 @@ Imitating the Strinova Mechanism/
 4. **外观**：官方皮肤贴图不在仓库内，当前使用 RGB 染色近似；
 5. **素材**：7 名新角色与 7 把武器图标由 biligame wiki 官方授权图按模组规范生成，非官方 `T_Dynamic_*` 原始切片；
 6. **英文升级明细**：英文 wiki 无批量 `change` 文案，英语界面回退中文；
-7. **协议**：客户端/服务端协议必须一致（当前 5），旧端会收到提示。
+7. **协议**：客户端/服务端协议必须一致（当前 6），旧端会收到提示。
 
 ---
 

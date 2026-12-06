@@ -13,6 +13,8 @@ import com.hhdxcz.strinova.gameplay.StrinovaDoubleJump;
 import com.hhdxcz.strinova.gameplay.StrinovaFlyRuntime;
 import com.hhdxcz.strinova.gameplay.StrinovaMatchManager;
 import com.hhdxcz.strinova.gameplay.StrinovaPlayerProfile;
+import com.hhdxcz.strinova.gameplay.StrinovaBombSite;
+import com.hhdxcz.strinova.client.hud.StrinovaBombSiteState;
 import com.hhdxcz.strinova.gameplay.StrinovaSkillManager;
 import com.hhdxcz.strinova.gameplay.StrinovaGrowthEffects;
 import com.hhdxcz.strinova.paper.WaPaperState;
@@ -67,12 +69,14 @@ public final class StrinovaNetwork {
     public static final ResourceLocation S2C_SKILL_STATE = new ResourceLocation(StrinovaMod.MOD_ID, "s2c_skill_state");
     /** 服务端选角结果：agentId + applied（立即生效）/ pending（下回合生效）。 */
     public static final ResourceLocation S2C_SELECT_AGENT_RESULT = new ResourceLocation(StrinovaMod.MOD_ID, "s2c_select_agent_result");
+    /** 服务端下发包点区域列表（圆形/矩形），客户端用于世界高亮框。 */
+    public static final ResourceLocation S2C_BOMB_SITES = new ResourceLocation(StrinovaMod.MOD_ID, "s2c_bomb_sites");
 
     /**
      * 客户端/服务端网络协议版本：任何数据包字段增删都要 +1。
      * 客户端与服务端不一致时会在聊天栏提示，避免"旧版本 jar 静默错乱"。
      */
-    public static final int PROTOCOL_VERSION = 5;
+    public static final int PROTOCOL_VERSION = 6;
 
     // 对局状态广播节流（服务端）：500ms 一次，避免每 tick 发包
     private static long strinova$lastMatchBroadcastMs;
@@ -411,6 +415,9 @@ public final class StrinovaNetwork {
             }
             context.queue(() -> StrinovaMatchManager.requestAgent(player, agentId));
         });
+
+        // 玩家加入时补发当前包点区域（在世界里画高亮框用）
+        PlayerEvent.PLAYER_JOIN.register(player -> sendBombSites(player));
 
         // 玩家退出时清理其档案；服务器停止时整体清空（避免同一 JVM 切换存档后残留旧档案）
         PlayerEvent.PLAYER_QUIT.register(player -> {
@@ -819,6 +826,32 @@ public final class StrinovaNetwork {
             context.queue(() -> com.hhdxcz.strinova.client.StrinovaSelectionClient.handleResult(
                     agentId, applied, pending));
         });
+
+        // 包点区域同步：客户端保存后由 StrinovaBombSiteRenderer 在世界里画高亮框
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, S2C_BOMB_SITES, (buf, context) -> {
+            int count = Math.min(64, Math.max(0, buf.readVarInt()));
+            List<StrinovaBombSite> sites = new ArrayList<>(count);
+            try {
+                for (int i = 0; i < count; i++) {
+                    String name = buf.readUtf(32);
+                    ResourceLocation dimensionId = buf.readResourceLocation();
+                    Vec3 center = new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble());
+                    int shapeOrdinal = buf.readVarInt();
+                    double radius = buf.readDouble();
+                    double halfWidth = buf.readDouble();
+                    double halfDepth = buf.readDouble();
+                    float yaw = buf.readFloat();
+                    StrinovaBombSite.Shape shape = shapeOrdinal == 1
+                            ? StrinovaBombSite.Shape.RECTANGLE : StrinovaBombSite.Shape.CIRCLE;
+                    sites.add(new StrinovaBombSite(name,
+                            net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
+                                    dimensionId), center, shape, radius, halfWidth, halfDepth, yaw));
+                }
+            } catch (RuntimeException exception) {
+                return;
+            }
+            context.queue(() -> StrinovaBombSiteState.setSites(sites));
+        });
     }
 
     // 刷新客户端本地玩家的碰撞箱尺寸
@@ -1121,6 +1154,41 @@ public final class StrinovaNetwork {
         for (ServerPlayer target : server.getPlayerList().getPlayers()) {
             sendModEnabled(target, enabled);
         }
+    }
+
+    // ==================== 包点区域同步 ====================
+
+    /** 服务端：向所有在线玩家广播当前包点区域。 */
+    public static void broadcastBombSites(MinecraftServer server) {
+        if (server == null) {
+            return;
+        }
+        for (ServerPlayer target : server.getPlayerList().getPlayers()) {
+            sendBombSites(target);
+        }
+    }
+
+    /** 服务端：向指定玩家发送当前包点区域。 */
+    public static void sendBombSites(ServerPlayer target) {
+        if (target == null) {
+            return;
+        }
+        List<StrinovaBombSite> sites = StrinovaMatchManager.bombSites();
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        buf.writeVarInt(sites.size());
+        for (StrinovaBombSite site : sites) {
+            buf.writeUtf(site.name(), 32);
+            buf.writeResourceLocation(site.dimension().location());
+            buf.writeDouble(site.center().x);
+            buf.writeDouble(site.center().y);
+            buf.writeDouble(site.center().z);
+            buf.writeVarInt(site.shape().ordinal());
+            buf.writeDouble(site.radius());
+            buf.writeDouble(site.halfWidth());
+            buf.writeDouble(site.halfDepth());
+            buf.writeFloat(site.yaw());
+        }
+        NetworkManager.sendToPlayer(target, S2C_BOMB_SITES, buf);
     }
 
     // ==================== M1：对局/战斗状态同步 ====================

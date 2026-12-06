@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -23,6 +24,8 @@ import com.hhdxcz.strinova.client.StrinovaCombatSettingsScreen;
 import com.hhdxcz.strinova.client.StrinovaHudEditorScreen;
 import com.hhdxcz.strinova.client.hud.StrinovaHudConfig;
 import com.hhdxcz.strinova.client.hud.StrinovaHudRenderer;
+import com.hhdxcz.strinova.client.StrinovaBombSiteRenderer;
+import com.hhdxcz.strinova.client.hud.StrinovaBombSiteState;
 
 import java.util.List;
 
@@ -72,6 +75,15 @@ public class StrinovaClientInitFabric implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(com.hhdxcz.strinova.client.StrinovaMatchClientFlow::tick);
         // 公告中心：进入世界后联网检查，有未读公告时自动弹出
         ClientTickEvents.END_CLIENT_TICK.register(com.hhdxcz.strinova.client.StrinovaAnnouncements::tick);
+        // 包点高亮框：世界渲染最后阶段绘制圆形/矩形区域
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.level == null) {
+                return;
+            }
+            StrinovaBombSiteRenderer.render(context.matrixStack(), context.consumers(),
+                    context.camera().getPosition());
+        });
         // H4：客户端加入服务器时把本地完整碰撞配置上报给服务端
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             if (client.player != null) {
@@ -88,6 +100,7 @@ public class StrinovaClientInitFabric implements ClientModInitializer {
             StrinovaClientProfileSync.reset();
             com.hhdxcz.strinova.client.StrinovaClientNotices.reset();
             com.hhdxcz.strinova.client.StrinovaAnnouncements.reset();
+            StrinovaBombSiteState.clear();
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 com.hhdxcz.strinova.client.StrinovaClientCommands.register(dispatcher, COMMAND_ADAPTER));

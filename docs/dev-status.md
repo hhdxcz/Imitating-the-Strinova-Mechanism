@@ -2,7 +2,7 @@
 
 > 目的：新会话只需读本文件即可恢复上下文，不必携带历史对话。
 > 仓库：`F:\xiangmu\2dai\Imitating-the-Strinova-Mechanism`
-> 当前版本：2.0.0（Minecraft 1.20.1 / Fabric + Forge / Architectury）
+> 当前版本：2.1.0（Minecraft 1.20.1 / Fabric + Forge / Architectury）
 
 ## 构建
 
@@ -10,7 +10,7 @@
 .\gradlew.bat --offline --console=plain build -x test
 ```
 
-产物：`fabric/build/libs/...-fabric-2.0.0.jar`、`forge/build/libs/...-forge-2.0.0.jar`。
+产物：`fabric/build/libs/...-fabric-2.1.0.jar`、`forge/build/libs/...-forge-2.1.0.jar`。
 提交前注意：仓库已配置 git 用户；推送 `git push origin main`。
 
 ## 已完成的模块
@@ -198,6 +198,17 @@
   跨版本说明：README 新增专用服务器/协议/双端安装/反馈日志说明。
   专用服务器冒烟：Fabric `runServer`（2.0.0，EULA 接受）启动到 `Done (17.601s)`，无 Mixin/网络通道/模组加载错误；
   停止后未残留对局状态（生命周期清理路径已接入）。
+
+## 增量更新：2.1.0 包点高亮（2026-12-06）
+
+- 包点模型从「圆心 + 半径」扩展为 `StrinovaBombSite`（圆形 / 矩形两种形状）：
+  - 圆形：`/strinova match site add <名称> [半径]`，下包判定为水平半径 + 8 格垂直容差；
+  - 矩形：`/strinova match site addrect <名称> <宽> <深>`，以玩家位置为中心，
+    宽沿玩家左右、深沿玩家前后，朝向取放置时 yaw；
+- 新增 `s2c_bomb_sites`：添加/删除/清空包点、玩家加入时服务端下发；
+- 客户端渲染：Fabric `WorldRenderEvents.AFTER_TRANSLUCENT`、Forge `RenderLevelStageEvent.AFTER_TRANSLUCENT_BLOCKS`
+  每帧绘制金色线框（圆形上下圆环 + 竖直支柱；矩形上下边框 + 竖直支柱 + 对角线）；
+- 协议版本升到 **6**，客户端与服务端需一起更新。
 
 ## 已知限制 / 近似实现
 
