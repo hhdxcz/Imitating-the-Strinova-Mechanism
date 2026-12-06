@@ -2,7 +2,7 @@
 
 > 目的：新会话只需读本文件即可恢复上下文，不必携带历史对话。
 > 仓库：`F:\xiangmu\2dai\Imitating-the-Strinova-Mechanism`
-> 当前版本：2.1.1（Minecraft 1.20.1 / Fabric + Forge / Architectury）
+> 当前版本：2.1.2（Minecraft 1.20.1 / Fabric + Forge / Architectury）
 
 ## 构建
 
@@ -10,7 +10,7 @@
 .\gradlew.bat --offline --console=plain build -x test
 ```
 
-产物：`fabric/build/libs/...-fabric-2.1.1.jar`、`forge/build/libs/...-forge-2.1.1.jar`。
+产物：`fabric/build/libs/...-fabric-2.1.2.jar`、`forge/build/libs/...-forge-2.1.2.jar`。
 提交前注意：仓库已配置 git 用户；推送 `git push origin main`。
 
 ## 已完成的模块
@@ -218,6 +218,16 @@
 - 新增 `setYRot` 注入：站着只转视角时也会立即刷新包围盒，F3+B 框会平滑跟随；
 - **限制**：MC 包围盒只能轴对齐，斜向时外接盒面积/宽度会大于真实薄片/长条；
   如需精确任意角度碰撞，需要自定义旋转碰撞体，属于后续大改。
+
+## 增量更新：2.1.2 自定义旋转碰撞体（F3+B）（2026-12-06）
+
+- 新增 `StrinovaRotatedHitbox`：弦化薄片 / 飘飞长条的真正 OBB（中心 + right/up/forward + 三个半长），
+  含 8 角点、点包含、线段 slab 命中检测，为后续自定义碰撞/命中判定预留；
+- F3+B 时通过 `EntityRenderDispatcher.renderHitbox` Mixin 隐藏弦化/飘飞玩家的原版轴对齐方块框；
+- 新增 `StrinovaRotatedHitboxRenderer`，Fabric `WorldRenderEvents` / Forge `RenderLevelStageEvent`
+  绘制旋转盒线框（白色，含斜边辅助线）；
+- **限制**：目前 OBB 用于 F3+B 显示；玩家移动/方块碰撞仍使用外接 AABB，因为替换原版移动碰撞引擎风险大；
+  伤害命中判定也仍走原版 AABB（后续可用 `intersectsSegment` 接入自定义命中）。
 
 ## 已知限制 / 近似实现
 

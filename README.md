@@ -2,7 +2,7 @@
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-brightgreen)](https://www.minecraft.net)
 [![Loader](https://img.shields.io/badge/Loader-Fabric%20%7C%20Forge-orange)](https://architectury.dev)
-[![Version](https://img.shields.io/badge/Version-2.1.1-blue)](https://github.com/hhdxcz/Imitating-the-Strinova-Mechanism)
+[![Version](https://img.shields.io/badge/Version-2.1.2-blue)](https://github.com/hhdxcz/Imitating-the-Strinova-Mechanism)
 [![Java](https://img.shields.io/badge/Java-17-red)](https://adoptium.net/)
 [![License](https://img.shields.io/github/license/hhdxcz/Imitating-the-Strinova-Mechanism)](LICENSE)
 
@@ -30,6 +30,7 @@
 
 - `/strinova match start` 开始一局：选角 → 预备 → 战斗 → 休整的完整阶段循环，支持半场换边与先到 N 分获胜（默认 9 分、半场 8 回合，可在服务端配置调整）；
 - 进攻方携带 C4，到包点按右键下包（默认 3 秒），防守方按右键拆包（默认 5 秒）；C4 默认 40 秒爆炸；
+- F3+B 会为弦化/飘飞玩家绘制自定义旋转碰撞体（OBB 薄片/长条），不再显示轴对齐方块框；
 - 包点会在世界里以金色线框高亮：圆形包点画半径圆环，矩形包点按放置朝向画宽/深边框；
   支持 `/strinova match site add <名称> <半径>` 与 `/strinova match site addrect <名称> <宽> <深>`；
 - 下包/拆包/爆炸/拆包成功都会结算回合胜负，顶部比分面板与 TAB 计分板同步；
@@ -286,8 +287,8 @@ Imitating the Strinova Mechanism/
 5. **素材**：7 名新角色与 7 把武器图标由 biligame wiki 官方授权图按模组规范生成，非官方 `T_Dynamic_*` 原始切片；
 6. **英文升级明细**：英文 wiki 无批量 `change` 文案，英语界面回退中文；
 7. **协议**：客户端/服务端协议必须一致（当前 6），旧端会收到提示；
-8. **弦化/飘飞碰撞箱**：MC 碰撞箱只能是轴对齐 AABB，斜向时使用旋转矩形的外接盒近似，
-   因此斜向碰撞箱会比真实薄片/长条略大；F3+B 显示平滑旋转，但无法做到任意旋转的精确碰撞体。
+8. **弦化/飘飞碰撞箱**：F3+B 现在使用自定义 OBB 绘制真正的斜向薄片/长条（不再画轴对齐方块框）；
+   但 Minecraft 的移动/方块碰撞仍基于外接 AABB，尚未替换原版碰撞引擎，因此斜向时实际移动碰撞体略大。
 
 ---
 

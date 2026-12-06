@@ -37,6 +37,19 @@ public abstract class EntityRenderDispatcherMixin {
 
     // 轮廓线队伍名前缀
     private static final String STRINOVA_OUTLINE_TEAM_PREFIX = "strinova_outline_";
+    // F3+B：弦化/飘飞玩家隐藏原版轴对齐方块框，改由 StrinovaRotatedHitboxRenderer 画真正的旋转盒
+    @Inject(method = "renderHitbox(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;F)V",
+            at = @At("HEAD"), cancellable = true)
+    private static void strinova$hideVanillaRotatedHitbox(PoseStack poseStack, VertexConsumer consumer,
+                                                          Entity entity, float partialTick, CallbackInfo ci) {
+        if (entity instanceof Player player) {
+            var id = player.getUUID();
+            if (WaPaperState.isPaper(id) || WaPaperState.isFly(id)) {
+                ci.cancel();
+            }
+        }
+    }
+
     // 贴墙渲染时的微调偏移量，防止 Z-fighting
     private static final float STRINOVA_WALL_RENDER_NUDGE = -0.002F;
     // 肩视角 API 可用性缓存

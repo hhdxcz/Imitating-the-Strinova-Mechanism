@@ -83,6 +83,8 @@ public class StrinovaClientInitFabric implements ClientModInitializer {
             }
             StrinovaBombSiteRenderer.render(context.matrixStack(), context.consumers(),
                     context.camera().getPosition());
+            com.hhdxcz.strinova.client.StrinovaRotatedHitboxRenderer.render(context.matrixStack(),
+                    context.consumers(), context.camera().getPosition());
         });
         // H4：客户端加入服务器时把本地完整碰撞配置上报给服务端
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
