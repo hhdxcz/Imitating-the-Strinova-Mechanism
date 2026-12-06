@@ -2,7 +2,7 @@
 
 > 目的：新会话只需读本文件即可恢复上下文，不必携带历史对话。
 > 仓库：`F:\xiangmu\2dai\Imitating-the-Strinova-Mechanism`
-> 当前版本：2.1.4（Minecraft 1.20.1 / Fabric + Forge / Architectury）
+> 当前版本：2.1.5（Minecraft 1.20.1 / Fabric + Forge / Architectury）
 
 ## 构建
 
@@ -10,7 +10,7 @@
 .\gradlew.bat --offline --console=plain build -x test
 ```
 
-产物：`fabric/build/libs/...-fabric-2.1.4.jar`、`forge/build/libs/...-forge-2.1.4.jar`。
+产物：`fabric/build/libs/...-fabric-2.1.5.jar`、`forge/build/libs/...-forge-2.1.5.jar`。
 提交前注意：仓库已配置 git 用户；推送 `git push origin main`。
 
 ## 已完成的模块
@@ -246,6 +246,13 @@
 - 新增 JUnit `ObbCollisionTest`，验证薄片中心命中、斜角不命中；
 - **限制**：未实现自动台阶抬升（需要手动跳上台阶）、液体等特殊移动；其他原版系统仍可能直接读 AABB；
   当前 OBB 外的原版 AABB 仅作 broad phase/兜底。
+
+## 增量更新：2.1.5 贴墙碰撞体与飘飞长度修正（2026-12-06）
+
+- 贴墙弦化：OBB 改为按墙面对齐（薄轴沿墙面法线、长轴沿墙面切向），不再使用纸片模型的 45° 平面，
+  避免碰撞框斜穿墙体；贴墙移动的 OBB 碰撞同步使用墙面对齐方向；
+- 飘飞：OBB 长轴长度从 `身高` 改为 `身高 × 1.4`，F3+B 长条显示与 OBB 移动/命中碰撞同步变长；
+- 非贴墙弦化仍保留 45° 纸片贴合朝向；自定义碰撞箱的偏移/尺寸照常叠加。
 
 ## 已知限制 / 近似实现
 

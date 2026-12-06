@@ -42,12 +42,28 @@ public record StrinovaRotatedHitbox(Vec3 center, Vec3 right, Vec3 up, Vec3 forwa
         Vec3 up = new Vec3(0.0D, 1.0D, 0.0D);
         double width = Math.max(0.05D, dims.width);
         if (paper) {
-            // 纸片模型视觉平面相对正前方有 45° 朝向；碰撞盒同步旋转，贴合身体
-            double planeYaw = yawRad - Math.PI / 4.0D;
-            double cos = Math.cos(planeYaw);
-            double sin = Math.sin(planeYaw);
-            Vec3 right = new Vec3(cos, 0.0D, sin);
-            Vec3 forward = new Vec3(-sin, 0.0D, cos);
+            Vec3 right;
+            Vec3 forward;
+            boolean wall = WaPaperState.isWall(id);
+            if (wall) {
+                // 贴墙时碰撞体必须贴着墙面：薄轴沿墙面法线，长轴沿墙面切向；
+                // 不再使用纸片模型的 45° 平面，否则会横穿墙体。
+                WaPaperState.WallPlane plane = WaPaperState.getWallPlane(id);
+                if (plane != null && plane.axisX) {
+                    right = new Vec3(0.0D, 0.0D, 1.0D);
+                    forward = new Vec3(1.0D, 0.0D, 0.0D);
+                } else {
+                    right = new Vec3(1.0D, 0.0D, 0.0D);
+                    forward = new Vec3(0.0D, 0.0D, 1.0D);
+                }
+            } else {
+                // 非贴墙纸片：模型视觉平面相对正前方有 45° 朝向；碰撞盒同步旋转
+                double planeYaw = yawRad - Math.PI / 4.0D;
+                double cos = Math.cos(planeYaw);
+                double sin = Math.sin(planeYaw);
+                right = new Vec3(cos, 0.0D, sin);
+                forward = new Vec3(-sin, 0.0D, cos);
+            }
             double height = Math.max(0.1D, dims.height + extraY);
             double thickness = Math.max(0.02D, width * 0.06D);
             Vec3 center = new Vec3(player.getX() + offsetX,
@@ -60,11 +76,11 @@ public record StrinovaRotatedHitbox(Vec3 center, Vec3 right, Vec3 up, Vec3 forwa
 
         double cos = Math.cos(yawRad);
         double sin = Math.sin(yawRad);
-        // 飘飞长条的长轴沿视线水平方向
+        // 飘飞长条的长轴沿视线水平方向；视觉/碰撞长度比身高再长 40%
         Vec3 right = new Vec3(cos, 0.0D, sin);
         Vec3 forward = new Vec3(-sin, 0.0D, cos);
         double thickness = Math.max(0.02D, width * 0.2D + extraY);
-        double length = Math.max(0.1D, dims.height + extraZ);
+        double length = Math.max(0.1D, dims.height * 1.4D + extraZ);
         Vec3 center = new Vec3(player.getX() + offsetX,
                 player.getY() + offsetY + thickness * 0.5D,
                 player.getZ() + offsetZ);
