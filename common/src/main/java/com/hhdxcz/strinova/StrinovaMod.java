@@ -12,7 +12,7 @@ public class StrinovaMod {
     public static final String MOD_ID = "strinova";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     /** 构建标识：反馈问题/排查日志时用于定位具体构建（/strinova_client status 会显示）。 */
-    public static final String BUILD_TAG = "2.1.8+0aad9269";
+    public static final String BUILD_TAG = "2.0.0+0aad9269";
     /** 内部构建指纹：仅写入调试日志，用于排查构建来源。 */
     static final String BUILD_FINGERPRINT = "sw1--SuNPece8gAzzjSBSnzb5hV8";
 
