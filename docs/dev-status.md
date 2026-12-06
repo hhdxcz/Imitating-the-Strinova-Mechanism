@@ -2,7 +2,7 @@
 
 > 目的：新会话只需读本文件即可恢复上下文，不必携带历史对话。
 > 仓库：`F:\xiangmu\2dai\Imitating-the-Strinova-Mechanism`
-> 当前版本：2.1.0（Minecraft 1.20.1 / Fabric + Forge / Architectury）
+> 当前版本：2.1.1（Minecraft 1.20.1 / Fabric + Forge / Architectury）
 
 ## 构建
 
@@ -10,7 +10,7 @@
 .\gradlew.bat --offline --console=plain build -x test
 ```
 
-产物：`fabric/build/libs/...-fabric-2.1.0.jar`、`forge/build/libs/...-forge-2.1.0.jar`。
+产物：`fabric/build/libs/...-fabric-2.1.1.jar`、`forge/build/libs/...-forge-2.1.1.jar`。
 提交前注意：仓库已配置 git 用户；推送 `git push origin main`。
 
 ## 已完成的模块
@@ -209,6 +209,15 @@
 - 客户端渲染：Fabric `WorldRenderEvents.AFTER_TRANSLUCENT`、Forge `RenderLevelStageEvent.AFTER_TRANSLUCENT_BLOCKS`
   每帧绘制金色线框（圆形上下圆环 + 竖直支柱；矩形上下边框 + 竖直支柱 + 对角线）；
 - 协议版本升到 **6**，客户端与服务端需一起更新。
+
+## 增量更新：2.1.1 弦化/飘飞碰撞箱平滑旋转（2026-12-06）
+
+- 弦化碰撞箱：不再按视角象限在 X/Z 薄轴之间 90° 跳变，改为旋转薄矩形在 X/Z 轴上的连续投影：
+  `sizeX = |cos(yaw)|·wide + |sin(yaw)|·thin`，`sizeZ = |sin(yaw)|·wide + |cos(yaw)|·thin`；
+- 飘飞碰撞箱：不再用 `longAxisX` 判断 90° 朝向，改为长轴沿视线方向的旋转矩形外接 AABB 连续投影；
+- 新增 `setYRot` 注入：站着只转视角时也会立即刷新包围盒，F3+B 框会平滑跟随；
+- **限制**：MC 包围盒只能轴对齐，斜向时外接盒面积/宽度会大于真实薄片/长条；
+  如需精确任意角度碰撞，需要自定义旋转碰撞体，属于后续大改。
 
 ## 已知限制 / 近似实现
 

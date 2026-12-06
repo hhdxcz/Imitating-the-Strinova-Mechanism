@@ -2,7 +2,7 @@
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-brightgreen)](https://www.minecraft.net)
 [![Loader](https://img.shields.io/badge/Loader-Fabric%20%7C%20Forge-orange)](https://architectury.dev)
-[![Version](https://img.shields.io/badge/Version-2.1.0-blue)](https://github.com/hhdxcz/Imitating-the-Strinova-Mechanism)
+[![Version](https://img.shields.io/badge/Version-2.1.1-blue)](https://github.com/hhdxcz/Imitating-the-Strinova-Mechanism)
 [![Java](https://img.shields.io/badge/Java-17-red)](https://adoptium.net/)
 [![License](https://img.shields.io/github/license/hhdxcz/Imitating-the-Strinova-Mechanism)](LICENSE)
 
@@ -285,7 +285,9 @@ Imitating the Strinova Mechanism/
 4. **外观**：官方皮肤贴图不在仓库内，当前使用 RGB 染色近似；
 5. **素材**：7 名新角色与 7 把武器图标由 biligame wiki 官方授权图按模组规范生成，非官方 `T_Dynamic_*` 原始切片；
 6. **英文升级明细**：英文 wiki 无批量 `change` 文案，英语界面回退中文；
-7. **协议**：客户端/服务端协议必须一致（当前 6），旧端会收到提示。
+7. **协议**：客户端/服务端协议必须一致（当前 6），旧端会收到提示；
+8. **弦化/飘飞碰撞箱**：MC 碰撞箱只能是轴对齐 AABB，斜向时使用旋转矩形的外接盒近似，
+   因此斜向碰撞箱会比真实薄片/长条略大；F3+B 显示平滑旋转，但无法做到任意旋转的精确碰撞体。
 
 ---
 

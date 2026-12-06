@@ -35,9 +35,6 @@ public abstract class EntitySetBoundingBoxMixin {
     private AABB bb;
 
     @Unique
-    private static final ConcurrentHashMap<UUID, Boolean> STRINOVA_PAPER_IDLE_THIN_X = new ConcurrentHashMap<>();
-
-    @Unique
     private static final double STRINOVA_VANILLA_STANDING_EYE_HEIGHT = 1.62D;
 
     @Unique
@@ -294,6 +291,21 @@ public abstract class EntitySetBoundingBoxMixin {
         return new AABB(box.minX, minY, box.minZ, box.maxX, maxY, box.maxZ);
     }
 
+    // 弦化/飘飞时视角改变也立即刷新 AABB，否则站着转动视角 F3+B 框不会跟随
+    @Inject(method = "setYRot(F)V", at = @At("TAIL"), require = 0)
+    private void strinova$refreshRotatedBoxOnYaw(float yaw, CallbackInfo ci) {
+        Object selfObj = this;
+        if (!(selfObj instanceof Player player)) {
+            return;
+        }
+        UUID playerId = player.getUUID();
+        if (!WaPaperState.isPaper(playerId) && !WaPaperState.isFly(playerId)) {
+            return;
+        }
+        EntityDimensions dimensions = player.getDimensions(player.getPose());
+        player.setBoundingBox(dimensions.makeBoundingBox(player.position()));
+    }
+
     // 拦截 setBoundingBox：根据玩家状态（弦化/飘飞/同步）调整碰撞箱
     @ModifyVariable(
             method = "setBoundingBox(Lnet/minecraft/world/phys/AABB;)V",
@@ -338,30 +350,14 @@ public abstract class EntitySetBoundingBoxMixin {
                 finalSizeX = thinX ? thin : wide;
                 finalSizeZ = thinX ? wide : thin;
             } else {
-                Vec3 motion = self.getDeltaMovement();
-                double h = motion.x * motion.x + motion.z * motion.z;
-                boolean idle = self.onGround()
-                        && h < 1.0E-6D
-                        && Math.abs(motion.y) < 1.0E-6D;
-                boolean thinX;
-                if (idle) {
-                    Boolean cached = STRINOVA_PAPER_IDLE_THIN_X.get(playerId);
-                    if (cached != null) {
-                        thinX = cached.booleanValue();
-                    } else {
-                        float yawDeg = self.getYRot();
-                        double yawRad = Math.toRadians(yawDeg);
-                        thinX = Math.abs(Math.sin(yawRad)) > Math.abs(Math.cos(yawRad));
-                        STRINOVA_PAPER_IDLE_THIN_X.put(playerId, thinX);
-                    }
-                } else {
-                    float yawDeg = self.getYRot();
-                    double yawRad = Math.toRadians(yawDeg);
-                    thinX = Math.abs(Math.sin(yawRad)) > Math.abs(Math.cos(yawRad));
-                    STRINOVA_PAPER_IDLE_THIN_X.put(playerId, thinX);
-                }
-                finalSizeX = thinX ? thin : wide;
-                finalSizeZ = thinX ? wide : thin;
+                // 平滑旋转：弦化是一块随视角转的薄板，但 MC 碰撞箱只能轴对齐，
+                // 这里用旋转矩形的外接 AABB（|cos|/|sin| 投影）代替 90° 跳变，
+                // 视角连续转动时 F3+B 框也会连续变化。
+                double yawRad = Math.toRadians(self.getYRot());
+                double absCos = Math.abs(Math.cos(yawRad));
+                double absSin = Math.abs(Math.sin(yawRad));
+                finalSizeX = absCos * wide + absSin * thin;
+                finalSizeZ = absSin * wide + absCos * thin;
             }
 
             double centerX = (box.minX + box.maxX) * 0.5D;
@@ -385,7 +381,6 @@ public abstract class EntitySetBoundingBoxMixin {
                     centerX + halfX, maxY, centerZ + halfZ
             );
         }
-        STRINOVA_PAPER_IDLE_THIN_X.remove(playerId);
 
         if (targetYsmModel && self.onGround()) {
             box = new AABB(box.minX, box.minY, box.minZ, box.maxX, box.maxY + 1.0D, box.maxZ);
@@ -416,14 +411,18 @@ public abstract class EntitySetBoundingBoxMixin {
             double longHalf = Math.max(0.25D, length * 0.5D);
             double shortHalf = Math.max(0.05D, bodyWidth * 0.5D);
 
-            boolean longAxisX = Math.abs(Math.sin(yawRad)) > Math.abs(Math.cos(yawRad));
+            // 平滑旋转：飘飞是“长轴沿视线方向”的扁平盒，用旋转矩形外接 AABB 连续变化，
+            // 斜着飞时不再按 90° 轴对齐跳变。
+            double absCos = Math.abs(Math.cos(yawRad));
+            double absSin = Math.abs(Math.sin(yawRad));
 
             StrinovaCollisionBoxTuning.Tuning flyTuning = StrinovaCollisionBoxTuning.getFly(playerId);
             centerX += flyTuning.offsetX();
             centerZ += flyTuning.offsetZ();
 
-            double baseHalfX = longAxisX ? longHalf : shortHalf;
-            double baseHalfZ = longAxisX ? shortHalf : longHalf;
+            // long 轴沿 forward=(-sin, cos)，short 轴沿 right=(cos, sin)
+            double baseHalfX = absSin * longHalf + absCos * shortHalf;
+            double baseHalfZ = absCos * longHalf + absSin * shortHalf;
 
             double halfX = Math.max(0.05D, baseHalfX + flyTuning.sizeX() * 0.5D);
             double halfZ = Math.max(0.05D, baseHalfZ + flyTuning.sizeZ() * 0.5D);
