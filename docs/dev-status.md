@@ -2,7 +2,7 @@
 
 > 目的：新会话只需读本文件即可恢复上下文，不必携带历史对话。
 > 仓库：`F:\xiangmu\2dai\Imitating-the-Strinova-Mechanism`
-> 当前版本：2.1.5（Minecraft 1.20.1 / Fabric + Forge / Architectury）
+> 当前版本：2.1.6（Minecraft 1.20.1 / Fabric + Forge / Architectury）
 
 ## 构建
 
@@ -10,7 +10,7 @@
 .\gradlew.bat --offline --console=plain build -x test
 ```
 
-产物：`fabric/build/libs/...-fabric-2.1.5.jar`、`forge/build/libs/...-forge-2.1.5.jar`。
+产物：`fabric/build/libs/...-fabric-2.1.6.jar`、`forge/build/libs/...-forge-2.1.6.jar`。
 提交前注意：仓库已配置 git 用户；推送 `git push origin main`。
 
 ## 已完成的模块
@@ -253,6 +253,12 @@
   避免碰撞框斜穿墙体；贴墙移动的 OBB 碰撞同步使用墙面对齐方向；
 - 飘飞：OBB 长轴长度从 `身高` 改为 `身高 × 1.4`，F3+B 长条显示与 OBB 移动/命中碰撞同步变长；
 - 非贴墙弦化仍保留 45° 纸片贴合朝向；自定义碰撞箱的偏移/尺寸照常叠加。
+
+## 增量更新：2.1.6 贴墙恢复旧碰撞箱（2026-12-06）
+
+- 按反馈修正：**贴墙状态不改**，继续使用以前的碰撞箱（原版轴对齐 AABB + 原有贴墙 AABB 调整逻辑）；
+- 非贴墙弦化/飘飞仍使用自定义 OBB：F3+B 旋转显示、OBB 移动碰撞、子弹命中过滤、自定义碰撞箱参数；
+- 具体实现：`StrinovaRotatedHitbox.forPlayer` 在贴墙时返回 null；原版 hitbox 隐藏、OBB collide、OBB 命中过滤均跳过贴墙玩家。
 
 ## 已知限制 / 近似实现
 

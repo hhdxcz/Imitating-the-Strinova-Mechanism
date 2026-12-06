@@ -44,7 +44,7 @@ public abstract class EntityRenderDispatcherMixin {
                                                           Entity entity, float partialTick, CallbackInfo ci) {
         if (entity instanceof Player player) {
             var id = player.getUUID();
-            if (WaPaperState.isPaper(id) || WaPaperState.isFly(id)) {
+            if ((WaPaperState.isPaper(id) || WaPaperState.isFly(id)) && !WaPaperState.isWall(id)) {
                 ci.cancel();
             }
         }

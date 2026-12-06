@@ -2,7 +2,7 @@
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-brightgreen)](https://www.minecraft.net)
 [![Loader](https://img.shields.io/badge/Loader-Fabric%20%7C%20Forge-orange)](https://architectury.dev)
-[![Version](https://img.shields.io/badge/Version-2.1.5-blue)](https://github.com/hhdxcz/Imitating-the-Strinova-Mechanism)
+[![Version](https://img.shields.io/badge/Version-2.1.6-blue)](https://github.com/hhdxcz/Imitating-the-Strinova-Mechanism)
 [![Java](https://img.shields.io/badge/Java-17-red)](https://adoptium.net/)
 [![License](https://img.shields.io/github/license/hhdxcz/Imitating-the-Strinova-Mechanism)](LICENSE)
 
@@ -287,8 +287,8 @@ Imitating the Strinova Mechanism/
 5. **素材**：7 名新角色与 7 把武器图标由 biligame wiki 官方授权图按模组规范生成，非官方 `T_Dynamic_*` 原始切片；
 6. **英文升级明细**：英文 wiki 无批量 `change` 文案，英语界面回退中文；
 7. **协议**：客户端/服务端协议必须一致（当前 6），旧端会收到提示；
-8. **弦化/飘飞碰撞箱**：F3+B 使用自定义 OBB 绘制真正的斜向薄片/长条，并按“自定义碰撞箱”界面的偏移/尺寸设置更新；
-   子弹/投掷物伤害命中已用 OBB 过滤，玩家移动/方块碰撞也已替换为 OBB SAT + 逐轴二分滑动；
+8. **弦化/飘飞碰撞箱**：非贴墙弦化/飘飞使用自定义 OBB（F3+B 旋转显示、OBB 移动碰撞、子弹命中过滤），
+   并按“自定义碰撞箱”界面设置更新；**贴墙状态保持以前的碰撞箱/原版 AABB 逻辑不变**；
    未实现的细节：自动台阶抬升、液体/特殊方块的额外逻辑，以及其它仍直接读取 AABB 的原版系统。
 
 ---

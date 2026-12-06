@@ -303,6 +303,10 @@ public abstract class EntitySetBoundingBoxMixin {
         if (!WaPaperState.isPaper(playerId) && !WaPaperState.isFly(playerId)) {
             return;
         }
+        // 贴墙沿用原版 AABB 碰撞箱/碰撞逻辑
+        if (WaPaperState.isWall(playerId)) {
+            return;
+        }
         if (player.isSpectator() || player.isPassenger() || player.noPhysics) {
             return;
         }

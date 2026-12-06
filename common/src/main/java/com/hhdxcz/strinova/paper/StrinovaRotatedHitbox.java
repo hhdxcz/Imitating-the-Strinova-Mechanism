@@ -27,8 +27,12 @@ public record StrinovaRotatedHitbox(Vec3 center, Vec3 right, Vec3 up, Vec3 forwa
         if (!paper && !fly) {
             return null;
         }
+        // 贴墙状态沿用之前的碰撞箱（原版 AABB）；只有非贴墙纸片/飘飞使用旋转 OBB⁠​‌​​​‍​‌​​‍​​​‍‍‌‍​​‌‍‌‌​‌‌‌‌‌​‍​‌‌‍​‍‍‍‍​​​‌‍‌‍​​‌‌‌​‌​​​‍‌​‍‍​‍​​​‌‌‌‌‌​​​‌‍​​​​​‍​‌‍‍​‌​​‌‍‌‍​​​‌​‍​​​‍‌‍​‌‍‍‌‍​‍‍‌‌‌​‍‌‌‌‌​‌‍​‌​⁡
+        if (paper && WaPaperState.isWall(id)) {
+            return null;
+        }
         EntityDimensions dims = player.getDimensions(player.getPose());
-        // 关联“自定义碰撞箱”界面的偏移/尺寸设置（弦化用 sync，飘飞用 fly）⁠​‌​​​‍​‌​​‍​​​‍‍‌‍​​‌‍‌‌​‌‌‌‌‌​‍​‌‌‍​‍‍‍‍​​​‌‍‌‍​​‌‌‌​‌​​​‍‌​‍‍​‍​​​‌‌‌‌‌​​​‌‍​​​​​‍​‌‍‍​‌​​‌‍‌‍​​​‌​‍​​​‍‌‍​‌‍‍‌‍​‍‍‌‌‌​‍‌‌‌‌​‌‍​‌​⁡
+        // 关联“自定义碰撞箱”界面的偏移/尺寸设置（弦化用 sync，飘飞用 fly）
         StrinovaCollisionBoxTuning.Tuning tuning = paper
                 ? StrinovaCollisionBoxTuning.getSync(id) : StrinovaCollisionBoxTuning.getFly(id);
         double offsetX = tuning.offsetX();
@@ -42,28 +46,12 @@ public record StrinovaRotatedHitbox(Vec3 center, Vec3 right, Vec3 up, Vec3 forwa
         Vec3 up = new Vec3(0.0D, 1.0D, 0.0D);
         double width = Math.max(0.05D, dims.width);
         if (paper) {
-            Vec3 right;
-            Vec3 forward;
-            boolean wall = WaPaperState.isWall(id);
-            if (wall) {
-                // 贴墙时碰撞体必须贴着墙面：薄轴沿墙面法线，长轴沿墙面切向；
-                // 不再使用纸片模型的 45° 平面，否则会横穿墙体。
-                WaPaperState.WallPlane plane = WaPaperState.getWallPlane(id);
-                if (plane != null && plane.axisX) {
-                    right = new Vec3(0.0D, 0.0D, 1.0D);
-                    forward = new Vec3(1.0D, 0.0D, 0.0D);
-                } else {
-                    right = new Vec3(1.0D, 0.0D, 0.0D);
-                    forward = new Vec3(0.0D, 0.0D, 1.0D);
-                }
-            } else {
-                // 非贴墙纸片：模型视觉平面相对正前方有 45° 朝向；碰撞盒同步旋转
-                double planeYaw = yawRad - Math.PI / 4.0D;
-                double cos = Math.cos(planeYaw);
-                double sin = Math.sin(planeYaw);
-                right = new Vec3(cos, 0.0D, sin);
-                forward = new Vec3(-sin, 0.0D, cos);
-            }
+            // 非贴墙纸片：模型视觉平面相对正前方有 45° 朝向；碰撞盒同步旋转
+            double planeYaw = yawRad - Math.PI / 4.0D;
+            double cos = Math.cos(planeYaw);
+            double sin = Math.sin(planeYaw);
+            Vec3 right = new Vec3(cos, 0.0D, sin);
+            Vec3 forward = new Vec3(-sin, 0.0D, cos);
             double height = Math.max(0.1D, dims.height + extraY);
             double thickness = Math.max(0.02D, width * 0.06D);
             Vec3 center = new Vec3(player.getX() + offsetX,
