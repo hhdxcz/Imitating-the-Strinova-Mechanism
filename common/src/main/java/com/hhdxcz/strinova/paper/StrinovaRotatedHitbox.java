@@ -18,6 +18,14 @@ public record StrinovaRotatedHitbox(Vec3 center, Vec3 right, Vec3 up, Vec3 forwa
 
     /** 根据玩家当前状态构造旋转盒；不是弦化/飘飞时返回 null。 */
     public static StrinovaRotatedHitbox forPlayer(Player player) {
+        return forPlayer(player, 1.0F);
+    }
+
+    /**
+     * 带帧插值的构造：F3+B 渲染用 partialTick 插值位置/朝向，避免移动时 OBB 抖动。
+     * 碰撞逻辑使用 {@link #forPlayer(Player)}（partialTick=1，即当前 tick）。
+     */
+    public static StrinovaRotatedHitbox forPlayer(Player player, float partialTick) {
         if (player == null) {
             return null;
         }
@@ -42,7 +50,11 @@ public record StrinovaRotatedHitbox(Vec3 center, Vec3 right, Vec3 up, Vec3 forwa
         double extraY = tuning.sizeY();
         double extraZ = tuning.sizeZ();
 
-        double yawRad = Math.toRadians(player.getYRot());
+        float tick = Math.max(0.0F, Math.min(1.0F, partialTick));
+        double x = net.minecraft.util.Mth.lerp(tick, player.xo, player.getX());
+        double y = net.minecraft.util.Mth.lerp(tick, player.yo, player.getY());
+        double z = net.minecraft.util.Mth.lerp(tick, player.zo, player.getZ());
+        double yawRad = Math.toRadians(net.minecraft.util.Mth.rotLerp(tick, player.yRotO, player.getYRot()));
         Vec3 up = new Vec3(0.0D, 1.0D, 0.0D);
         double width = Math.max(0.05D, dims.width);
         if (paper) {
@@ -54,9 +66,9 @@ public record StrinovaRotatedHitbox(Vec3 center, Vec3 right, Vec3 up, Vec3 forwa
             Vec3 forward = new Vec3(-sin, 0.0D, cos);
             double height = Math.max(0.1D, dims.height + extraY);
             double thickness = Math.max(0.02D, width * 0.06D);
-            Vec3 center = new Vec3(player.getX() + offsetX,
-                    player.getY() + offsetY + height * 0.5D,
-                    player.getZ() + offsetZ);
+            Vec3 center = new Vec3(x + offsetX,
+                    y + offsetY + height * 0.5D,
+                    z + offsetZ);
             return new StrinovaRotatedHitbox(center, right, up, forward,
                     Math.max(0.05D, width * 0.5D + extraX * 0.5D), height * 0.5D,
                     Math.max(0.02D, thickness * 0.5D + extraZ * 0.5D));
@@ -64,14 +76,14 @@ public record StrinovaRotatedHitbox(Vec3 center, Vec3 right, Vec3 up, Vec3 forwa
 
         double cos = Math.cos(yawRad);
         double sin = Math.sin(yawRad);
-        // 飘飞长条的长轴沿视线水平方向；视觉/碰撞长度比身高再长 40%
+        // 飘飞长条的长轴沿视线水平方向；视觉/碰撞长度 = 身高 × 1.4 + 1 格
         Vec3 right = new Vec3(cos, 0.0D, sin);
         Vec3 forward = new Vec3(-sin, 0.0D, cos);
         double thickness = Math.max(0.02D, width * 0.2D + extraY);
-        double length = Math.max(0.1D, dims.height * 1.4D + extraZ);
-        Vec3 center = new Vec3(player.getX() + offsetX,
-                player.getY() + offsetY + thickness * 0.5D,
-                player.getZ() + offsetZ);
+        double length = Math.max(0.1D, dims.height * 1.4D + 1.0D + extraZ);
+        Vec3 center = new Vec3(x + offsetX,
+                y + offsetY + thickness * 0.5D,
+                z + offsetZ);
         return new StrinovaRotatedHitbox(center, right, up, forward,
                 width * 0.5D + extraX * 0.5D, thickness * 0.5D, length * 0.5D);
     }

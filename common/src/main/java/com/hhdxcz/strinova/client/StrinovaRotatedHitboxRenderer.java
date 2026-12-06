@@ -19,7 +19,7 @@ public final class StrinovaRotatedHitboxRenderer {
     private StrinovaRotatedHitboxRenderer() {
     }
 
-    public static void render(PoseStack poseStack, MultiBufferSource buffers, Vec3 camera) {
+    public static void render(PoseStack poseStack, MultiBufferSource buffers, Vec3 camera, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft == null || minecraft.level == null || buffers == null || camera == null) {
             return;
@@ -32,7 +32,7 @@ public final class StrinovaRotatedHitboxRenderer {
         poseStack.translate(-camera.x, -camera.y, -camera.z);
         PoseStack.Pose pose = poseStack.last();
         for (Player player : minecraft.level.players()) {
-            StrinovaRotatedHitbox box = StrinovaRotatedHitbox.forPlayer(player);
+            StrinovaRotatedHitbox box = StrinovaRotatedHitbox.forPlayer(player, partialTick);
             if (box != null) {
                 drawBox(lines, pose, box.corners());
             }

@@ -112,7 +112,8 @@ public final class StrinovaClientInitForge {
         StrinovaBombSiteRenderer.render(event.getPoseStack(), client.renderBuffers().bufferSource(),
                 event.getCamera().getPosition());
         com.hhdxcz.strinova.client.StrinovaRotatedHitboxRenderer.render(event.getPoseStack(),
-                client.renderBuffers().bufferSource(), event.getCamera().getPosition());
+                client.renderBuffers().bufferSource(), event.getCamera().getPosition(),
+                event.getPartialTick());
     }
 
     private static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {

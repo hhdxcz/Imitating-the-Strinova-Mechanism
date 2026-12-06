@@ -2,7 +2,7 @@
 
 > 目的：新会话只需读本文件即可恢复上下文，不必携带历史对话。
 > 仓库：`F:\xiangmu\2dai\Imitating-the-Strinova-Mechanism`
-> 当前版本：2.1.7（Minecraft 1.20.1 / Fabric + Forge / Architectury）
+> 当前版本：2.1.8（Minecraft 1.20.1 / Fabric + Forge / Architectury）
 
 ## 构建
 
@@ -10,7 +10,7 @@
 .\gradlew.bat --offline --console=plain build -x test
 ```
 
-产物：`fabric/build/libs/...-fabric-2.1.7.jar`、`forge/build/libs/...-forge-2.1.7.jar`。
+产物：`fabric/build/libs/...-fabric-2.1.8.jar`、`forge/build/libs/...-forge-2.1.8.jar`。
 提交前注意：仓库已配置 git 用户；推送 `git push origin main`。
 
 ## 已完成的模块
@@ -267,6 +267,12 @@
 - 新增 OBB 落地探针 + `Entity.move` RETURN 修正 `onGround`：
   平地弦化/飘飞不会再被误判为空中，避免连按 Ctrl 误进飘飞；
 - 贴墙状态仍沿用以前的 AABB 碰撞箱/逻辑（2.1.6 行为不变）。
+
+## 增量更新：2.1.8 OBB 渲染插值与飘飞长度（2026-12-06）
+
+- F3+B 自定义 OBB 渲染使用 partialTick 插值玩家位置/朝向（`xo/yo/zo`、`yRotO`），
+  修复移动时碰撞框抖动/滞后；碰撞逻辑仍使用当前 tick；
+- 飘飞 OBB 长轴长度改为 **身高 × 1.4 + 1 格**，F3+B、移动碰撞、命中过滤同步。
 
 ## 已知限制 / 近似实现
 
